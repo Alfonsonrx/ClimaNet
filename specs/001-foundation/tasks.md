@@ -1,0 +1,73 @@
+# 001 — Foundation · Tasks
+
+Status: draft · Spec: `spec.md` · Plan: `plan.md`
+
+How to read a task: `Tnn — title · FRs · deps · agent`. **Agent** says who builds it: `haiku`
+(Haiku 5.5 subagent: mechanical, fully specified), `sonnet` (Sonnet 5.5 subagent: one
+self-contained unit with tests), `main` (the main session: cross-cutting wiring, live broker work,
+judgement against the design). Every subagent prompt gets: this task's text, the FR bullets it cites,
+the matching rows of `plan.md` §2 and §5, and the artboard source when it builds UI. Tests come first,
+written from `plan.md` §5 and named `001 FR-n.x …`.
+
+Standing warning: `flutter` is not on this shell's PATH; it is installed through fvm, so run
+`~/fvm/versions/stable/bin/flutter` (or `fvm flutter`) wherever a *Made when* says `flutter`.
+
+## A. App (`lib/`, `test/`)
+
+- [x] **T01 — Project setup** · FR-1.a, FR-1.b · agent: haiku
+  `lib/main.dart`: replace the counter demo with `ClimaApp` (`MaterialApp(title: 'ClimaNet')`, empty `Scaffold`); delete `test/widget_test.dart`; `AndroidManifest.xml`: `android:label="ClimaNet"` and `<uses-permission android:name="android.permission.INTERNET"/>`.
+  *Made when:* `flutter analyze` is clean and `grep -c 'ClimaNet\|INTERNET' android/app/src/main/AndroidManifest.xml` prints 2.
+- [x] **T02 — Bundle fonts** · FR-1.c · agent: haiku
+  Download static TTFs (Inter 400/500/600/700, Space Grotesk 500/600/700, JetBrains Mono 500) from Google Fonts (the `css2` API without a browser user agent returns static TTF URLs) into `assets/fonts/` with `OFL.txt`; add the `fonts:` block to `pubspec.yaml`, one weight entry per file.
+  *Made when:* `ls assets/fonts/*.ttf | wc -l` prints 8 and `flutter pub get` succeeds.
+- [x] **T03 — Theme tokens** · FR-1.c · after T02 · agent: haiku
+  `lib/theme.dart`: class `C` with every colour of plan §2, `grotesk/inter/mono` style helpers, `appTheme()` (scaffold `C.bg`, Inter default; NavigationBar white, 78 high, indicator `C.okSoft`, labels 11/700 `C.primary` selected and 11/500 `C.muted` otherwise; Slider active `C.action`). Hook `appTheme()` into `ClimaApp`.
+  *Made when:* `flutter analyze` is clean and `grep -c "0xFF" lib/theme.dart` is at least 30.
+- [x] **T04 — Format helpers** · FR-4.a, FR-4.b, FR-4.c, FR-4.d, FR-4.e · agent: haiku
+  `lib/format.dart` per plan §1; `test/format_test.dart` with the FR-4 rows of plan §5.
+  *Made when:* `flutter test test/format_test.dart` passes.
+- [x] **T05 — Shared widgets** · FR-3.c, FR-5.a, FR-5.b, FR-5.c · after T03 · agent: sonnet
+  `lib/widgets.dart`: `AppCard`, `PillSegmented<T>`, `StatusPill`, `IconTile`, `GateIcon` per plan §1 table; `test/widgets_test.dart` with the FR-5 rows and the tap-target guideline.
+  *Made when:* `flutter test test/widgets_test.dart` passes.
+- [x] **T06 — Shell and navigation** · FR-1.a, FR-1.b, FR-1.c, FR-2.a, FR-2.b, FR-2.c, FR-2.d, FR-3.a, FR-3.b, FR-3.c · after T05 · agent: haiku
+  `lib/main.dart`: `Shell` per plan §1 pseudocode with four placeholder screens (title text + `SingleChildScrollView`), icons per plan §3. `test/shell_test.dart` with the FR-1, FR-2 and FR-3 rows.
+  *Made when:* `flutter test test/shell_test.dart` passes.
+
+— checkpoint: `flutter run -d windows` opens "ClimaNet" with four placeholder tabs in the design's colours and fonts; 002–005 can start —
+
+## C. What could change
+
+- [ ] **T07 — Navigation indicator size** · FR-2.a
+  M3 `NavigationBar` draws a 64×32 indicator; the design has 56×30 (plan D1). If the owner wants it exact, replace the bar with a 4-button `Row`.
+  *Made when:* a screenshot of the bar matches the artboard's indicator.
+- [ ] **T08 — Keyboard focus for segmented options** · FR-5.c · source: round 1 review
+  `PillSegmented` segments use `GestureDetector`, so on Windows they can't be reached with Tab or activated with Enter/Space. Switch each segment to a focusable control (e.g. `InkWell` or `FocusableActionDetector`) keeping the 44 px hit area and the single semantics node.
+  *Made when:* a widget test sends Tab then Space to a `PillSegmented` and `onChanged` fires with the focused option.
+
+## D. Requirement coverage
+
+| FR | Tasks |
+|---|---|
+| FR-1 | T01, T02, T03, T06 |
+| FR-2 | T06, T07 |
+| FR-3 | T05, T06 |
+| FR-4 | T04 |
+| FR-5 | T05, T08 |
+
+Agent split: haiku T01–T04, T06 · sonnet T05.
+
+## E. The gates
+
+CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analyze` and
+`flutter test --reporter failures-only`.
+
+## F. Log
+
+2026-11-18 · round 1 base · no git repo; base = file snapshot of `lib/`, `test/`, `pubspec.yaml`, `AndroidManifest.xml` (counter demo, 1 test passing); Flutter 3.44.0 via fvm (`~/fvm/versions/stable/bin/flutter`)
+2026-11-18 · T01 · done · counter demo + its test removed; title/label ClimaNet, INTERNET permission; analyze clean (haiku)
+2026-11-18 · T02 · done · 8 static TTFs + one OFL notice per family (OFL-Inter/SpaceGrotesk/JetBrainsMono.txt, added by main); pub get ok (haiku)
+2026-11-18 · T04 · done · test/format_test.dart 5 tests (FR-4.a–e), failed on stubs first, then green (haiku)
+2026-11-18 · T03 · done · lib/theme.dart: 32 colour tokens + shadow, grotesk/inter/mono, appTheme() hooked into ClimaApp; analyze clean (haiku)
+2026-11-18 · T05 · done · test/widgets_test.dart 5 tests (FR-5.a–c, FR-3.c via iOSTapTargetGuideline 44×44, smoke); failed on stubs first; FR-3.c mutation-checked (sonnet)
+2026-11-18 · T06 · done · test/shell_test.dart 10 tests (FR-1.a–c, FR-2.a–d, FR-3.a–c); 6 failed on the stub Shell first (FR-1.* and FR-3.c already true from T01/T02/T05) (haiku)
+2026-11-18 · round 1 · T01–T06 · gates green: sdd_check 0 findings, every 001 bullet cited; `flutter analyze` clean; `flutter test` +20 all passed. Floor: only `test/widget_test.dart` removed (the counter demo's test, removal is T01's task); no skips, ignores or stubs. Review: code matches plan §1; one gap → T08 (keyboard focus). Reconciled: plan §5 FR-3.c row now names `iOSTapTargetGuideline` (44×44, the spec's size) instead of the 48×48 Android one; no FR changed. Not run here: the checkpoint's `flutter run -d windows` (needs a Windows host) — owner to check. Commits: none (not a git repo). Note: `sdd_check.py` ran from the sdd-kit copy, the project's `.claude/skills/` folder was removed during the session.

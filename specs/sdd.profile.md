@@ -1,0 +1,58 @@
+# sdd profile — ClimaNet
+
+Read by the `sdd` skill before anything else. Facts about this project only; the method lives in the
+skill. When this file and the skill disagree, this file wins.
+
+> DRAFT — filled from the repo (an untouched `flutter create` app). Lines marked **(confirm)** are
+> defaults the owner has not approved yet.
+
+## Identity
+- **Product:** ClimaNet. The repo and Dart package are `climanet`; the Android id is still the
+  placeholder `com.example.climanet` and the app title is still "Flutter Demo", so no customer-facing
+  name exists yet.
+- **Owner:** Alfonsonrx
+- **Subject:** the app
+- **Language:** English (owner, 2026-11-18); UI copy in Spanish (Chile); translations, if ever asked, go in `specs/NNN-name/es/`.
+- **Numbering:** sequential from 001 (nothing is built, so there is no as-built baseline)
+- **Exemplar:** none yet — the first spec written becomes it
+- **Backlog:** none
+- **Forks:** none
+- **Pre-SDD notes:** none
+
+## Reference
+- **Architecture reference:** none yet — `README.md` is the Flutter template. Until one exists, every
+  plan records its architecture choices as decisions (§4) with why.
+- **Header reference:** none; also in tasks.md header: no
+
+## Areas
+| Section | Area | Path |
+|---|---|---|
+| A | App (Flutter; builds for `android/` and `windows/`) | `lib/`, `test/` |
+
+## Project rules
+None yet. Add numbered rules (each with its why) when the owner states them.
+
+## Spec extras
+none
+
+## Plan sections
+none
+
+## Tasks
+- **Test command:** `flutter test <test file>`
+- **Test paths:** `test/**/*_test.dart`
+- **Generated files:** `pubspec.lock`, `windows/flutter/generated_plugin_registrant.*`, `windows/flutter/generated_plugins.cmake`
+- **Commits:** ask (the folder is not a git repo yet)
+- **Made when examples:** `flutter test test/<name>_test.dart` passes; `flutter analyze` is clean; `flutter run -d windows` shows the screen with <the state>
+- **CI gates:** none defined (no CI workflow in the repo)
+- **Local gates:** `flutter analyze` (rules from `flutter_lints` via `analysis_options.yaml`) and `flutter test --reporter failures-only`
+- **Secrets at runtime:** none
+
+## Secrets
+- **Never open:** `android/key.properties`, `**/*.jks`, `**/*.keystore`
+- **Settings learned from:** none yet (no `.env.example`; the app reads no settings)
+
+## As-built
+- **Read list:** `lib/` fully, `pubspec.yaml`
+- **Build-order chain:** n/a until the app has layers
+- **Notes:** `lib/main.dart` and `test/widget_test.dart` are the untouched Flutter counter demo, so there is nothing to document as-built. The first spec may replace both.
