@@ -20,18 +20,22 @@ void saveTopics(Directory dir, TopicSet s) {
   File('${dir.path}/topics.json').writeAsStringSync(jsonEncode(s.toJson()));
 }
 
+enum AppStyle { tech, original }
+
 class Settings {
-  const Settings({required this.broker, required this.port, required this.clientId});
+  const Settings({required this.broker, required this.port, required this.clientId, this.style = AppStyle.tech});
   final String broker;
   final int port;
   final String clientId;
+  final AppStyle style; // 007 FR-1.b: tech until picked
 }
 
 Settings loadSettings(Directory dir) {
   try {
     final m = jsonDecode(File('${dir.path}/settings.json').readAsStringSync());
     if (m is Map && m['broker'] is String && m['port'] is int && m['clientId'] is String) {
-      return Settings(broker: m['broker'], port: m['port'], clientId: m['clientId']);
+      final style = AppStyle.values.where((v) => v.name == m['style']).firstOrNull ?? AppStyle.tech;
+      return Settings(broker: m['broker'], port: m['port'], clientId: m['clientId'], style: style);
     }
   } catch (_) {}
   final r = Random();
@@ -41,7 +45,7 @@ Settings loadSettings(Directory dir) {
 
 void saveSettings(Directory dir, Settings s) {
   File('${dir.path}/settings.json').writeAsStringSync(
-    jsonEncode({'broker': s.broker, 'port': s.port, 'clientId': s.clientId}),
+    jsonEncode({'broker': s.broker, 'port': s.port, 'clientId': s.clientId, 'style': s.style.name}),
   );
 }
 

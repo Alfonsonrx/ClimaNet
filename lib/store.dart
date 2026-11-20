@@ -266,11 +266,17 @@ class ClimaStore extends ChangeNotifier {
     final portError =
         port == null || port < 1 || port > 65535 ? 'Puerto inválido' : null;
     if (brokerError == null && portError == null) {
-      settings = Settings(broker: broker, port: port!, clientId: clientId.trim());
+      settings = Settings(broker: broker, port: port!, clientId: clientId.trim(), style: settings.style);
       saveSettings(settings);
       connect(settings);
     }
     return (brokerError: brokerError, portError: portError);
+  }
+
+  void setStyle(AppStyle s) {
+    settings = Settings(broker: settings.broker, port: settings.port, clientId: settings.clientId, style: s);
+    saveSettings(settings);
+    notifyListeners();
   }
 
   void disconnectNow() {

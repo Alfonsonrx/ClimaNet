@@ -13,7 +13,7 @@ Standing warnings:
 
 ## A. App (`lib/`, `test/`)
 
-- [ ] **T01 — Style setting** · FR-1.b, FR-1.e · agent: haiku
+- [x] **T01 — Style setting** · FR-1.b, FR-1.e · agent: haiku
   `lib/persist.dart`: `Settings.style` (missing → tech); `lib/store.dart`: `setStyle`, `connectWith` keeps the style. Cases in `test/style_test.dart`.
   *Made when:* `flutter test test/style_test.dart test/persist_test.dart` passes.
 - [ ] **T02 — Original tokens, fonts and widgets** · FR-2.a · agent: sonnet
@@ -68,3 +68,5 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 ## F. Log
 
 2026-11-19 · spec · Q1 answered by the owner: style choice at the end of the Panel (D6); T04 unblocked, now after T06
+2026-11-20 · round 1 · base d7294fe, work tree clean · branch Alfonsonrx/spec-007 · commits per task (coordinator's instruction, overrides the profile's `ask`) · all tasks built by the main agent (no subagents, per the brief)
+2026-11-20 · T01 · done · test/style_test.dart (FR-1.b, FR-1.e ×3); `AppStyle` enum in persist.dart, unknown value → tech
