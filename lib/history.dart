@@ -156,3 +156,80 @@ class _Acc {
 
   Stats? get stats => n == 0 ? null : (min: lo, avg: sum / n, max: hi);
 }
+
+const _cols = 36, _rows = 7;
+
+/// The 7 labelled rows of a 36-column block chart, or null below 2 points (plan §1, D6).
+List<String>? textChart(List<double?> values, int decimals) {
+  final known = [for (var i = 0; i < values.length; i++) if (values[i] != null) i];
+  if (known.length < 2) return null;
+  // join gaps: interpolate between neighbours, edges take the nearest value
+  final pts = [
+    for (var i = 0; i < values.length; i++)
+      values[i] ??
+          () {
+            final a = known.lastWhere((k) => k < i, orElse: () => known.first);
+            final b = known.firstWhere((k) => k > i, orElse: () => known.last);
+            return a == b ? values[a]! : values[a]! + (values[b]! - values[a]!) * (i - a) / (b - a);
+          }(),
+  ];
+  final v = [
+    for (var c = 0; c < _cols; c++)
+      () {
+        final x = c * (pts.length - 1) / (_cols - 1);
+        final i = x.floor();
+        final j = math.min(i + 1, pts.length - 1);
+        return pts[i] + (pts[j] - pts[i]) * (x - i);
+      }(),
+  ];
+  final lo = (v.reduce(math.min) - 1).floorToDouble();
+  final hi = (v.reduce(math.max) + 0.5).ceilToDouble();
+  final lv = [for (final x in v) math.max(1, ((x - lo) / (hi - lo) * _rows * 8).round())];
+  String label(int r) => switch (r) {
+        6 => hi.toStringAsFixed(decimals),
+        3 => ((hi + lo) / 2).toStringAsFixed(decimals),
+        0 => lo.toStringAsFixed(decimals),
+        _ => '',
+      };
+  return [
+    for (var r = _rows - 1; r >= 0; r--)
+      '${label(r).padLeft(5)}┤${[
+        for (final l in lv) r < l ~/ 8 ? '█' : (r == l ~/ 8 && l % 8 > 0 ? '▁▂▃▄▅▆▇'[l % 8 - 1] : ' ')
+      ].join()}',
+  ];
+}
+
+/// The x axis under a chart: ticks spread over the 36 columns, labels under them.
+List<String> axisLines(List<String> labels) {
+  final k = labels.length;
+  final at = [for (var i = 0; i < k; i++) (i * (_cols - 1) / (k - 1)).round()];
+  final ticks = List.filled(_cols, '─');
+  final text = List.filled(_cols, ' ');
+  for (var i = 0; i < k; i++) {
+    ticks[at[i]] = '┬';
+    final l = labels[i];
+    final start = i == 0 ? 0 : (i == k - 1 ? _cols - l.length : at[i] - l.length ~/ 2);
+    for (var j = 0; j < l.length; j++) {
+      text[start + j] = l[j];
+    }
+  }
+  return ['     └${ticks.join()}', '      ${text.join()}'];
+}
+
+/// The [RESUMEN] table: MÍN / PROM / MÁX for temperature (1 decimal, °) and humidity (whole, %).
+List<String> statsTable(Stats? t, Stats? h) {
+  String cell(String s) => ' ${s.padRight(6)}';
+  String row(String name, Stats? s, String Function(double) f) {
+    final cells = s == null ? [dash, dash, dash] : [f(s.min), f(s.avg), f(s.max)];
+    return '│ ${name.padRight(4)} │${cells.map(cell).join('│')}│';
+  }
+
+  return [
+    '┌──────┬───────┬───────┬───────┐',
+    '│      │${[for (final c in ['MÍN', 'PROM', 'MÁX']) cell(c)].join('│')}│',
+    '├──────┼───────┼───────┼───────┤',
+    row('TEMP', t, (x) => '${x.toStringAsFixed(1)}°'),
+    row('HUM', h, (x) => '${x.toStringAsFixed(0)}%'),
+    '└──────┴───────┴───────┴───────┘',
+  ];
+}
