@@ -22,7 +22,9 @@ Future<void> main() async {
   );
   runApp(ClimaApp(
     screens: (goTo) => [
-      for (final t in ['Panel', 'Historial', 'Compuerta']) _TabPlaceholder(t),
+      const _TabPlaceholder('estación meteorológica iot', 'PANEL_EN_VIVO'),
+      const _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
+      const _TabPlaceholder('servomotor controlado por distancia', 'COMPUERTA'),
       ConexionScreen(store: store),
     ],
   ));
@@ -30,16 +32,21 @@ Future<void> main() async {
 }
 
 class ClimaApp extends StatelessWidget {
-  const ClimaApp({super.key, this.screens = _placeholders});
+  const ClimaApp({super.key, this.screens = _placeholders, this.top});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
+  final Widget Function(int index)? top;
   @override
-  Widget build(BuildContext context) =>
-      MaterialApp(title: 'ClimaNet', theme: appTheme(), home: Shell(screens: screens));
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'ClimaNet',
+        theme: appTheme(),
+        home: Shell(screens: screens, top: top),
+      );
 }
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.screens});
+  const Shell({super.key, required this.screens, this.top});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
+  final Widget Function(int index)? top;
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -63,33 +70,33 @@ class _ShellState extends State<Shell> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Scaffold(
-              body: SafeArea(child: IndexedStack(index: index, children: screens)),
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: index,
-                onDestinationSelected: goTo,
-                destinations: const [
-                  NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Panel'),
-                  NavigationDestination(icon: Icon(Icons.show_chart), label: 'Historial'),
-                  NavigationDestination(icon: GateIcon(size: 20), label: 'Compuerta'),
-                  NavigationDestination(icon: Icon(Icons.wifi), label: 'Conexión'),
-                ],
+              body: SafeArea(
+                child: Column(children: [
+                  if (widget.top != null) widget.top!(index),
+                  Expanded(child: IndexedStack(index: index, children: screens)),
+                ]),
               ),
+              bottomNavigationBar: SafeArea(top: false, child: TermNav(index: index, onTap: goTo)),
             ),
           ),
         ),
       );
 }
 
-List<Widget> _placeholders(ValueChanged<int> goTo) => [
-      for (final t in ['Panel', 'Historial', 'Compuerta', 'Conexión']) _TabPlaceholder(t),
+List<Widget> _placeholders(ValueChanged<int> goTo) => const [
+      _TabPlaceholder('estación meteorológica iot', 'PANEL_EN_VIVO'),
+      _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
+      _TabPlaceholder('servomotor controlado por distancia', 'COMPUERTA'),
+      _TabPlaceholder('mismo broker que la estación', 'CONEXIÓN_MQTT'),
     ];
 
 class _TabPlaceholder extends StatelessWidget {
-  const _TabPlaceholder(this.title);
+  const _TabPlaceholder(this.comment, this.title);
+  final String comment;
   final String title;
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-        child: Text(title, style: grotesk(26, letterSpacing: -0.52)),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        child: TitleBlock(comment: comment, title: title),
       );
 }

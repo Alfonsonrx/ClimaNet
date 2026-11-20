@@ -19,13 +19,14 @@ void main() {
     expect(dec1(18), '18.0');
   });
 
-  test('001 FR-4.d em dash for missing value', () {
-    expect(dec1(null), '—');
-    expect(dash, '—');
+  test('001 FR-4.g double dash for a missing value and a missing clock time', () {
+    expect(dec1(null), '--');
+    expect(dash, '--');
+    expect(clockDash, '--:--:--');
   });
 
-  test('001 FR-4.e Spanish weekday abbreviations', () {
-    const expected = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  test('001 FR-4.f two-letter Spanish weekdays', () {
+    const expected = ['lu', 'ma', 'mi', 'ju', 'vi', 'sa', 'do'];
     for (var i = 0; i < 7; i++) {
       // 2026-11-16 is a Monday.
       expect(weekdayEs(DateTime(2026, 11, 16 + i)), expected[i]);

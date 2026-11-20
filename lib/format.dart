@@ -1,6 +1,7 @@
-const dash = '—';
+const dash = '--';
+const clockDash = '--:--:--';
 
-const _weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const _weekdays = ['lu', 'ma', 'mi', 'ju', 'vi', 'sa', 'do'];
 
 String _two(int v) => v.toString().padLeft(2, '0');
 

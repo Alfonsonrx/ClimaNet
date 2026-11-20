@@ -72,11 +72,11 @@ class _ConexionScreenState extends State<ConexionScreen> {
               children: [
                 Text(
                   'Conexión MQTT',
-                  style: grotesk(26, letterSpacing: -0.52, color: C.ink),
+                  style: mono(26, letterSpacing: -0.52, color: C.text),
                 ),
                 Text(
                   'El mismo broker que usa la estación',
-                  style: inter(13, color: C.muted),
+                  style: mono(13, color: C.muted),
                 ),
               ],
             ),
@@ -91,8 +91,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
                     children: [
                       IconTile(
                         icon: const Icon(Icons.wifi),
-                        bg: on ? C.okSoft : C.neutralSoft,
-                        fg: on ? C.primary : C.muted,
+                        bg: on ? C.navActive : C.panel,
+                        fg: on ? C.green : C.muted,
                         size: 44,
                         radius: 14,
                       ),
@@ -106,13 +106,13 @@ class _ConexionScreenState extends State<ConexionScreen> {
                                   : connecting
                                   ? 'Conectando…'
                                   : 'Desconectado',
-                              style: grotesk(19, color: C.ink),
+                              style: mono(19, color: C.text),
                             ),
                             Text(
                               '${s.settings.broker}:${s.settings.port}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: inter(12, color: C.muted),
+                              style: mono(12, color: C.muted),
                             ),
                           ],
                         ),
@@ -124,27 +124,27 @@ class _ConexionScreenState extends State<ConexionScreen> {
                             ? null
                             : connect,
                         style: TextButton.styleFrom(
-                          backgroundColor: on ? Colors.white : C.action,
-                          foregroundColor: on ? C.ink : Colors.white,
-                          disabledBackgroundColor: C.action.withValues(
+                          backgroundColor: on ? C.panel : C.green,
+                          foregroundColor: on ? C.text : C.bg,
+                          disabledBackgroundColor: C.green.withValues(
                             alpha: .5,
                           ),
-                          disabledForegroundColor: Colors.white,
-                          side: BorderSide(color: on ? C.outlineBtn : C.action),
+                          disabledForegroundColor: C.bg,
+                          side: BorderSide(color: on ? C.border2 : C.green),
                           minimumSize: const Size(0, 40),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           tapTargetSize: MaterialTapTargetSize.padded,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          textStyle: inter(13, weight: FontWeight.w600),
+                          textStyle: mono(13, weight: FontWeight.w600),
                         ),
                         child: Text(on ? 'Desconectar' : 'Conectar'),
                       ),
                     ],
                   ),
                   if (!on && s.connError != null)
-                    Text(s.connError!, style: inter(12, color: C.orange)),
+                    Text(s.connError!, style: mono(12, color: C.red)),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -162,8 +162,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(label, style: inter(11, color: C.muted)),
-                                Text(value, style: grotesk(16, color: C.ink)),
+                                Text(label, style: mono(11, color: C.muted)),
+                                Text(value, style: mono(16, color: C.text)),
                               ],
                             ),
                           ),
@@ -196,7 +196,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
                           t.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: mono(12.5, color: C.ink),
+                          style: mono(12.5, color: C.text),
                         ),
                       ),
                       ConstrainedBox(
@@ -205,7 +205,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
                           s.topicValue(t.name),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: grotesk(14, color: C.chipInk),
+                          style: mono(14, color: C.text),
                         ),
                       ),
                     ],
@@ -233,10 +233,10 @@ class _Section extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4),
         child: Text(
           title,
-          style: inter(
+          style: mono(
             12,
             weight: FontWeight.w600,
-            color: C.muted2,
+            color: C.muted,
           ).copyWith(letterSpacing: 0.72),
         ),
       ),
@@ -248,7 +248,7 @@ class _Section extends StatelessWidget {
             children: [
               for (var i = 0; i < rows.length; i++) ...[
                 if (i > 0)
-                  const Divider(height: 1, thickness: 1, color: C.divider),
+                  const Divider(height: 1, thickness: 1, color: C.border),
                 rows[i],
               ],
             ],
@@ -273,7 +273,7 @@ class _FieldRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: inter(14, weight: FontWeight.w500, color: C.ink),
+          style: mono(14, weight: FontWeight.w500, color: C.text),
         ),
         Expanded(
           child: Semantics(
@@ -282,13 +282,13 @@ class _FieldRow extends StatelessWidget {
               controller: controller,
               keyboardType: type,
               textAlign: TextAlign.right,
-              style: inter(14, color: C.ink),
+              style: mono(14, color: C.text),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 16),
                 errorText: error,
-                errorStyle: inter(12, color: C.orange),
+                errorStyle: mono(12, color: C.red),
               ),
             ),
           ),
@@ -308,15 +308,15 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: sub ? C.blueSoft : C.pubSoft,
+        color: sub ? C.panel : C.panel,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         sub ? 'SUB' : 'PUB',
-        style: inter(
+        style: mono(
           10,
           weight: FontWeight.w700,
-          color: sub ? C.blueChip : C.pubInk,
+          color: sub ? C.cyan : C.amber,
         ).copyWith(letterSpacing: 0.4),
       ),
     );
