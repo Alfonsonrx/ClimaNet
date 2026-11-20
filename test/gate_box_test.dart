@@ -104,4 +104,17 @@ void main() {
     expect(tester.widget<TermButton>(find.byType(TermButton)).onPressed, isNull);
     await done(tester);
   });
+
+  testWidgets('004 FR-3.c 004 FR-3.d "! sin respuesta" in red after 5 s, gone on the commanded state', (tester) async {
+    await pump(tester);
+    store.selectMode(GateMode.manual);
+    await msg(tester, 'estado', 'Cerrado');
+    await tester.tap(find.text('> ABRIR'));
+    await tester.pump(const Duration(seconds: 5));
+    final t = tester.widget<Text>(find.text('! sin respuesta'));
+    expect(t.style?.color, C.red);
+    await msg(tester, 'estado', 'Abierto');
+    expect(find.text('! sin respuesta'), findsNothing);
+  });
+
 }

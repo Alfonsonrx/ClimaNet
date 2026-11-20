@@ -65,6 +65,8 @@ The state shown is always the state the station reports, never what the app last
 
 - (a) WHEN the user taps the gate action button, the app shall publish, not retained, to `climanet/compuerta/set` the payload `abrir` if the gate is not open and `cerrar` if it is open.
 - (b) WHEN the app publishes a command, the app shall keep showing the previous gate state until a state message arrives.
+- (c) IF no gate state matching the last command (`abierta`/`abierto` for `abrir`, `cerrada`/`cerrado` for `cerrar`) arrives within 5 s of publishing it, THEN the app shall show "! sin respuesta" on the Panel's gate box and on the Compuerta tab (§10 D13).
+- (d) WHEN a gate state matching the last command arrives, or the user sends another command, the app shall stop showing "! sin respuesta".
 
 ### FR-4 — Opening distance
 
@@ -162,6 +164,8 @@ The spec is satisfied when:
 - **D10 — Selecting a mode also selects it in the app at once, while connected.** Owner, 2026-11-20 (proposed in round 1, accepted). FR-2.b only says to publish and FR-2.c selects on arrival; the app is subscribed to the retained `modo`, so the echo confirms it within a round trip, but without the local selection the segment would not move until then. Unlike the gate state (D1), the mode is the app's own setting, not a reported position. Mode payloads are trimmed and case-folded like the gate state (FR-1.a).
 
 - **D11 — Accept the firmware's `Abierto`/`Cerrado`.** Owner, 2026-11-20 (bug: the Compuerta tab showed no state while the terminal log received `Abierto`/`Cerrado` on `climanet/estado`). The station's sketch publishes the masculine words, not the `abierta`/`cerrada` of D7, so FR-1.b discarded every state message; letter case was already folded (FR-1.a). The app now accepts both genders (FR-1.j), so a station flashed either way works.
+
+- **D13 — "! sin respuesta" after 5 s without the commanded state.** Owner, 2026-11-20 (the gate ignored commands while the board still ran the old sketch, and the app gave no sign). 5 s covers the sketch's 2 s loop (it reads MQTT once per loop) plus the round trip to the broker, with margin. Only `estado` confirms: the sketch publishes `angulo` in the same step, and the open angle (179°) is firmware-specific. A late confirmation still clears the indicator. The mode gets no indicator: the sketch never publishes `modo`, so the echo the app receives is the broker returning the app's own retained message, which says nothing about the device.
 
 - **D12 — The station sketch is in the repo and handles the gate topics.** Owner, 2026-11-20. `sketch_nov20a/` (ESP8266) subscribes on connect to `climanet/compuerta/modo`, `set` and `umbral` with the payloads of D7/D8: `umbral` a whole number 5–60 replaces the fixed 7 cm (7 stays until a value arrives); `manual` skips the distance rule; `abrir`/`cerrar` move the servo only in manual. `angulo` and `estado` are now published retained, and again on every connect, so a phone that connects later sees the gate at once and a reboot cannot leave a stale state. WiFi credentials live in a gitignored `sketch_nov20a/secrets.h` (template `secrets.h.example`). Not unit-tested: compile-checked with the ESP8266 core 2.4.2 toolchain.
 

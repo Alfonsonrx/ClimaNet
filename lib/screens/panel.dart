@@ -237,7 +237,11 @@ class GateBox extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(child: Text(manual ? manualHint : autoHint(s.threshold), style: mono(11, color: C.muted))),
+                    Flexible(
+                      child: s.noResponse
+                          ? Text(noResponseText, style: mono(11, weight: FontWeight.w700, color: C.red))
+                          : Text(manual ? manualHint : autoHint(s.threshold), style: mono(11, color: C.muted)),
+                    ),
                     Semantics(
                       button: true,
                       child: GestureDetector(

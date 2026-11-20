@@ -99,6 +99,7 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
                             ),
                           ),
                         ),
+                      if (s.noResponse) Text(noResponseText, style: mono(11, weight: FontWeight.w700, color: C.red)),
                     ],
                   ),
                 ),

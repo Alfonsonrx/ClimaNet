@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'format.dart';
@@ -6,6 +8,9 @@ import 'persist.dart';
 import 'topics.dart';
 
 export 'topics.dart' show TopicDir, TopicKey, TopicSet;
+
+/// How long a gate command waits for its state before "! sin respuesta" (spec D13).
+const gateReplyWait = Duration(seconds: 5);
 
 enum ConnState { disconnected, connecting, connected }
 
@@ -90,6 +95,11 @@ class ClimaStore extends ChangeNotifier {
   final List<(DateTime, double)> lastHour = [];
   int threshold = 20;
   bool? gateOpen;
+
+  /// The last command got no matching state within [gateReplyWait] (FR-3.c).
+  bool noResponse = false;
+  bool? _awaiting; // the state the last command asked for, until it arrives
+  Timer? _replyTimer;
   int? angle;
   GateMode mode = GateMode.auto;
   final List<GateEvent> events = [];
@@ -142,6 +152,11 @@ class ClimaStore extends ChangeNotifier {
         }
       }
       gateOpen = open;
+      if (open == _awaiting) {
+        _awaiting = null;
+        _replyTimer?.cancel();
+        noResponse = false; // FR-3.d
+      }
     }));
     register(TopicDef.key(TopicKey.angulo, handler: (p, _) {
       angle = _num(p)?.round() ?? angle;
@@ -164,7 +179,18 @@ class ClimaStore extends ChangeNotifier {
     publishKey(TopicKey.modo, m.name);
   }
 
-  void toggleGate() => publishKey(TopicKey.set, gateOpen == true ? 'cerrar' : 'abrir');
+  void toggleGate() {
+    final open = gateOpen != true;
+    publishKey(TopicKey.set, open ? 'abrir' : 'cerrar');
+    _awaiting = open;
+    noResponse = false;
+    _replyTimer?.cancel();
+    _replyTimer = Timer(gateReplyWait, () {
+      noResponse = true;
+      notifyListeners();
+    });
+    notifyListeners();
+  }
 
   void setThreshold(int n) {
     n = n.clamp(5, 60);
@@ -175,6 +201,12 @@ class ClimaStore extends ChangeNotifier {
   }
 
   void nudgeThreshold(int d) => setThreshold(threshold + d);
+
+  @override
+  void dispose() {
+    _replyTimer?.cancel();
+    super.dispose();
+  }
 
   void _log(LogKind kind, String text, [String value = '']) {
     log.add(LogLine(kind, text, clock(), value));

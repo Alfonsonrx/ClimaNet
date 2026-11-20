@@ -10,10 +10,10 @@ Rewritten 2026-11-19 for the *Tech / ASCII* gate (spec D9) before anything was b
 
 | File | Holds | FR |
 |---|---|---|
-| `lib/store.dart` | + `gateOpen` (`bool?`), `angle` (`int?`), `mode` (auto \| manual), `threshold` made live (field from 003), `events` (newest first, capped at 20); `registerGate()` registering §3 topics; `selectMode`, `toggleGate`, `setThreshold(n)`, `nudgeThreshold(±1)` via 002's `publishFor`; event recording in the state handler; `onGateOpened` hook list for 005 | FR-1.a–b,e–f, FR-2.b–c,i, FR-3, FR-4.b–d,f, FR-5.f–h |
+| `lib/store.dart` | + `gateOpen` (`bool?`), `angle` (`int?`), `mode` (auto \| manual), `threshold` made live (field from 003), `events` (newest first, capped at 20); `registerGate()` registering §3 topics; `selectMode`, `toggleGate`, `setThreshold(n)`, `nudgeThreshold(±1)` via 002's `publishFor`; event recording in the state handler; `onGateOpened` hook list for 005; `noResponse` with a 5 s timer per command (D13) | FR-1.a–b,e–f, FR-2.b–c,i, FR-3, FR-4.b–d,f, FR-5.f–h |
 | `lib/gate.dart` | Pure functions, no Flutter: `gateText(open)`, `actionLabel(open, {long})`, `autoHint(thr, {long})`, `gateArt(open, {small})` → the §3 strings, `umbralScale(thr)` | FR-1.h–i, FR-2.j–l, FR-4.h, FR-6.g, FR-7.c |
-| `lib/screens/compuerta.dart` | `CompuertaScreen(store)`: title, [SERVO] estado, [MODO], [UMBRAL], [EVENTOS] | FR-1.h–i, FR-2.e,i–k,m, FR-4.a,g–h, FR-5.i–j, FR-6.e–g |
-| `lib/screens/panel.dart` | + `GateBox(store, goTo)` passed as 003's `gateBox` | FR-2.e,j–m, FR-7.c–d |
+| `lib/screens/compuerta.dart` | `CompuertaScreen(store)`: title, [SERVO] estado, [MODO], [UMBRAL], [EVENTOS] | FR-1.h–i, FR-2.e,i–k,m, FR-3.c, FR-4.a,g–h, FR-5.i–j, FR-6.e–g |
+| `lib/screens/panel.dart` | + `GateBox(store, goTo)` passed as 003's `gateBox` | FR-2.e,j–m, FR-3.c, FR-7.c–d |
 | `lib/main.dart` | call `store.registerGate()`; Shell tab 2 → `CompuertaScreen`; Panel gets `gateBox: GateBox(store, goTo)` | FR-1 |
 | `test/store_gate_test.dart`, `test/gate_test.dart`, `test/compuerta_test.dart`, `test/gate_box_test.dart` | §5 | all |
 
@@ -125,6 +125,8 @@ Under 002's top bar; padding 14/16/12, 16 px gaps:
 | FR-2.m | Disconnected / Then segments, action button, slider, "[-]" and "[+]" all disabled | state |
 | FR-3.a | Closed or unknown / When action / Then publish(`set`, `abrir`, retain false); open → `cerrar` | event |
 | FR-3.b | Closed / When action / Then still "CERRADA"; When `abierta` arrives / Then "ABIERTA" | event |
+| FR-3.c | Closed / When `abrir` sent and 5 s pass without `abierto` / Then noResponse, "! sin respuesta" on Panel and Compuerta; at 4.9 s not yet; a `cerrado` does not count | unwanted |
+| FR-3.d | No response shown / When `Abierto` arrives / Then cleared; shown / When another command / Then cleared until its own 5 s pass | event |
 | FR-4.a | Fresh / Then slider min 5, max 60, divisions 55, value 20 | positive |
 | FR-4.b | When released at 33 / Then one publish(`umbral`, `33`, retain true) | event |
 | FR-4.c | When `33` on umbral / Then threshold 33 | event |
@@ -155,7 +157,7 @@ Under 002's top bar; padding 14/16/12, 16 px gaps:
 |---|---|
 | FR-1 | §1 store, gate; §2; §3 topics; §5 |
 | FR-2 | §1 store, gate, compuerta, panel; §3; §5 |
-| FR-3 | §1 store; §3 topics; §4 D4; §5 |
+| FR-3 | §1 store, compuerta, panel; §3 topics; §4 D4; §5 |
 | FR-4 | §1 store, gate, compuerta; §1 pseudocode; §3; §4 D2, D5, D7; §5 |
 | FR-5 | §1 store + pseudocode, compuerta; §4 D3; §5 |
 | FR-6 | §1 gate, compuerta; §3 drawings, screen; §4 D1, D6; §5 |

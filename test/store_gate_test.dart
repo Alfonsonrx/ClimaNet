@@ -127,6 +127,41 @@ void main() {
     expect(store.gateOpen, true);
   });
 
+  // testWidgets for its fake clock: the 5 s wait runs on a real Timer (spec D13)
+  testWidgets('004 FR-3.c no matching state 5 s after a command → noResponse', (tester) async {
+    store.onMessage('climanet/estado', 'Cerrado');
+    store.toggleGate(); // abrir
+    await tester.pump(const Duration(milliseconds: 4900));
+    expect(store.noResponse, false);
+    store.onMessage('climanet/estado', 'Cerrado'); // not the commanded state
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(store.noResponse, true);
+  });
+
+  testWidgets('004 FR-3.d the commanded state clears noResponse, also when late', (tester) async {
+    store.onMessage('climanet/estado', 'Cerrado');
+    store.toggleGate();
+    await tester.pump(const Duration(seconds: 2));
+    store.onMessage('climanet/estado', 'Abierto');
+    await tester.pump(const Duration(seconds: 5));
+    expect(store.noResponse, false);
+    store.toggleGate(); // cerrar
+    await tester.pump(const Duration(seconds: 6));
+    expect(store.noResponse, true);
+    store.onMessage('climanet/estado', 'cerrada');
+    expect(store.noResponse, false);
+  });
+
+  testWidgets('004 FR-3.d another command clears noResponse and waits again', (tester) async {
+    store.toggleGate();
+    await tester.pump(const Duration(seconds: 5));
+    expect(store.noResponse, true);
+    store.toggleGate();
+    expect(store.noResponse, false);
+    await tester.pump(const Duration(seconds: 5));
+    expect(store.noResponse, true);
+  });
+
   test('004 FR-4.b setThreshold publishes the whole number retained to umbral', () {
     store.setThreshold(33);
     expect(store.threshold, 33);

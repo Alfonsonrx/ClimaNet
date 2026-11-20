@@ -12,6 +12,8 @@ String autoHint(int thr, {bool long = false}) =>
 
 const manualHint = '// control manual';
 
+const noResponseText = '! sin respuesta';
+
 String umbralScale(int thr) {
   final k = ((thr - 5) / 55 * 17).round();
   return '5├${[for (var i = 0; i < 18; i++) i == k ? '█' : '─'].join()}┤60';

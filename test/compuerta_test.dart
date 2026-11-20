@@ -207,4 +207,18 @@ void main() {
     expect(find.text('-- sin eventos'), findsNothing);
     await done(tester);
   });
+
+  testWidgets('004 FR-3.c 004 FR-3.d "! sin respuesta" in red after 5 s, gone on the commanded state', (tester) async {
+    await pump(tester);
+    store.selectMode(GateMode.manual);
+    store.onMessage('climanet/estado', 'cerrada');
+    await tester.pump();
+    await tester.tap(find.text('> ABRIR COMPUERTA'));
+    await tester.pump(const Duration(seconds: 5));
+    expect(tester.widget<Text>(find.text('! sin respuesta')).style?.color, C.red);
+    store.onMessage('climanet/estado', 'abierta');
+    await tester.pump();
+    expect(find.text('! sin respuesta'), findsNothing);
+  });
+
 }
