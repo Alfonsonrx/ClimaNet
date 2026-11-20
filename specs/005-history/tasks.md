@@ -12,10 +12,10 @@ Standing warnings:
 
 ## A. App (`lib/`, `test/`)
 
-- [ ] **T01 — History buckets and query** · FR-1.a, FR-1.b, FR-1.c, FR-1.d, FR-2.b, FR-2.c, FR-2.l, FR-2.p · agent: sonnet
+- [x] **T01 — History buckets and query** · FR-1.a, FR-1.b, FR-1.c, FR-1.d, FR-2.b, FR-2.c, FR-2.l, FR-2.p · agent: sonnet
   `lib/history.dart`: `History` per plan §1 pseudocode and §2. `test/history_test.dart` with the matching plan §5 rows.
   *Made when:* `flutter test test/history_test.dart` passes.
-- [ ] **T02 — Store hook** · FR-1.a, FR-1.b, FR-1.c · after T01 · agent: haiku
+- [~] **T02 — Store hook** · FR-1.a, FR-1.b, FR-1.c · after T01 · agent: haiku
   `lib/store.dart`: `history` field, count in `onMessage`, add in the temperatura/humedad handlers, register on `onGateOpened`. Add the FR-1.a–c rows (through `onMessage`) to `test/history_test.dart`.
   *Made when:* `flutter test test/history_test.dart` passes.
 - [ ] **T03 — History persistence** · FR-1.d, FR-1.e · after T01 · agent: haiku
@@ -60,3 +60,5 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 ## F. Log
 
 2026-11-19 · revision · Tech / ASCII style (spec D5), before any build: FR-2.a, FR-2.d–h struck; added FR-2.i–p (bracketed ranges, 36×7 text column chart, terminal axis labels, y axis lo = ⌊min − 1⌋, MÍN/PROM/MÁX table, counts line); plan and tasks revised (`AxisChart` painter → `textChart`, D6 interpolation). Before: 0 findings, 13 bullets; after: 15 live bullets (6 struck)
+2026-11-20 · round 1 base · a0ea4e7 (004 round 1 closed), work tree clean, branch Alfonsonrx/specs-004-005; 192 tests passing; sdd_check 0 findings, no open questions
+2026-11-20 · T01 · done · test/history_test.dart 10 tests (FR-1.a–e, FR-2.b–c, l, n, p), failed to compile before lib/history.dart existed; `History` on a `SplayTreeMap` of UTC minutes, `query` walks the slot bounds (local time) once; stats are min/max of minute averages and the true average of the readings (the spec's "range's readings"; buckets keep no single readings); `fromJson` returns null on any malformed row
