@@ -1,0 +1,87 @@
+# 009 — Responsive layout · Tasks
+
+Status: draft · Spec: `spec.md` · Plan: `plan.md`
+
+How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
+(`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
+`plan.md` §5 rows and 001 plan §2 tokens. Tests first, named `009 FR-n.x …`; layout tests pump the sizes
+of plan §5 (390, 768, 1280, 1920 and the 599/600, 899/900 boundaries).
+
+Standing warnings:
+- Spec questions are all answered (spec §10 D2, D3, D5, D7).
+- Build after `008-web-version` T10 (FR-5.b names 008's "ruta" field; the browser is where most window sizes appear). 008 T11, the local-network release, comes after this spec.
+- 007 is built: the Shell already has `nav` and the style swap; Original stays as it is (FR-2.h), and `test/style_test.dart` and `test/original_*_test.dart` must keep passing.
+- No platform checks in layout code (plan D2): `grep -nE "kIsWeb|Platform\.|defaultTargetPlatform" lib/layout.dart lib/screens/*.dart` prints nothing at every task's end.
+- `flutter` is `~/fvm/versions/stable/bin/flutter` (001 tasks standing warning).
+
+## A. App (`lib/`, `test/`)
+
+- [ ] **T01 — Size classes, content width, screen body** · FR-1.a, FR-2.a, FR-2.d, FR-2.e, FR-2.g · agent: sonnet
+  `lib/layout.dart`: `SizeClass`, `sizeClassOf`, `sizeClass`, `maxContentWidth`, `ScreenBody` per plan §1. `test/layout_test.dart` (`sizeClassOf` boundaries, `maxContentWidth`) and `ScreenBody` width and wheel-scroll rows pumped alone at 390, 899, 1280, 1920.
+  *Made when:* `flutter test test/layout_test.dart` passes.
+- [ ] **T02 — Tab rail** · FR-2.b, FR-2.c · agent: haiku
+  `lib/widgets.dart`: `TermNav(axis:)` with the vertical rail of plan §1 (88 px, items 64 high, glyph over label, highlight and left bar). Rows in `test/widgets_test.dart`.
+  *Made when:* `flutter test test/widgets_test.dart` passes.
+- [ ] **T03 — Shell per size class** · FR-1.b, FR-2.a, FR-2.b, FR-2.f, FR-2.h · after T01, T02 · agent: sonnet
+  `lib/main.dart`: `Shell(sized:)`, the three trees of plan §3, the `GlobalKey`ed `IndexedStack`, Original unsized. `test/responsive_shell_test.dart` with the shell rows at every size, every `TargetPlatform`, and Original at 1920.
+  *Made when:* `flutter test test/responsive_shell_test.dart test/shell_test.dart test/style_test.dart` passes.
+
+— checkpoint: the shell follows the window (bar / rail, fluid and capped widths); screens still one column —
+
+- [ ] **T04 — `TwoColumns` and the Panel** · FR-3.a, FR-3.b · after T03 · agent: sonnet
+  `lib/layout.dart`: `TwoColumns` per plan §1 pseudocode; `lib/screens/panel.dart` → `ScreenBody` + `TwoColumns` per plan §3. Panel rows (390, 768, 1280, 1920) in `test/responsive_screens_test.dart`.
+  *Made when:* `flutter test test/responsive_screens_test.dart test/panel_test.dart` passes.
+- [ ] **T05 — Historial in two columns; charts that grow** · FR-3.a, FR-3.c, FR-4.a, FR-4.b · after T04 · agent: sonnet
+  `lib/layout.dart`: `FitChart` per plan §1 and D6; `lib/screens/historial.dart` → `ScreenBody` + `TwoColumns`, charts in `FitChart`; the Panel sparkline in `FitChart` too. `FitChart` rows in `test/layout_test.dart`; Historial rows in `test/responsive_screens_test.dart`.
+  *Made when:* `flutter test test/layout_test.dart test/responsive_screens_test.dart test/historial_test.dart test/panel_test.dart` passes.
+- [ ] **T06 — Compuerta in two columns** · FR-3.a, FR-3.d · after T04 · agent: haiku
+  `lib/screens/compuerta.dart` → `ScreenBody` + `TwoColumns` per plan §3. Compuerta rows in `test/responsive_screens_test.dart`.
+  *Made when:* `flutter test test/responsive_screens_test.dart test/compuerta_test.dart` passes.
+- [ ] **T07 — Conexión in two columns, 20 terminal lines; topic editor width** · FR-3.a, FR-3.e, FR-3.f, FR-4.d · after T04 · agent: sonnet
+  `lib/screens/conexion.dart` → `ScreenBody` + `TwoColumns`, terminal lines by class; `lib/screens/topicos.dart` → `ScreenBody`. Rows in `test/responsive_screens_test.dart`.
+  *Made when:* `flutter test test/responsive_screens_test.dart test/conexion_test.dart test/topicos_test.dart` passes.
+
+— checkpoint: every Tech screen lays out per class at 390, 768, 1280 and 1920 —
+
+- [ ] **T08 — Live resize keeps every screen's state** · FR-1.c, FR-1.d · after T07 · agent: sonnet
+  The resize sweep of plan §5 (390 → 768 → 1280 → 1920 → 390 with typed field, 7D range and an open topic editor) in `test/responsive_shell_test.dart`; fix whatever loses state.
+  *Made when:* `flutter test test/responsive_shell_test.dart` passes and `flutter analyze` is clean.
+- [ ] **T09 — Text sizes and the 130 % sweep** · FR-4.c, FR-4.e · after T07 · agent: sonnet
+  Rows in `test/responsive_screens_test.dart`: label and hero font sizes equal at 390 and 1920; every Tech screen at `textScaler 1.3` and the four widths with no exception; fix any overflow found (`FittedBox`, `Flexible`, wrapping), never by shrinking text.
+  *Made when:* `flutter test test/responsive_screens_test.dart` passes.
+- [ ] **T10 — Pointing hand and Enter to connect** · FR-5.a, FR-5.b, FR-5.c · agent: sonnet
+  `MouseRegion` in `_Hit` and the four bare detectors (plan §1); `onSubmitted` on the four Conexión fields. `test/pointer_keys_test.dart`.
+  *Made when:* `flutter test test/pointer_keys_test.dart` passes and the full suite passes.
+- [ ] **T11 — Visual pass on web and Windows** · FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b · after T08–T10 · agent: main
+  `flutter run -d web-server` in Firefox: drag the window from 390 to 1920 px and back (and responsive mode at 390, 768, 1280, 1920); `flutter run -d windows` dragged across 600 and 900 px (the owner, no Windows host here). Screenshot each Tech screen at the four widths and hand them to the owner. Record under spec §10 "Taken while building".
+  *Made when:* spec §10 has a "Taken while building" entry naming the bullets above with who and when, and §F logs the owner's OK on the screenshots.
+
+## C. What could change
+
+- [ ] **T12 — A Linux desktop build** · FR-1.b
+  `flutter create --platforms=linux .` adds the target the owner tried before; the layout needs nothing (FR-1.b), but the folder, its generated files and a profile line do.
+  *Made when:* `flutter build linux` succeeds and the app at 1280 px wide shows the rail and two columns.
+- [ ] **T13 — Original style wider layouts** · FR-2.h
+  Original keeps the 480 px column (spec D5). If operators who prefer it use desktops, its cards could take the same size classes; it needs a design first.
+  *Made when:* an Original wide design is approved and a spec bullet replaces FR-2.h.
+
+## D. Requirement coverage
+
+| FR | Tasks |
+|---|---|
+| FR-1 | T01, T03, T08, T11, T12 |
+| FR-2 | T01, T02, T03, T11, T13 |
+| FR-3 | T04, T05, T06, T07, T11 |
+| FR-4 | T05, T07, T09, T11 |
+| FR-5 | T10 |
+
+Agent split: haiku T02, T06 · sonnet T01, T03–T05, T07–T10 · main T11.
+
+## E. The gates
+
+CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analyze` and
+`flutter test --reporter failures-only` (plus 008's web build and browser-only tests, once its profile change is in).
+
+## F. Log
+
+(empty)
