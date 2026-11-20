@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 
+import 'blobs.dart';
 import 'mqtt_link.dart';
 import 'original/compuerta.dart' as o;
 import 'original/conexion.dart' as o;
@@ -22,23 +22,22 @@ import 'widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final dir = await getApplicationSupportDirectory();
-  dir.createSync(recursive: true);
+  final blobs = await openBlobs();
   final link = MqttLink();
   final store = link.store = ClimaStore(
     publish: link.publish,
     connect: link.connect,
     disconnect: link.disconnect,
-    saveSettings: (s) => saveSettings(dir, s, web: false),
-    settings: loadSettings(dir, web: false),
-    topics: loadTopics(dir),
-    saveTopics: (s) => saveTopics(dir, s),
+    saveSettings: (s) => saveSettings(blobs, s, web: false),
+    settings: loadSettings(blobs, web: false),
+    topics: loadTopics(blobs),
+    saveTopics: (s) => saveTopics(blobs, s),
     resubscribe: link.resubscribe,
-    history: loadHistory(dir),
+    history: loadHistory(blobs),
   )
     ..registerReadings()
     ..registerGate();
-  void save() => saveHistory(dir, store.history);
+  void save() => saveHistory(blobs, store.history);
   Timer.periodic(const Duration(minutes: 1), (_) => save());
   AppLifecycleListener(onPause: save, onDetach: save);
   runApp(ClimaApp(

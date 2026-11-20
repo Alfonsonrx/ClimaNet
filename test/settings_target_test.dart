@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:climanet/blobs.dart';
 import 'package:climanet/persist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,14 +44,14 @@ void main() {
   });
 
   test('008 FR-3.a browser, nothing saved → emqx, wss, 8084, /mqtt', () {
-    final s = loadSettings(dir, web: true);
+    final s = loadSettings(Blobs(dir), web: true);
     expect((s.broker, s.transport, s.port, s.path), ('broker.emqx.io', Transport.wss, 8084, '/mqtt'));
   });
 
   test('008 FR-3.f browser: a new web id at every load, never the saved one', () {
     store({'broker': 'b.example.com', 'port': 8083, 'clientId': 'y', 'transport': 'ws', 'path': '/ws'});
-    final a = loadSettings(dir, web: true);
-    final b = loadSettings(dir, web: true);
+    final a = loadSettings(Blobs(dir), web: true);
+    final b = loadSettings(Blobs(dir), web: true);
     for (final s in [a, b]) {
       expect(s.clientId, matches(RegExp(r'^climanet-web-[0-9a-f]{4}$')));
       expect((s.broker, s.port, s.transport, s.path), ('b.example.com', 8083, Transport.ws, '/ws'));
@@ -58,13 +59,13 @@ void main() {
   });
 
   test('008 FR-3.g browser saves no client ID; installed does', () {
-    saveSettings(dir, wss, web: true);
+    saveSettings(Blobs(dir), wss, web: true);
     expect(stored().containsKey('clientId'), isFalse);
     expect(stored()['transport'], 'wss');
     expect(stored()['path'], '/mqtt');
-    saveSettings(dir, wss, web: false);
+    saveSettings(Blobs(dir), wss, web: false);
     expect(stored()['clientId'], 'c');
-    final s = loadSettings(dir, web: false);
+    final s = loadSettings(Blobs(dir), web: false);
     expect((s.transport, s.path, s.clientId), (Transport.wss, '/mqtt', 'c'));
   });
 }

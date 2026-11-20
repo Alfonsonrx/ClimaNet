@@ -1,13 +1,13 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
+import 'blobs.dart';
 import 'history.dart';
 import 'topics.dart';
 
-TopicSet loadTopics(Directory dir) {
+TopicSet loadTopics(Blobs b) {
   try {
-    final s = TopicSet.fromJson(jsonDecode(File('${dir.path}/topics.json').readAsStringSync()));
+    final s = TopicSet.fromJson(jsonDecode(b.read('topics.json')!));
     if (s != null) {
       final p = problems(s);
       if (p.prefix == null && p.topics.isEmpty) return s;
@@ -16,9 +16,7 @@ TopicSet loadTopics(Directory dir) {
   return TopicSet.defaults;
 }
 
-void saveTopics(Directory dir, TopicSet s) {
-  File('${dir.path}/topics.json').writeAsStringSync(jsonEncode(s.toJson()));
-}
+bool saveTopics(Blobs b, TopicSet s) => b.write('topics.json', jsonEncode(s.toJson()));
 
 enum AppStyle { tech, original }
 
@@ -72,9 +70,9 @@ String _id(String kind) {
 }
 
 /// [web]: a new client ID at every load, never the saved one (008 FR-3.f); the browser defaults (FR-3.a).
-Settings loadSettings(Directory dir, {required bool web}) {
+Settings loadSettings(Blobs b, {required bool web}) {
   try {
-    final m = jsonDecode(File('${dir.path}/settings.json').readAsStringSync());
+    final m = jsonDecode(b.read('settings.json')!);
     final transport = Transport.values.where((v) => v.name == m['transport']).firstOrNull ?? Transport.tcp;
     // A browser can't use TCP (008 FR-2.b): such a blob is not a browser's, so the defaults below.
     if (m is Map && m['broker'] is String && m['port'] is int && (web ? transport != Transport.tcp : m['clientId'] is String)) {
@@ -94,28 +92,28 @@ Settings loadSettings(Directory dir, {required bool web}) {
 }
 
 /// [web]: the client ID is left out (008 FR-3.g).
-void saveSettings(Directory dir, Settings s, {required bool web}) {
-  File('${dir.path}/settings.json').writeAsStringSync(jsonEncode({
-    'broker': s.broker,
-    'port': s.port,
-    if (!web) 'clientId': s.clientId,
-    'style': s.style.name,
-    'transport': s.transport.name,
-    'path': s.path,
-  }));
-}
+bool saveSettings(Blobs b, Settings s, {required bool web}) => b.write(
+      'settings.json',
+      jsonEncode({
+        'broker': s.broker,
+        'port': s.port,
+        if (!web) 'clientId': s.clientId,
+        'style': s.style.name,
+        'transport': s.transport.name,
+        'path': s.path,
+      }),
+    );
 
-History loadHistory(Directory dir) {
+History loadHistory(Blobs b) {
   try {
-    return History.fromJson(jsonDecode(File('${dir.path}/history.json').readAsStringSync())) ?? History();
+    return History.fromJson(jsonDecode(b.read('history.json')!)) ?? History();
   } catch (_) {
     return History();
   }
 }
 
-/// Prunes, then writes via a temp file and rename so a kill mid-write keeps the old file (plan D4).
-void saveHistory(Directory dir, History h, [DateTime? now]) {
+/// Prunes, then writes (temp file and rename on disk, 005 plan D4).
+bool saveHistory(Blobs b, History h, [DateTime? now]) {
   h.prune(now ?? DateTime.now());
-  final tmp = File('${dir.path}/history.json.tmp')..writeAsStringSync(jsonEncode(h.toJson()), flush: true);
-  tmp.renameSync('${dir.path}/history.json');
+  return b.write('history.json', jsonEncode(h.toJson()));
 }
