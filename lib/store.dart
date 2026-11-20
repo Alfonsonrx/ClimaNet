@@ -9,6 +9,8 @@ enum ConnState { disconnected, connecting, connected }
 
 enum LogKind { cmd, ok, rx, tx, err }
 
+enum GateMode { auto, manual }
+
 class LogLine {
   const LogLine(this.kind, this.text, this.time, [this.value = '']);
   final LogKind kind;
@@ -71,6 +73,9 @@ class ClimaStore extends ChangeNotifier {
   DateTime? lastMessageAt;
   final List<(DateTime, double)> lastHour = [];
   int threshold = 20;
+  bool? gateOpen;
+  int? angle;
+  GateMode mode = GateMode.auto;
 
   static double? _num(String payload) {
     final v = double.tryParse(payload.trim());
@@ -94,6 +99,44 @@ class ClimaStore extends ChangeNotifier {
       if (v != null) dist = v.round();
     }));
   }
+
+  void registerGate() {
+    register(TopicDef.key(TopicKey.estado, handler: (p, _) {
+      final s = p.trim().toLowerCase();
+      if (s == 'abierta' || s == 'cerrada') gateOpen = s == 'abierta';
+    }));
+    register(TopicDef.key(TopicKey.angulo, handler: (p, _) {
+      angle = _num(p)?.round() ?? angle;
+    }));
+    register(TopicDef.key(TopicKey.modo, retain: true, handler: (p, _) {
+      for (final m in GateMode.values) {
+        if (p.trim().toLowerCase() == m.name) mode = m;
+      }
+    }));
+    register(TopicDef.key(TopicKey.set));
+    register(TopicDef.key(TopicKey.umbral, retain: true, dir: TopicDir.sub, handler: (p, _) {
+      final n = int.tryParse(p.trim());
+      if (n != null && n >= 5 && n <= 60) threshold = n;
+    }));
+  }
+
+  void selectMode(GateMode m) {
+    if (conn != ConnState.connected) return;
+    mode = m;
+    publishKey(TopicKey.modo, m.name);
+  }
+
+  void toggleGate() => publishKey(TopicKey.set, gateOpen == true ? 'cerrar' : 'abrir');
+
+  void setThreshold(int n) {
+    n = n.clamp(5, 60);
+    if (n == threshold) return;
+    threshold = n;
+    publishKey(TopicKey.umbral, '$n');
+    notifyListeners();
+  }
+
+  void nudgeThreshold(int d) => setThreshold(threshold + d);
 
   void _log(LogKind kind, String text, [String value = '']) {
     log.add(LogLine(kind, text, clock(), value));
