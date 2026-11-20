@@ -339,3 +339,91 @@ class GateArm extends StatelessWidget {
         ),
       );
 }
+
+/// 005 FR-2.c, FR-2.e at the tag: a painted line over the range's slots, empty slots left out and
+/// joined, y axis lo = ⌊min − 0.5⌋, hi = ⌈max + 0.5⌉ and their midpoint.
+class AxisChart extends StatelessWidget {
+  const AxisChart({super.key, required this.values, required this.color, required this.decimals, required this.label});
+  final List<double?> values;
+  final Color color;
+  final int decimals; // of the midpoint label
+  final String label;
+
+  (double, double) get _bounds {
+    final v = values.whereType<double>();
+    return (
+      (v.reduce((a, b) => a < b ? a : b) - 0.5).floorToDouble(),
+      (v.reduce((a, b) => a > b ? a : b) + 0.5).ceilToDouble(),
+    );
+  }
+
+  List<String> get yLabels {
+    final (lo, hi) = _bounds;
+    return [hi.toStringAsFixed(0), ((lo + hi) / 2).toStringAsFixed(decimals), lo.toStringAsFixed(0)];
+  }
+
+  /// Points in 0–1, y down, one per known slot.
+  List<Offset> get points {
+    final (lo, hi) = _bounds;
+    return [
+      for (final (i, v) in values.indexed)
+        if (v != null) Offset(i / (values.length - 1), 1 - (v - lo) / (hi - lo)),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 106,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            width: 30,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final l in yLabels) Text(l, style: inter(11, color: O.muted))],
+            ),
+          ),
+          Expanded(
+            child: Semantics(
+              label: label,
+              child: CustomPaint(painter: _AxisPainter(points, color)),
+            ),
+          ),
+        ]),
+      );
+}
+
+class _AxisPainter extends CustomPainter {
+  const _AxisPainter(this.points, this.color);
+  final List<Offset> points;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = Paint()..color = O.divider;
+    for (final y in [0.0, size.height / 2, size.height]) {
+      canvas.drawLine(Offset(0, y.clamp(0.5, size.height - 0.5)), Offset(size.width, y.clamp(0.5, size.height - 0.5)), grid);
+    }
+    if (points.length < 2) return;
+    const pad = 4.0;
+    final pts = [for (final p in points) Offset(p.dx * size.width, pad + p.dy * (size.height - 2 * pad))];
+    final line = Path()..addPolygon(pts, false);
+    final fill = Path.from(line)
+      ..lineTo(pts.last.dx, size.height)
+      ..lineTo(pts.first.dx, size.height)
+      ..close();
+    canvas.drawPath(fill, Paint()..color = color.withValues(alpha: .12));
+    canvas.drawPath(
+      line,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AxisPainter old) => old.points != points || old.color != color;
+}

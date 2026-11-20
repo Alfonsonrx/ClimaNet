@@ -34,7 +34,7 @@ Standing warnings:
 - [x] **T07 — Original Compuerta** · FR-2.d · after T03 · agent: sonnet
   `lib/original/compuerta.dart` (+ `GateArm` with the 700 ms overshoot rotation) per the tag's 004 plan §3. `test/original_compuerta_test.dart` with the tag's 004 cases for the struck bullets.
   *Made when:* `flutter test test/original_compuerta_test.dart` passes.
-- [ ] **T08 — Original Historial** · FR-2.e · after T03 · agent: sonnet
+- [x] **T08 — Original Historial** · FR-2.e · after T03 · agent: sonnet
   `lib/original/historial.dart` (+ `AxisChart`) per the tag's 005 plan §3. `test/original_historial_test.dart` with the tag's 005 cases for the struck bullets.
   *Made when:* `flutter test test/original_historial_test.dart` passes.
 
@@ -76,3 +76,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T06 · done · original_panel_test (22: the tag's 003 cases for FR-1.e, 1.g, 2.a–c, 3.b–e, 4.b–c, 5.b–d, + 3.a/4.a/5.a; 004 FR-7.a–b and the Panel half of FR-2.a, d–h; shared 004 FR-3.c; 001 FR-3.c); `Sparkline` + `sparkPoints` and `oGateText`/`oAngleText` in original/; Mín/Máx show "—" before data; wired as tab 0 in main.dart
 2026-11-20 · T04 · done · style_test +1 (FR-1.a, both Panels: last box, tap → setStyle); Tech `[06] ESTILO` box in screens/panel.dart, Original "Estilo" card in original/panel.dart
 2026-11-20 · T07 · done · original_compuerta_test (11: the tag's 004 cases for FR-1.c, 1.g, 2.a, 2.d, 2.f, 2.h, 4.a, 4.e, 5.a–e, 6.a–d; shared 004 FR-3.c, FR-4.b; 001 FR-3.c); `GateArm` in original/widgets.dart; event title/detail derived in the screen from the shared `GateEvent` (time `HH:MM:SS`→`HH:MM`, `dist=Ncm`→"Objeto a N cm", set topic from the current topic set) so store.dart stays untouched; wired as tab 2
+2026-11-20 · T08 · done · original_historial_test (9: the tag's 005 cases for FR-2.a, 2.d–h, + shared 2.b–c, chart semantics, 001 FR-3.c); `AxisChart` in original/widgets.dart; x labels built in the screen (the shared query's labels are Tech copy); Mín/Promedio/Máx use the shared stats (005 D6); "Sin datos suficientes" below 2 points as 005 FR-2.g was written (Tech draws from 1, 005 D8); wired as tab 1
