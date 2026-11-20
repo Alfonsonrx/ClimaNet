@@ -15,7 +15,7 @@ Standing warnings:
 
 ## A. App (`lib/`, `test/`, `web/`)
 
-- [ ] **T01 — Web platform files and first build** · FR-1.b · agent: haiku
+- [x] **T01 — Web platform files and first build** · FR-1.b · agent: haiku
   `flutter create --platforms=web .`; `web/index.html` `<title>ClimaNet</title>`, `web/manifest.json` name, short_name, colours per plan §1; `web: ^1.1.1` in `pubspec.yaml`. Show the owner the profile changes of plan §3 and write them on their yes.
   *Made when:* `grep -c '<title>ClimaNet</title>' web/index.html` prints 1, `flutter build web --release --no-web-resources-cdn` finishes and writes `build/web/index.html`, and `flutter analyze` is clean.
 - [ ] **T02 — Settings: transport, path, `copyWith`, defaults, client ID, port table** · FR-2.e, FR-2.h, FR-2.i, FR-3.a, FR-3.b, FR-3.c, FR-3.f, FR-3.g · agent: sonnet
@@ -84,4 +84,5 @@ and the browser-only tests (plan §3), once the owner approves the profile chang
 
 ## F. Log
 
-(empty)
+2026-11-20 · round base · `a4bd908` (main), work tree clean, branch `Alfonsonrx/web-build`; flutter 3.44.9 (`~/fvm/versions/3.44.9`, per the coordinator; the standing warning names 3.44.0)
+2026-11-20 · T01 · done · `flutter create --platforms=web`; title, apple title, description, manifest name/short_name/colours `#07100A`; `web: ^1.1.1`; the generated `test/widget_test.dart` removed (counter demo, 001 replaced it); release build writes `build/web/index.html`; analyze clean. Profile changes (plan §3) asked of the owner
