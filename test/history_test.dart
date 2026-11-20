@@ -100,6 +100,19 @@ void main() {
     expect((q7.msgs, q7.opens), (4, 2));
   });
 
+  test('005 FR-2.o readings only in the last 5 minutes → 1H and 7D have exactly 1 known slot (T10)', () {
+    final h = History();
+    for (var s = 0; s < 4 * 60; s += 5) {
+      h.add(now.subtract(Duration(seconds: s)), temp: 22, hum: 65);
+    }
+    for (final r in [HistRange.h1, HistRange.d7]) {
+      final q = h.query(r, now);
+      expect(q.temp.where((v) => v != null), [22.0], reason: r.label);
+      expect(q.hum.where((v) => v != null), [65.0], reason: r.label);
+      expect(textChart(q.temp, 1), isNotNull, reason: r.label);
+    }
+  });
+
   test('005 FR-2.n stats: min and max of minute averages, average of all readings', () {
     final h = History()
       ..add(now, temp: 20)

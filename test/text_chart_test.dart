@@ -84,10 +84,25 @@ void main() {
     expect([rows[0].substring(0, 5), rows[6].substring(0, 5)], [' 24.0', ' 20.0']);
   });
 
-  test('005 FR-2.o fewer than 2 points → null', () {
+  test('005 FR-2.o no points → null; one point draws (T10)', () {
     expect(textChart([], 1), isNull);
-    expect(textChart([null, 22.0, null], 1), isNull);
+    expect(textChart([null, null, null], 1), isNull);
     expect(textChart([21.0, 22.0], 1), isNotNull);
+    // 3 slots, only the middle known: columns at x = c·2/35 < 1 (c ≤ 17) are blank (D7)
+    final rows = textChart([null, 22.0, null], 1)!;
+    final drawn = [for (var c = 0; c < 36; c++) height(rows, c) > 0];
+    expect(drawn.indexOf(true), 18);
+    expect(drawn.sublist(18), everyElement(isTrue));
+  });
+
+  test('005 FR-2.o 12 slots, only the last known → only column 35 drawn (T10)', () {
+    final rows = textChart([...List<double?>.filled(11, null), 22.5], 1)!;
+    expect(rows, hasLength(7));
+    final drawn = [for (var c = 0; c < 36; c++) height(rows, c) > 0];
+    expect(drawn.indexOf(true), 35);
+    expect(drawn.where((d) => d), hasLength(1));
+    // y labels from the one reading: lo ⌊22.5 − 1⌋, hi ⌈22.5 + 0.5⌉
+    expect([rows[0].substring(0, 5), rows[6].substring(0, 5)], [' 23.0', ' 21.0']);
   });
 
   test('005 FR-2.l axis: └ and 36 ─ with ┬ under each label, labels aligned under them', () {

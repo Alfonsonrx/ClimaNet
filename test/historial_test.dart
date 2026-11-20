@@ -108,6 +108,22 @@ void main() {
     await done(tester);
   });
 
+  testWidgets('005 FR-2.o readings in one slot: 1H, 24H and 7D draw charts, not "sin datos" (T10)', (tester) async {
+    for (var s = 0; s < 4 * 60; s += 5) {
+      history.add(now.subtract(Duration(seconds: s)), temp: 22, hum: 65, counted: true);
+    }
+    await pump(tester);
+    for (final r in [HistRange.h24, HistRange.h1, HistRange.d7]) {
+      if (r != HistRange.h24) await tester.tap(find.text(r.label)); // 24H starts selected, shown "[24H]"
+      await tester.pump();
+      final q = history.query(r, now);
+      expect(find.text('-- sin datos suficientes'), findsNothing, reason: r.label);
+      expect(find.text(textChart(q.temp, 1)!.join('\n')), findsOneWidget, reason: r.label);
+      expect(find.text(textChart(q.hum, 0)!.join('\n')), findsOneWidget, reason: r.label);
+    }
+    await done(tester);
+  });
+
   testWidgets('005 FR-2.p counts of the selected range under the title', (tester) async {
     for (var i = 0; i < 1204; i++) {
       history.add(now.subtract(Duration(seconds: i)), counted: true);

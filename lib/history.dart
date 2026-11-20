@@ -159,10 +159,10 @@ class _Acc {
 
 const _cols = 36, _rows = 7;
 
-/// The 7 labelled rows of a 36-column block chart, or null below 2 points (plan §1, D6).
+/// The 7 labelled rows of a 36-column block chart, or null with no points (plan §1, D6).
 List<String>? textChart(List<double?> values, int decimals) {
   final known = [for (var i = 0; i < values.length; i++) if (values[i] != null) i];
-  if (known.length < 2) return null;
+  if (known.isEmpty) return null;
   // join gaps: interpolate between neighbours; trailing gaps take the last value,
   // columns before the first reading stay blank (spec D7)
   final pts = [

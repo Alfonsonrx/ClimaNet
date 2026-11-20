@@ -56,7 +56,7 @@ Minute buckets keep a week small enough to rewrite as one file (plan D1).
 - (l) The app shall label the x axis "-60m", "-45", "-30", "-15", "ahora" for "1H"; the clock hours as `HHh` at 24, 18, 12 and 6 hours ago then "ahora" for "24H"; and the 7 weekday abbreviations of the 7 days ending today (001 FR-4.f) for "7D".
 - (m) The app shall label the top, middle and bottom rows of the y axis with hi = ⌈max + 0.5⌉, (hi + lo) / 2 and lo = ⌊min − 1⌋, with one decimal for temperature and none for humidity.
 - (n) The app shall show under "[RESUMEN]" a table with columns "MÍN", "PROM" and "MÁX" and rows "TEMP" (one decimal, "°") and "HUM" (whole number, "%") for the range's readings.
-- (o) IF a range has fewer than 2 points for a chart, THEN the app shall show "-- sin datos suficientes" in place of that chart.
+- (o) IF a range has no points for a chart, THEN the app shall show "-- sin datos suficientes" in place of that chart.
 - (p) The app shall show "rx_msgs `<n>` │ aperturas `<n>`" under the title with the message and gate-opening counts of the selected range (001 FR-4.a).
 
 ## 5. Non-functional requirements
@@ -101,6 +101,7 @@ The spec is satisfied when:
 - **D5 — Tech / ASCII history.** 2026-11-19 (001 D5): ranges "1H/24H/7D" with the selected one bracketed, column charts of block characters 36 × 7 resampled from the slot averages (FR-2.k), axis labels in terminal voice (FR-2.l), y axis with a full unit of headroom below (lo = ⌊min − 1⌋, as the artboard draws it, FR-2.m), a MÍN/PROM/MÁX table (FR-2.n) and the counts on one line under the title (FR-2.p). The slot averaging (FR-2.b), gap joining (FR-2.c) and recording (FR-1) are unchanged.
 - **D6 — The [RESUMEN] MÍN and MÁX are the lowest and highest minute averages in the range, and PROM is the average of every reading in it.** Owner, 2026-11-20 (proposed in round 1, accepted). FR-2.n says "the range's readings", but history keeps per-minute sums, not single readings (plan §2), so a single reading's extreme inside a minute is not recoverable. Plan §1 took the stats over the plotted slot values, which on 7D would show the min of daily averages; minute averages are the closest the stored data gets to the readings.
 - **D7 — Chart columns before the first reading stay blank.** Owner, 2026-11-20 (from T09, found on device in T06): filling the empty slots before the first reading with its value made 5 minutes of data look like a full hour on 1H; now the data covers only its own part of the width. Gaps between readings are still joined (D3, FR-2.c). Slots after the last reading keep repeating its value: owner, 2026-11-20, asked after T09 and chose to keep it.
+- **D8 — One known slot draws a chart; only a range with no points shows "-- sin datos suficientes" (FR-2.o).** Owner, 2026-11-20 (T10, found on the owner's phone): 1H and 7D showed the message while 24H drew, because every reading of the last hour sat in one 5-min slot and every reading of the week in today's slot. With D7, one known slot draws from its position to the right edge.
 
 ### Taken while building
 

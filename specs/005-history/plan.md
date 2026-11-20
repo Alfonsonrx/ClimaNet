@@ -35,7 +35,7 @@ textChart(values, dec):                                   // C = 36 columns, R =
   pts = values with nulls filled by linear interpolation between neighbours,
         trailing nulls take the last value                // FR-2.c
   columns whose slot position lies before the first known slot are blank   // spec D7
-  if count(non-null values) < 2: return null              // FR-2.o
+  if count(non-null values) == 0: return null             // FR-2.o
   v = resample(pts, 36)                                   // linear, ends kept    FR-2.k
   lo = floor(min(v) − 1); hi = ceil(max(v) + 0.5)         // FR-2.m
   lv[c] = max(1, round((v[c] − lo) / (hi − lo) · 7 · 8))  // eighths of a row
@@ -113,7 +113,7 @@ Test names cite `005 FR-n.x`.
 | FR-2.l | now = Wed 14:20 → 24H labels "14h", "20h", "02h", "08h", "ahora"; 7D ends "mi"; 1H "-60m"…"ahora" | positive |
 | FR-2.m | temps 21.2…23.1 → labels "24.0", "22.0", "20.0"; humidity 68…74 → "75", "71", "67" | positive |
 | FR-2.n | Given range values / Then table rows "TEMP", "HUM" with MÍN/PROM/MÁX, "23.0°", "68%" | positive |
-| FR-2.o | 1 point / Then "-- sin datos suficientes" | negative |
+| FR-2.o | No points / Then "-- sin datos suficientes"; 1 point / Then drawn from its slot | negative |
 | FR-2.p | 1204 messages, 3 openings in range / Then "rx_msgs 1.204 │ aperturas 3" | positive |
 
 ## 6. Build order

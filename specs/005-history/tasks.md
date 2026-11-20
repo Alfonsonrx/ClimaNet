@@ -47,6 +47,10 @@ Standing warnings:
   Found in T06 on device: with 5 minutes of data, 1H draws a full-width bar from "-60m", because plan D6 fills leading and trailing empty slots with the nearest value. The chart reads as an hour of data. Option: leave columns before the first known slot and after the last one blank. FR-2.c only says to join neighbouring points. Needs the owner's call (it changes plan D6).
   *Made when:* a `text_chart_test` case with only the last 2 slots known shows blank columns on the left.
 
+- [x] **T10 — Draw a chart from one known slot** · FR-2.o
+  Found on the owner's phone: 1H and 7D showed "-- sin datos suficientes" while 24H drew, because every reading of the last hour sat in one 5-min slot and every reading of the week in today's slot; `textChart` needed 2 known slots. Owner's decision, 2026-11-20: only a range with no points shows the message. With D7, one known slot draws from its position to the right edge.
+  *Made when:* `flutter test test/text_chart_test.dart test/history_test.dart test/historial_test.dart` passes with a one-slot case in each.
+
 ## D. Requirement coverage
 
 | FR | Tasks |
@@ -75,3 +79,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T09 · done · owner's decision (spec D7): columns before the first reading stay blank. text_chart_test +1 (12 slots, last 2 known → columns 0–31 blank, 32–35 drawn, y labels from the readings), failed first (blank started at 0, not 32). The FR-2.c edge assertion now checks the trailing column only (the old leading half encoded the replaced rule). Plan D6 and the pseudocode are updated. analyze clean, flutter test +227 all passed, sdd_check 0 findings
 2026-11-20 · T07 · done · visual pass OK by the owner (Alfonsonrx), relayed by the coordinator; the live check is recorded under spec §10 "Taken while building"
 2026-11-20 · round 2 · T07, T09 · gates green: sdd_check 0 findings (status now built, every bullet cited); `flutter analyze` clean; `flutter test` +227 all passed. Floor: the T09 change to the FR-2.c edge assertion came from the owner's decision (D7), nothing else changed. Reconciled: D7 now records the owner's choice to keep trailing slots at the last value; §10 "Taken while building" added; Status draft → built (only §C T08 remains, optional)
+2026-11-20 · T10 · done · owner's decision (spec D8): `textChart` returns null only with no points (history.dart:164 `known.isEmpty`). Tests first, each failed for the right reason before the fix: text_chart_test FR-2.o `[null, 22.0, null]` now draws with columns 0–17 blank (the old "→ null" assertion encoded the replaced rule; all-null and empty still → null) and +1 (12 slots, only the last known → only column 35); history_test +1 (readings in the last 5 min → 1H and 7D each 1 known slot); historial_test +1 (same data → 24H, 1H, 7D draw both charts, no "sin datos"). FR-2.o, plan §1 pseudocode, plan §5 row and the `textChart` doc comment now say "no points". Base main a7b40c5, branch Alfonsonrx/005-one-point-charts
