@@ -163,7 +163,8 @@ const _cols = 36, _rows = 7;
 List<String>? textChart(List<double?> values, int decimals) {
   final known = [for (var i = 0; i < values.length; i++) if (values[i] != null) i];
   if (known.length < 2) return null;
-  // join gaps: interpolate between neighbours, edges take the nearest value
+  // join gaps: interpolate between neighbours; trailing gaps take the last value,
+  // columns before the first reading stay blank (spec D7)
   final pts = [
     for (var i = 0; i < values.length; i++)
       values[i] ??
@@ -184,7 +185,11 @@ List<String>? textChart(List<double?> values, int decimals) {
   ];
   final lo = (v.reduce(math.min) - 1).floorToDouble();
   final hi = (v.reduce(math.max) + 0.5).ceilToDouble();
-  final lv = [for (final x in v) math.max(1, ((x - lo) / (hi - lo) * _rows * 8).round())];
+  final first = known.first;
+  final lv = [
+    for (var c = 0; c < _cols; c++)
+      c * (pts.length - 1) / (_cols - 1) < first ? 0 : math.max(1, ((v[c] - lo) / (hi - lo) * _rows * 8).round()),
+  ];
   String label(int r) => switch (r) {
         6 => hi.toStringAsFixed(decimals),
         3 => ((hi + lo) / 2).toStringAsFixed(decimals),

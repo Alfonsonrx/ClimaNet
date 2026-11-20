@@ -66,9 +66,22 @@ void main() {
     for (var c = 1; c < 36; c++) {
       expect(hs[c], greaterThanOrEqualTo(hs[c - 1]));
     }
-    // leading and trailing gaps take the nearest value
+    // trailing gaps take the nearest value (leading ones stay blank, next test)
     final edge = textChart([null, 20, 26, null], 1)!;
-    expect(height(edge, 0), height(textChart([20, 20, 26, 26], 1)!, 0));
+    expect(height(edge, 35), height(textChart([20, 20, 26, 26], 1)!, 35));
+  });
+
+  test('005 FR-2.c slots before the first reading stay blank (T09, D7)', () {
+    // 12 slots, readings only in the last 2: columns at x = c·11/35 < 10 are blank
+    final rows = textChart([...List<double?>.filled(10, null), 21, 23], 1)!;
+    final drawn = [for (var c = 0; c < 36; c++) height(rows, c) > 0];
+    expect(drawn.indexOf(true), 32);
+    expect(drawn.sublist(32), everyElement(isTrue));
+    for (final r in rows) {
+      expect(r.substring(6, 6 + 32), ' ' * 32);
+    }
+    // y labels still from the readings: lo ⌊21 − 1⌋, hi ⌈23 + 0.5⌉
+    expect([rows[0].substring(0, 5), rows[6].substring(0, 5)], [' 24.0', ' 20.0']);
   });
 
   test('005 FR-2.o fewer than 2 points → null', () {

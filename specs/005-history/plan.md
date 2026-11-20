@@ -33,7 +33,8 @@ xLabels: 1h  → ["-60m","-45","-30","-15","ahora"]
 
 textChart(values, dec):                                   // C = 36 columns, R = 7 rows
   pts = values with nulls filled by linear interpolation between neighbours,
-        leading/trailing nulls take the nearest value     // FR-2.c
+        trailing nulls take the last value                // FR-2.c
+  columns whose slot position lies before the first known slot are blank   // spec D7
   if count(non-null values) < 2: return null              // FR-2.o
   v = resample(pts, 36)                                   // linear, ends kept    FR-2.k
   lo = floor(min(v) − 1); hi = ceil(max(v) + 0.5)         // FR-2.m
@@ -89,7 +90,7 @@ No topics of its own.
 - **D3 — `AxisChart` painter.** Reversed 2026-11-19 (spec D5): charts are text built by `textChart` (001 plan D10), tested as strings. *Discarded:* fl_chart — the design is glyphs. (FR-2.k, FR-2.m)
 - **D4 — Write via temp file + rename.** A kill mid-write leaves the previous file, never a half one. (FR-1.e)
 - **D5 — The screen re-queries on every store notification.** A query over ≤ 10 k rows is well under a frame; no cache. `ponytail:` add a per-minute cache if profiling shows it. (FR-2)
-- **D6 — Gaps are filled by interpolation before resampling.** Resampling straight over nulls would compress time; interpolating keeps every column at its time and is what "join the neighbouring points" means for a column chart. (FR-2.c, FR-2.k)
+- **D6 — Gaps are filled by interpolation before resampling.** Resampling straight over nulls would compress time; interpolating keeps every column at its time and is what "join the neighbouring points" means for a column chart. Columns before the first reading are blank, not filled (spec D7, 2026-11-20). (FR-2.c, FR-2.k)
 
 ## 5. Test strategy
 
