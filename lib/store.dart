@@ -339,6 +339,9 @@ class ClimaStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 002 FR-3.b–d (original Conexión, 007 FR-2.b): last payload while connected; null shows as a dash.
+  String? topicValue(String topic) => conn == ConnState.connected ? lastPayload[topic] : null;
+
   void onLatency(int ms) {
     latencyMs = ms;
     notifyListeners();

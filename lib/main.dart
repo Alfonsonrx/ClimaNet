@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'mqtt_link.dart';
+import 'original/conexion.dart' as o;
 import 'original/theme.dart' show grotesk, originalTheme;
 import 'original/widgets.dart' show GateIcon;
 import 'persist.dart';
@@ -45,6 +46,10 @@ Future<void> main() async {
       HistorialScreen(store: store),
       CompuertaScreen(store: store),
       ConexionScreen(store: store),
+    ],
+    originalScreens: (goTo) => [
+      ..._originalPlaceholders(goTo).take(3),
+      o.ConexionScreen(store: store),
     ],
   ));
   link.connect(store.settings);

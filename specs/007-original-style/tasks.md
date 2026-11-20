@@ -25,7 +25,7 @@ Standing warnings:
 - [ ] **T04 — Style choice on the Panel** · FR-1.a · after T03, T06 · agent: haiku
   The style box at the end of both Panels per plan §1 (spec D6), calling `store.setStyle`. Case in `test/style_test.dart`.
   *Made when:* `flutter test test/style_test.dart` passes.
-- [ ] **T05 — Original Conexión and topic editor** · FR-2.b, FR-2.f, FR-3.a, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-3.f, FR-3.g, FR-3.h, FR-3.i · after T03 · agent: sonnet
+- [x] **T05 — Original Conexión and topic editor** · FR-2.b, FR-2.f, FR-3.a, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-3.f, FR-3.g, FR-3.h, FR-3.i · after T03 · agent: sonnet
   `lib/original/conexion.dart` from the tag's screen + "Editar" link; `lib/store.dart`: restore `topicValue`; `lib/original/topicos.dart` per plan §3. `test/original_conexion_test.dart` (the tag's 002 cases retargeted) and `test/original_topicos_test.dart`.
   *Made when:* `flutter test test/original_conexion_test.dart test/original_topicos_test.dart` passes.
 - [ ] **T06 — Original Panel** · FR-2.c · after T03 · agent: sonnet
@@ -72,3 +72,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T01 · done · test/style_test.dart (FR-1.b, FR-1.e ×3); `AppStyle` enum in persist.dart, unknown value → tech
 2026-11-20 · T02 · done · test/original_widgets_test.dart (8: 001 FR-1.c, FR-3.c, FR-4.d, FR-4.e, FR-5.a–c under 007 FR-2.a); the tag's `C`→`O`, `appTheme`→`originalTheme`; 001 FR-4.d/e as `oDash`, `oDec1`, `oWeekday` in original/theme.dart
 2026-11-20 · T03 · done · style_test +3 (FR-1.c, FR-1.d, 007 FR-2.a 001 FR-2.a); `ClimaApp(store:)` rebuilds only on a style change; Shell keeps its State without a GlobalKey (same tree position), rebuilds the screen list in didUpdateWidget; nav is a builder param (default TermNav)
+2026-11-20 · T05 · done · original_conexion_test (19: the tag's 001/002 cases under 007 FR-2.b, + 006 FR-1.b rename, FR-3.a, FR-2.f) and original_topicos_test (9: FR-3.b–i); `topicValue` returns null (screen shows `oDash`); editor fields 44 high instead of the artboard's 34/40 so 001 FR-3.c holds (rows 52) — for the T09 visual pass; wired as tab 3 of the original screens in main.dart
