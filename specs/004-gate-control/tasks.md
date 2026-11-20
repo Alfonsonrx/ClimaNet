@@ -50,14 +50,17 @@ Standing warnings:
 - [x] **T10 — "! sin respuesta" after a gate command** · FR-3.c, FR-3.d
   Owner, 2026-11-20 (spec D13): the app gave no sign when the board ignored `set`. `lib/store.dart` (timer in `toggleGate`, cleared in the estado handler), `lib/screens/panel.dart`, `lib/screens/compuerta.dart`; `test/store_gate_test.dart`, `test/gate_box_test.dart`, `test/compuerta_test.dart`.
   *Made when:* `flutter test test/store_gate_test.dart test/gate_box_test.dart test/compuerta_test.dart` passes.
+- [x] **T11 — Station reads MQTT continuously** · FR-2.b, FR-3.a
+  Owner, 2026-11-20: with the T09 sketch flashed, the gate still moved by itself in MANUAL. `sketch_nov20a/sketch_nov20a.ino`: `atenderMqtt(ms)` calls `client.loop()` every 10 ms; used in place of `delay(2000)` and for 1.5 s after each connect, before the distance rule.
+  *Made when:* the sketch compiles for NodeMCU 1.0 with the ESP8266 core.
 
 ## D. Requirement coverage
 
 | FR | Tasks |
 |---|---|
 | FR-1 | T01, T03, T04, T06, T08 |
-| FR-2 | T01, T03, T04, T05, T06, T09 |
-| FR-3 | T01, T06, T09, T10 |
+| FR-2 | T01, T03, T04, T05, T06, T09, T11 |
+| FR-3 | T01, T06, T09, T10, T11 |
 | FR-4 | T01, T03, T04, T06, T09 |
 | FR-5 | T02, T04, T07 |
 | FR-6 | T03, T04 |
@@ -85,3 +88,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T08 · done · fix: Compuerta showed no state; root cause the station sketch publishes `Abierto`/`Cerrado` (masculine) and the estado handler only accepted `abierta`/`cerrada`, so every state hit FR-1.b; case folding was already in place. store_gate_test +2 (FR-1.j), both failed first (gateOpen stayed null); handler now maps both genders. Spec FR-1.j and D11 added, plan §5 row added
 2026-11-20 · T09 · done · sketch_nov20a/ added from the owner's copy: subscribes on connect to compuerta/modo, set, umbral (callback: trim + lower case; umbral digits only 5–60; set ignored in auto); servo move and publish moved into `moverServo`/`publicarServo`; angulo/estado retained and re-published on connect; WiFi credentials replaced by `secrets.h` (gitignored, `secrets.h.example` committed). No arduino-cli here: compiled to an object with the installed xtensa-lx106 g++ and core 2.4.2 (NodeMCU variant, -Wall): no errors or warnings; the original compiles the same way; not linked or flashed. Spec D12
 2026-11-20 · T10 · done · store_gate_test +3 (FR-3.c–d, testWidgets for the fake clock), gate_box_test +1, compuerta_test +1; all failed first (no `noResponse`; no "! sin respuesta" text). `toggleGate` remembers the commanded state and starts a 5 s `Timer` (`gateReplyWait`); the estado handler clears it when the commanded state arrives, even late; a new command restarts it; `dispose` cancels it. Shown as "! sin respuesta" in bold red (the "! OBJETO CERCA" style) in place of the Panel hint and under [MODO] on the Compuerta tab. No indicator for modo (spec D13)
+2026-11-20 · T11 · done · root cause: PubSubClient 2.8 `loop()` reads one packet per call and the sketch called it once per 2 s, so after every (re)connect the SUBACKs came first and the retained `modo=manual` landed 1–2 loops later; until then `modoManual` was false (the boot default) and the distance rule ran with the 7 cm default. Commands also waited up to 2 s per queued packet. Fix: `atenderMqtt` pumps `client.loop()` every 10 ms instead of `delay(2000)`, and for 1.5 s after connecting. Broker evidence before the fix: retained estado=Abierto/angulo=179 present (new firmware live, same broker as the app). Compiled to an object as in T09: no errors or warnings

@@ -150,7 +150,7 @@ void loop() {
     lcd.print((char)223); // símbolo de grado
   }
 
-  delay(2000);
+  atenderMqtt(2000); // en vez de delay(2000): los mensajes de la app se leen al momento
 }
 
 void reconnect() {
@@ -162,12 +162,24 @@ void reconnect() {
       client.subscribe(topicSet);
       client.subscribe(topicUmbral);
       publicarServo(); // el estado retenido vuelve a coincidir tras un reinicio
+      atenderMqtt(1500); // recibir modo/umbral retenidos antes de aplicar la regla de distancia
     } else {
       Serial.print("Fallo, rc=");
       Serial.print(client.state());
       Serial.println(" intentando en 5 segundos...");
       delay(5000);
     }
+  }
+}
+
+// ---- Atender MQTT durante ms milisegundos ----
+// client.loop() lee un solo paquete por llamada; con una llamada cada 2 s el modo
+// retenido llegaba tarde tras conectar y la regla de distancia corría como en auto.
+void atenderMqtt(unsigned long ms) {
+  unsigned long inicio = millis();
+  while (millis() - inicio < ms) {
+    client.loop();
+    delay(10);
   }
 }
 
