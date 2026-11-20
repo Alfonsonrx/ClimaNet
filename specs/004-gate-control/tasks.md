@@ -17,10 +17,10 @@ Standing warnings:
 - [x] **T01 — Store: gate state, mode, command, opening distance** · FR-1.a, FR-1.b, FR-1.e, FR-1.f, FR-2.b, FR-2.c, FR-2.i, FR-3.a, FR-3.b, FR-4.b, FR-4.c, FR-4.d, FR-4.f · agent: sonnet
   `lib/store.dart`: fields, `registerGate()`, `selectMode`, `toggleGate`, `setThreshold`, `nudgeThreshold` per plan §1–§3. `test/store_gate_test.dart` with the matching plan §5 rows.
   *Made when:* `flutter test test/store_gate_test.dart` passes.
-- [~] **T02 — Store: event log** · FR-5.f, FR-5.g, FR-5.h · after T01 · agent: haiku
+- [x] **T02 — Store: event log** · FR-5.f, FR-5.g, FR-5.h · after T01 · agent: haiku
   `lib/store.dart`: event recording per plan §1 pseudocode, cap 20, `onGateOpened` hook list. Add the FR-5.f–h rows to `test/store_gate_test.dart`.
   *Made when:* `flutter test test/store_gate_test.dart` passes.
-- [ ] **T03 — Gate texts and drawings** · FR-1.h, FR-1.i, FR-2.j, FR-2.k, FR-2.l, FR-4.h, FR-6.g · agent: haiku
+- [~] **T03 — Gate texts and drawings** · FR-1.h, FR-1.i, FR-2.j, FR-2.k, FR-2.l, FR-4.h, FR-6.g · agent: haiku
   `lib/gate.dart`: the pure functions of plan §1 with the exact strings of plan §3. `test/gate_test.dart`.
   *Made when:* `flutter test test/gate_test.dart` passes.
 - [ ] **T04 — Compuerta tab** · FR-1.h, FR-1.i, FR-2.e, FR-2.i, FR-2.j, FR-2.k, FR-2.m, FR-4.a, FR-4.f, FR-4.g, FR-4.h, FR-5.i, FR-5.j, FR-6.e, FR-6.f, FR-6.g · after T02, T03 · agent: sonnet
@@ -66,3 +66,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-19 · revision · Tech / ASCII style (spec D9), before any build: FR-1.c, FR-1.g, FR-2.a, FR-2.d, FR-2.f–h, FR-4.e, FR-5.a–e, FR-6.a–d, FR-7.a–b struck; added FR-1.h–i, FR-2.i–m, FR-4.f–h, FR-5.f–j, FR-6.e–g, FR-7.c–d; plan and tasks rewritten (pure `gate.dart`, transparent slider over the text scale, D5–D7). Before: 0 findings, 32 live bullets (1 struck); after: 33 live bullets (20 struck)
 2026-11-20 · round 1 base · 6f8f87b, work tree clean, branch Alfonsonrx/specs-004-005 · baseline: analyze clean, 143 tests pass (Flutter 3.44.9 via fvm)
 2026-11-20 · T01 · done · test/store_gate_test.dart 15 tests (FR-1.a–b,e–f, FR-2.b–c,i, FR-3.a–b, FR-4.b–d,f), failed to compile before the code (no GateMode/registerGate); `registerGate()` registers estado, angulo, modo (retained), set, umbral (retained, subscribed via `dir: sub` so the editor still lists it under PUB); `selectMode` also selects locally while connected; modo payload trimmed and case-folded like estado
+2026-11-20 · T02 · done · store_gate_test +5 (FR-5.f–h, cap 20, onGateOpened), failed to compile before the code (no `events`); `GateEvent {open, time, src, detail, action}` recorded in the estado handler, `onGateOpened` hook list called on openings

@@ -147,4 +147,53 @@ void main() {
     expect(store.threshold, 60);
     expect(published, isEmpty);
   });
+
+  test('004 FR-5.f a state change records time HH:MM:SS and ABRE/CIERRA; first state does not', () {
+    store.onMessage('climanet/estado', 'cerrada');
+    expect(store.events, isEmpty);
+    store.onMessage('climanet/estado', 'abierta');
+    now = DateTime(2026, 1, 1, 21, 40, 3);
+    store.onMessage('climanet/estado', 'abierta');
+    store.onMessage('climanet/estado', 'cerrada');
+    expect([for (final e in store.events) (e.time, e.action)], [
+      ('21:40:03', 'CIERRA'),
+      ('21:32:47', 'ABRE'),
+    ]);
+  });
+
+  test('004 FR-5.f events are capped at 20, newest kept', () {
+    store.onMessage('climanet/estado', 'cerrada');
+    for (var i = 0; i < 25; i++) {
+      store.onMessage('climanet/estado', i.isEven ? 'abierta' : 'cerrada');
+    }
+    expect(store.events, hasLength(20));
+    expect(store.events.first.open, true);
+  });
+
+  test('004 FR-5.f openings call the onGateOpened hooks with the time', () {
+    final opened = <DateTime>[];
+    store.onGateOpened.add(opened.add);
+    store.onMessage('climanet/estado', 'abierta');
+    store.onMessage('climanet/estado', 'cerrada');
+    store.onMessage('climanet/estado', 'abierta');
+    expect(opened, [now]);
+  });
+
+  test('004 FR-5.g AUTO event: source auto, detail dist=<d>cm or dist=--cm', () {
+    store.onMessage('climanet/estado', 'cerrada');
+    store.onMessage('climanet/estado', 'abierta');
+    store.onMessage('climanet/distancia', '14');
+    store.onMessage('climanet/estado', 'cerrada');
+    expect([for (final e in store.events) (e.src, e.detail)], [
+      ('auto', 'dist=14cm'),
+      ('auto', 'dist=--cm'),
+    ]);
+  });
+
+  test('004 FR-5.h MANUAL event: source manual, detail pub compuerta/set', () {
+    store.onMessage('climanet/compuerta/modo', 'manual');
+    store.onMessage('climanet/estado', 'cerrada');
+    store.onMessage('climanet/estado', 'abierta');
+    expect((store.events.single.src, store.events.single.detail), ('manual', 'pub compuerta/set'));
+  });
 }

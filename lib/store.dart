@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'format.dart';
 import 'persist.dart';
 import 'topics.dart';
 
@@ -17,6 +18,15 @@ class LogLine {
   final String text;
   final DateTime time;
   final String value;
+}
+
+class GateEvent {
+  const GateEvent(this.open, this.time, this.src, this.detail);
+  final bool open;
+  final String time;
+  final String src;
+  final String detail;
+  String get action => open ? 'ABRE' : 'CIERRA';
 }
 
 class TopicDef {
@@ -76,6 +86,8 @@ class ClimaStore extends ChangeNotifier {
   bool? gateOpen;
   int? angle;
   GateMode mode = GateMode.auto;
+  final List<GateEvent> events = [];
+  final List<void Function(DateTime)> onGateOpened = [];
 
   static double? _num(String payload) {
     final v = double.tryParse(payload.trim());
@@ -101,9 +113,22 @@ class ClimaStore extends ChangeNotifier {
   }
 
   void registerGate() {
-    register(TopicDef.key(TopicKey.estado, handler: (p, _) {
+    register(TopicDef.key(TopicKey.estado, handler: (p, now) {
       final s = p.trim().toLowerCase();
-      if (s == 'abierta' || s == 'cerrada') gateOpen = s == 'abierta';
+      if (s != 'abierta' && s != 'cerrada') return;
+      final open = s == 'abierta';
+      if (gateOpen != null && gateOpen != open) {
+        final auto = mode == GateMode.auto;
+        events.insert(0, GateEvent(open, hhmmss(now), mode.name,
+            auto ? 'dist=${dist ?? dash}cm' : 'pub compuerta/set'));
+        if (events.length > 20) events.removeLast();
+        if (open) {
+          for (final h in onGateOpened) {
+            h(now);
+          }
+        }
+      }
+      gateOpen = open;
     }));
     register(TopicDef.key(TopicKey.angulo, handler: (p, _) {
       angle = _num(p)?.round() ?? angle;
