@@ -1,0 +1,70 @@
+# 007 — Original style · Tasks
+
+Status: draft · Spec: `spec.md` · Plan: `plan.md`
+
+How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
+(`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
+`plan.md` §5 rows, the original tokens (`git show original-style:lib/theme.dart`), the struck bullets'
+plan at the tag (`git show original-style:specs/00N-*/plan.md`), and the *Original* artboard for UI.
+Tests first, named `007 FR-n.x …`.
+
+Standing warnings:
+- Build after 001–006 are built in the Tech style; the original screens sit on their store.
+
+## A. App (`lib/`, `test/`)
+
+- [ ] **T01 — Style setting** · FR-1.b, FR-1.e · agent: haiku
+  `lib/persist.dart`: `Settings.style` (missing → tech); `lib/store.dart`: `setStyle`, `connectWith` keeps the style. Cases in `test/style_test.dart`.
+  *Made when:* `flutter test test/style_test.dart test/persist_test.dart` passes.
+- [ ] **T02 — Original tokens, fonts and widgets** · FR-2.a · agent: sonnet
+  Restore from the tag (plan D5): `lib/original/theme.dart` (`O`, `grotesk`, `inter`, `originalTheme()`), `lib/original/widgets.dart`, the Inter and Space Grotesk TTFs + OFL notices and their `pubspec.yaml` entries. Retarget the tag's widget tests to `test/original_widgets_test.dart` named `007 FR-2.a …`.
+  *Made when:* `flutter test test/original_widgets_test.dart` passes and `ls assets/fonts/*.ttf | wc -l` prints 10.
+- [ ] **T03 — Shell switch** · FR-1.c, FR-1.d, FR-2.a · after T01, T02 · agent: sonnet
+  `lib/main.dart` per plan §1 pseudocode (theme, screens, nav, top slot by style; `GlobalKey` Shell). Original screens are placeholders until T05–T08. Cases in `test/style_test.dart`.
+  *Made when:* `flutter test test/style_test.dart` passes.
+- [ ] **T04 — Style choice on the Panel** · FR-1.a · after T03, T06 · agent: haiku
+  The style box at the end of both Panels per plan §1 (spec D6), calling `store.setStyle`. Case in `test/style_test.dart`.
+  *Made when:* `flutter test test/style_test.dart` passes.
+- [ ] **T05 — Original Conexión and topic editor** · FR-2.b, FR-2.f, FR-3.a, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-3.f, FR-3.g, FR-3.h, FR-3.i · after T03 · agent: sonnet
+  `lib/original/conexion.dart` from the tag's screen + "Editar" link; `lib/store.dart`: restore `topicValue`; `lib/original/topicos.dart` per plan §3. `test/original_conexion_test.dart` (the tag's 002 cases retargeted) and `test/original_topicos_test.dart`.
+  *Made when:* `flutter test test/original_conexion_test.dart test/original_topicos_test.dart` passes.
+- [ ] **T06 — Original Panel** · FR-2.c · after T03 · agent: sonnet
+  `lib/original/panel.dart` (+ `Sparkline`, ring, bar, gate card) per the tag's 003 and 004 plans §3. `test/original_panel_test.dart` with the tag's 003 cases for the struck bullets and 004 FR-7.a–b.
+  *Made when:* `flutter test test/original_panel_test.dart` passes.
+- [ ] **T07 — Original Compuerta** · FR-2.d · after T03 · agent: sonnet
+  `lib/original/compuerta.dart` (+ `GateArm` with the 700 ms overshoot rotation) per the tag's 004 plan §3. `test/original_compuerta_test.dart` with the tag's 004 cases for the struck bullets.
+  *Made when:* `flutter test test/original_compuerta_test.dart` passes.
+- [ ] **T08 — Original Historial** · FR-2.e · after T03 · agent: sonnet
+  `lib/original/historial.dart` (+ `AxisChart`) per the tag's 005 plan §3. `test/original_historial_test.dart` with the tag's 005 cases for the struck bullets.
+  *Made when:* `flutter test test/original_historial_test.dart` passes.
+
+— checkpoint: both styles selectable; every original screen works on the shared store —
+
+- [ ] **T09 — Visual pass of both styles** · FR-1.c, FR-1.d · after T04–T08 · agent: main
+  On the Android emulator or Windows with a live connection: switch styles on each tab; screenshot the five original screens at 390×844 next to their artboards and fix differences. Record under spec §10 "Taken while building".
+  *Made when:* spec §10 has a "Taken while building" entry naming FR-1.c and FR-1.d with who and when, and §F logs the owner's OK on the five screenshot pairs.
+
+## C. What could change
+
+- [ ] **T10 — Follow the system's light/dark setting** · FR-1.b
+  Not asked; if operators want it, default to Original in light mode and Tech in dark mode until a style is picked.
+  *Made when:* a test with `platformBrightness: light` and no saved style shows the Original style.
+
+## D. Requirement coverage
+
+| FR | Tasks |
+|---|---|
+| FR-1 | T01, T03, T04, T09, T10 |
+| FR-2 | T02, T03, T05, T06, T07, T08 |
+| FR-3 | T05 |
+
+Agent split: haiku T01, T04 · sonnet T02, T03, T05–T08 · main T09.
+
+## E. The gates
+
+CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analyze` and
+`flutter test --reporter failures-only`.
+
+## F. Log
+
+2026-11-19 · spec · Q1 answered by the owner: style choice at the end of the Panel (D6); T04 unblocked, now after T06

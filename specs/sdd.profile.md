@@ -7,15 +7,14 @@ skill. When this file and the skill disagree, this file wins.
 > defaults the owner has not approved yet.
 
 ## Identity
-- **Product:** ClimaNet. The repo and Dart package are `climanet`; the Android id is still the
-  placeholder `com.example.climanet` and the app title is still "Flutter Demo", so no customer-facing
-  name exists yet.
+- **Product:** ClimaNet. The repo and Dart package are `climanet`; the app title and Android label are
+  "ClimaNet" (001 FR-1); the Android id is still the placeholder `com.example.climanet`.
 - **Owner:** Alfonsonrx
 - **Subject:** the app
-- **Language:** English (owner, 2026-11-18); UI copy in Spanish (Chile); translations, if ever asked, go in `specs/NNN-name/es/`.
+- **Language:** English (owner, 2026-11-18); UI copy in Spanish (Chile), terminal voice (001 D7, 2026-11-19); translations, if ever asked, go in `specs/NNN-name/es/`.
 - **Numbering:** sequential from 001 (nothing is built, so there is no as-built baseline)
 - **Exemplar:** none yet — the first spec written becomes it
-- **Backlog:** none
+- **Backlog:** `specs/backlog.md`
 - **Forks:** none
 - **Pre-SDD notes:** none
 
@@ -42,7 +41,7 @@ none
 - **Test command:** `flutter test <test file>`
 - **Test paths:** `test/**/*_test.dart`
 - **Generated files:** `pubspec.lock`, `windows/flutter/generated_plugin_registrant.*`, `windows/flutter/generated_plugins.cmake`
-- **Commits:** ask (the folder is not a git repo yet)
+- **Commits:** ask (git repo since 2026-11-19, branch `main`; the original style is tagged `original-style`)
 - **Made when examples:** `flutter test test/<name>_test.dart` passes; `flutter analyze` is clean; `flutter run -d windows` shows the screen with <the state>
 - **CI gates:** none defined (no CI workflow in the repo)
 - **Local gates:** `flutter analyze` (rules from `flutter_lints` via `analysis_options.yaml`) and `flutter test --reporter failures-only`

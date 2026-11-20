@@ -1,15 +1,16 @@
 # 004 — Gate control: state, mode, manual command, opening distance
 
 Status: draft · Depends on: `001-foundation`, `002-mqtt-connection`, `003-live-panel`
-Design source: artboard *Compuerta* and the gate card of *Panel en vivo* in the "ClimaNet App –
-Mockup" canvas, read 2026-11-18.
+Design source: artboard *COMPUERTA* and box [04] of *PANEL_EN_VIVO* (page *Tech / ASCII*) of the
+"ClimaNet App – Mockup" canvas, read 2026-11-19 (001 D5). Revised from the *Compuerta* artboard and
+the Panel gate card (page *Original*) before anything was built.
 
 ## 1. Context and objective
 
 The station drives a servo barrier, the "compuerta". In automatic mode the station opens it by
 itself when an object comes closer than the opening distance; in manual mode only commands from the
 app move it. The operator needs to see what the gate is doing and why, take over by hand, and tune
-the distance that triggers it. This spec covers the Compuerta tab and the gate card on the Panel.
+the distance that triggers it. This spec covers the Compuerta tab and the gate box on the Panel.
 
 **Objective:** the operator sees the gate's reported state, switches between automatic and manual,
 opens or closes it by hand, and sets the opening distance, all through the broker.
@@ -31,26 +32,33 @@ opens or closes it by hand, and sets the opening distance, all through the broke
 
 ### FR-1 — Gate state
 
-The state shown is always the state the station reports, never what the app last asked for (§10 D1).
+The state shown is always the state the station reports, never what the app last asked for (§10 D1). The topic names in this spec are the defaults; a rename saved in the topic editor applies instead (006 FR-1.c).
 
 - (a) WHEN a message arrives on `climanet/estado` with payload `abierta` or `cerrada` (any letter case), the app shall make it the current gate state.
 - (b) IF a gate-state payload is anything else, THEN the app shall keep the previous gate state.
-- (c) The app shall show the gate state as "Abierta" or "Cerrada", and "—" before the first state arrives.
+- ~~(c) The app shall show the gate state as "Abierta" or "Cerrada", and "—" before the first state arrives.~~ Replaced by FR-1.h (001 D7).
 - ~~(d) The app shall show the servo angle as "90°" while open and "0°" while closed.~~ Replaced by FR-1.e–g (D6).
 - (e) WHEN a message arrives on `climanet/angulo` whose payload parses as a decimal number, the app shall make it, rounded to a whole number, the current servo angle.
 - (f) IF an angle payload does not parse as a decimal number, THEN the app shall keep the previous servo angle.
-- (g) The app shall show the servo angle as "`<angle>`°", and "—" before the first angle arrives.
+- ~~(g) The app shall show the servo angle as "`<angle>`°", and "—" before the first angle arrives.~~ Replaced by FR-1.i (001 FR-4.g).
+- (h) The app shall show the gate state as "ABIERTA" or "CERRADA", and "--" before the first state arrives.
+- (i) The app shall show the servo angle as "`<angle>`°", and "--" before the first angle arrives.
 
 ### FR-2 — Gate mode
 
-- (a) The app shall offer the modes "Automático" and "Manual", with "Automático" selected until the broker reports otherwise.
+- ~~(a) The app shall offer the modes "Automático" and "Manual", with "Automático" selected until the broker reports otherwise.~~ Replaced by FR-2.i (001 D7).
 - (b) WHEN the user selects a mode, the app shall publish `auto` or `manual`, retained, to `climanet/compuerta/modo`.
 - (c) WHEN a message `auto` or `manual` arrives on `climanet/compuerta/modo`, the app shall select that mode.
-- (d) WHILE the mode is Manual, the app shall show a gate action button reading "Abrir" on the Panel and "Abrir compuerta" on the Compuerta tab when the gate is not open, and "Cerrar" / "Cerrar compuerta" when it is open.
-- (e) WHILE the mode is Automático, the app shall show no gate action button.
-- (f) WHILE the mode is Automático, the app shall show "Se abre sola con un objeto a menos de `<distance>` cm." on the Panel and "Se abre sola cuando un objeto está a menos de `<distance>` cm." on the Compuerta tab, with the opening distance.
-- (g) WHILE the mode is Manual, the app shall show "Control manual desde la app." on the Panel.
-- (h) WHILE disconnected, the app shall disable the mode selector, the gate action button and the opening-distance slider.
+- ~~(d) WHILE the mode is Manual, the app shall show a gate action button reading "Abrir" on the Panel and "Abrir compuerta" on the Compuerta tab when the gate is not open, and "Cerrar" / "Cerrar compuerta" when it is open.~~ Replaced by FR-2.j.
+- (e) WHILE the mode is automatic, the app shall show no gate action button.
+- ~~(f) WHILE the mode is Automático, the app shall show "Se abre sola con un objeto a menos de `<distance>` cm." on the Panel and "Se abre sola cuando un objeto está a menos de `<distance>` cm." on the Compuerta tab, with the opening distance.~~ Replaced by FR-2.k.
+- ~~(g) WHILE the mode is Manual, the app shall show "Control manual desde la app." on the Panel.~~ Replaced by FR-2.l.
+- ~~(h) WHILE disconnected, the app shall disable the mode selector, the gate action button and the opening-distance slider.~~ Replaced by FR-2.m (the distance has buttons too).
+- (i) The app shall offer the modes "AUTO" and "MANUAL", with "AUTO" selected until the broker reports otherwise.
+- (j) WHILE the mode is MANUAL, the app shall show a gate action button reading "> ABRIR" on the Panel and "> ABRIR COMPUERTA" on the Compuerta tab when the gate is not open, and "> CERRAR" / "> CERRAR COMPUERTA" when it is open.
+- (k) WHILE the mode is AUTO, the app shall show "// abre si dist < `<distance>`cm" on the Panel and "si (dist < `<distance>`cm) abrir() si no cerrar()" on the Compuerta tab, with the opening distance.
+- (l) WHILE the mode is MANUAL, the app shall show "// control manual" on the Panel.
+- (m) WHILE disconnected, the app shall disable the mode selector, the gate action button and every opening-distance control.
 
 ### FR-3 — Manual command
 
@@ -59,35 +67,48 @@ The state shown is always the state the station reports, never what the app last
 
 ### FR-4 — Opening distance
 
-- (a) The app shall offer a slider for the opening distance from 5 to 60 cm in steps of 1, at 20 cm until the broker reports otherwise.
+- (a) The app shall offer a slider for the opening distance from 5 to 60 cm in steps of 1, at 20 cm until the broker reports otherwise (dragged across the scale of FR-4.h).
 - (b) WHEN the user releases the slider, the app shall publish the opening distance as a whole number, retained, to `climanet/compuerta/umbral`.
 - (c) WHEN a message arrives on `climanet/compuerta/umbral` whose payload is a whole number from 5 to 60, the app shall make it the opening distance.
 - (d) IF an opening-distance payload is not a whole number from 5 to 60, THEN the app shall keep the previous opening distance.
-- (e) The app shall show the opening distance as "`<n>` cm" above the slider.
+- ~~(e) The app shall show the opening distance as "`<n>` cm" above the slider.~~ Replaced by FR-4.g (001 D7).
+- (f) WHEN the user taps "[-]" or "[+]", the app shall lower or raise the opening distance by 1 cm within 5–60 and publish it as in FR-4.b.
+- (g) The app shall show the opening distance as "`<n>`cm" beside "distancia de apertura".
+- (h) The app shall draw the opening distance as "5├" + 18 cells + "┤60", with "█" in cell round((distance − 5) / 55 × 17) and "─" elsewhere.
 
-### FR-5 — Recent activity
+### FR-5 — Event log
 
-- (a) WHEN the gate state changes from a known state to the other one, the app shall record an event with the local time as `HH:MM`.
-- (b) WHILE the mode is Automático, the app shall title a recorded event "Abierta automáticamente" with detail "Objeto a `<distance>` cm" for an opening, and "Cerrada automáticamente" with detail "Sin objetos cerca" for a closing.
-- (c) WHILE the mode is Manual, the app shall title a recorded event "Abierta manualmente" or "Cerrada manualmente" with detail "Comando enviado a climanet/compuerta/set".
-- (d) The app shall show the 3 newest events under "Actividad reciente", newest first, each with a green dot for an opening and a grey dot for a closing.
-- (e) IF no event has been recorded, THEN the app shall show "Sin actividad reciente" in place of the list.
+- ~~(a) WHEN the gate state changes from a known state to the other one, the app shall record an event with the local time as `HH:MM`.~~ Replaced by FR-5.f.
+- ~~(b) WHILE the mode is Automático, the app shall title a recorded event "Abierta automáticamente" with detail "Objeto a `<distance>` cm" for an opening, and "Cerrada automáticamente" with detail "Sin objetos cerca" for a closing.~~ Replaced by FR-5.g.
+- ~~(c) WHILE the mode is Manual, the app shall title a recorded event "Abierta manualmente" or "Cerrada manualmente" with detail "Comando enviado a climanet/compuerta/set".~~ Replaced by FR-5.h.
+- ~~(d) The app shall show the 3 newest events under "Actividad reciente", newest first, each with a green dot for an opening and a grey dot for a closing.~~ Replaced by FR-5.i.
+- ~~(e) IF no event has been recorded, THEN the app shall show "Sin actividad reciente" in place of the list.~~ Replaced by FR-5.j.
+- (f) WHEN the gate state changes from a known state to the other one, the app shall record an event with the local time as `HH:MM:SS` and the action "ABRE" for an opening or "CIERRA" for a closing.
+- (g) WHILE the mode is AUTO, the app shall give a recorded event the source "auto" and the detail "dist=`<distance>`cm" ("dist=--cm" before the first distance).
+- (h) WHILE the mode is MANUAL, the app shall give a recorded event the source "manual" and the detail "pub compuerta/set".
+- (i) The app shall show the 4 newest events under "[EVENTOS]", newest first, each as time, action, source and detail, "ABRE" in green and "CIERRA" in amber.
+- (j) IF no event has been recorded, THEN the app shall show "-- sin eventos" in place of the list.
 
 ### FR-6 — Compuerta tab status
 
-- (a) The app shall show the gate state as the large status text under "Estado actual", green while open and dark otherwise.
-- (b) The app shall show a chip with the servo angle (FR-1.g) and a chip "Objeto a `<distance>` cm" ("Objeto a — cm" before the first distance).
-- (c) The app shall draw the barrier arm raised 72° while open and level otherwise.
-- (d) WHEN the gate state changes, the app shall animate the arm to its new angle over 700 ms with a slight overshoot.
+- ~~(a) The app shall show the gate state as the large status text under "Estado actual", green while open and dark otherwise.~~ Replaced by FR-6.e.
+- ~~(b) The app shall show a chip with the servo angle (FR-1.g) and a chip "Objeto a `<distance>` cm" ("Objeto a — cm" before the first distance).~~ Replaced by FR-6.f.
+- ~~(c) The app shall draw the barrier arm raised 72° while open and level otherwise.~~ Replaced by FR-6.g.
+- ~~(d) WHEN the gate state changes, the app shall animate the arm to its new angle over 700 ms with a slight overshoot.~~ Dropped: the text drawing swaps without animation (D9).
+- (e) The app shall show the gate state (FR-1.h) as the large status text under "[SERVO] estado", green while open and light otherwise.
+- (f) The app shall show "ang=`<angle>`°" (FR-1.i) and "dist=`<distance>`cm" ("dist=--cm" before the first distance) beside the status text.
+- (g) The app shall draw the barrier in text characters with the arm across the drawing while the gate is not open and raised upright while it is open.
 
-### FR-7 — Panel gate card
+### FR-7 — Panel gate box
 
-- (a) The app shall show on the Panel a gate card with "Compuerta", "Servomotor · " followed by the servo angle (FR-1.g), and a pill with the gate state ("—" before the first state).
-- (b) WHEN the user taps "Detalle" on the gate card, the app shall show the Compuerta tab.
+- ~~(a) The app shall show on the Panel a gate card with "Compuerta", "Servomotor · " followed by the servo angle (FR-1.g), and a pill with the gate state ("—" before the first state).~~ Replaced by FR-7.c.
+- ~~(b) WHEN the user taps "Detalle" on the gate card, the app shall show the Compuerta tab.~~ Replaced by FR-7.d.
+- (c) The app shall show on the Panel a "[04] COMPUERTA" box with a small text drawing of the barrier (as FR-6.g), the gate state (FR-1.h) and "`<angle>`° · `<mode>`" with the mode as "auto" or "manual".
+- (d) WHEN the user taps "detalle →" on that box, the app shall show the Compuerta tab.
 
 ## 5. Non-functional requirements
 
-- **Look:** matches the *Compuerta* artboard and the Panel's gate card, using 001 plan §2 tokens.
+- **Look:** matches the *COMPUERTA* artboard and the Panel's box [04], using 001 plan §2 tokens; the barrier drawings are hidden from screen readers, which read the state text instead.
 - **Safety:** the app never shows a gate position the station has not reported (FR-1, FR-3.b).
 - **Security:** see 002 D4 — on a public broker anyone can publish to `climanet/compuerta/set`.
 
@@ -97,18 +118,21 @@ The state shown is always the state the station reports, never what the app last
 |---|---|
 | Mode changed on another phone | Retained `modo` message arrives → mode follows (FR-2.c). |
 | Command sent, station never answers | State stays as last reported (FR-3.b). |
-| Gate state unknown, Manual, user taps | Button reads "Abrir"; publishes `abrir` (FR-3.a). |
+| Gate state unknown, MANUAL, user taps | Button reads "> ABRIR"; publishes `abrir` (FR-3.a). |
 | Gate state arrives for the first time | No activity event (FR-5.a needs a known previous state). |
 | Slider dragged and released twice quickly | Two publishes, the last value wins (retained). |
+| "[+]" tapped five times quickly | Five publishes 21…25, the last wins (retained, FR-4.f). |
+| "[-]" at 5 cm | Stays 5; no publish (FR-4.f). |
 | Station reports `umbral` 80 | Ignored (FR-4.d); slider keeps its value. |
 | Angle arrives as `87.6` | Shown "88°" (FR-1.e). |
-| Angle 45 while state is `abierta` | Chip "45°"; arm drawn raised, by state (FR-6.c, D6). |
+| Angle 45 while state is `abierta` | "ang=45°"; arm drawn raised, by state (FR-6.g, D6). |
+| Gate state unknown | "--"; barrier drawn closed (FR-6.g: "not open"). |
 
 ## 7. Out of scope
 
 - The auto-open rule itself — runs on the station's firmware (unowned here).
 - Counting openings over time — `005-history` FR-1.c.
-- Persisting the activity list across restarts — unowned (§10 D4).
+- Persisting the event log across restarts — unowned (§10 D4).
 - Drawing the arm at the reported angle — unowned; the arm follows the open/closed state (D6).
 
 ## 8. Completion criteria
@@ -116,7 +140,7 @@ The state shown is always the state the station reports, never what the app last
 The spec is satisfied when:
 - every §4 bullet is cited by a passing test or a recorded live check;
 - `flutter analyze` is clean and `flutter test` passes;
-- with a desktop MQTT client subscribed to `climanet/#`, every mode change, command and slider release from the app shows up there, a published `abierta`/`cerrada` moves the arm and adds an activity row, and the Compuerta tab and the Panel gate card match their artboards side by side.
+- with a desktop MQTT client subscribed to `climanet/#`, every mode change, command, slider release and "[-]"/"[+]" tap from the app shows up there, a published `abierta`/`cerrada` swaps the barrier drawing and adds an event row, and the Compuerta tab and the Panel box [04] match their artboards side by side.
 
 ## 9. Open questions
 
@@ -133,3 +157,4 @@ The spec is satisfied when:
 - **D6 — The servo angle comes from `climanet/angulo`, not from the state.** Owner, 2026-11-18: the firmware publishes `servo/angulo` (renamed to `climanet/angulo`); a reported angle beats a guessed 90/0. Payload parsed like the readings (003 D5). The arm drawing still follows open/closed, because the illustration is a picture, not a gauge.
 - **D7 — Gate payloads as proposed; state on `climanet/estado`.** Owner, 2026-11-18: state `abierta`/`cerrada` on `climanet/estado` (firmware `servo/estado`, renamed to the `climanet/` prefix); commands `abrir`/`cerrar` on `climanet/compuerta/set`, not retained; opening distance a whole number 5–60 on `climanet/compuerta/umbral`, retained. The firmware does not handle `set` or `umbral` yet and must add them.
 - **D8 — Mode on a retained `climanet/compuerta/modo` (`auto`/`manual`).** Owner, 2026-11-18; the owner adds the variable and handler to the firmware.
+- **D9 — Tech / ASCII gate.** 2026-11-19 (001 D5): copy in terminal voice (FR-1.h, FR-2.i–l), an event log of 4 rows with time to the second and the distance at the moment (FR-5.f–j), the barrier drawn in text characters that swap without animation (FR-6.d dropped, FR-6.g), "[-]"/"[+]" beside the opening-distance scale (FR-4.f). Each "[-]"/"[+]" tap publishes, like a slider release; at a step of 1 cm, waiting for a pause would save few messages and add a timer.

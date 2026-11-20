@@ -1,7 +1,8 @@
 # 005 — History: recording readings and the Historial tab
 
 Status: draft · Depends on: `001-foundation`, `002-mqtt-connection`, `003-live-panel`, `004-gate-control`
-Design source: artboard *Historial* of the "ClimaNet App – Mockup" canvas, read 2026-11-18.
+Design source: artboard *HISTORIAL* (page *Tech / ASCII*) of the "ClimaNet App – Mockup" canvas, read
+2026-11-19 (001 D5). Revised from the *Historial* artboard (page *Original*) before anything was built.
 
 ## 1. Context and objective
 
@@ -18,7 +19,7 @@ range, from readings the app recorded, surviving app restarts.
 | User | Relationship to this capability |
 |---|---|
 | Station operator | Reads trends and counts over time. |
-| Installer | Uses "Mensajes recibidos" to see whether the station published steadily. |
+| Installer | Uses the "rx_msgs" count to see whether the station published steadily. |
 
 ## 3. User stories
 
@@ -40,18 +41,27 @@ Minute buckets keep a week small enough to rewrite as one file (plan D1).
 
 ### FR-2 — Historial tab
 
-- (a) The app shall offer the ranges "Última hora", "24 horas" and "7 días", with "24 horas" selected when the tab first opens.
+- ~~(a) The app shall offer the ranges "Última hora", "24 horas" and "7 días", with "24 horas" selected when the tab first opens.~~ Replaced by FR-2.i–j (001 D7).
 - (b) The app shall plot for "Última hora" 12 points (each the average of a 5-minute slot), for "24 horas" 24 points (one per hour) and for "7 días" 7 points (one per day), each range ending now.
 - (c) The app shall leave out a slot with no readings and join the neighbouring points.
-- (d) The app shall label the x axis "-60 min", "-45", "-30", "-15", "Ahora" for "Última hora"; the clock hours `HH:00` at 24, 18, 12 and 6 hours ago then "Ahora" for "24 horas"; and the 7 weekday abbreviations of the 7 days ending today for "7 días".
-- (e) The app shall label the y axis with lo = ⌊min − 0.5⌋, hi = ⌈max + 0.5⌉ and their midpoint, the midpoint with one decimal for temperature and none for humidity.
-- (f) The app shall show "Mín", "Promedio" and "Máx" of the range's readings, one decimal.
-- (g) IF a range has fewer than 2 points for a chart, THEN the app shall show "Sin datos suficientes" in place of that chart's line.
-- (h) The app shall show "Mensajes recibidos" and "Aperturas de compuerta" as the counts in the selected range (001 FR-4.a).
+- ~~(d) The app shall label the x axis "-60 min", "-45", "-30", "-15", "Ahora" for "Última hora"; the clock hours `HH:00` at 24, 18, 12 and 6 hours ago then "Ahora" for "24 horas"; and the 7 weekday abbreviations of the 7 days ending today for "7 días".~~ Replaced by FR-2.l.
+- ~~(e) The app shall label the y axis with lo = ⌊min − 0.5⌋, hi = ⌈max + 0.5⌉ and their midpoint, the midpoint with one decimal for temperature and none for humidity.~~ Replaced by FR-2.m.
+- ~~(f) The app shall show "Mín", "Promedio" and "Máx" of the range's readings, one decimal.~~ Replaced by FR-2.n.
+- ~~(g) IF a range has fewer than 2 points for a chart, THEN the app shall show "Sin datos suficientes" in place of that chart's line.~~ Replaced by FR-2.o.
+- ~~(h) The app shall show "Mensajes recibidos" and "Aperturas de compuerta" as the counts in the selected range (001 FR-4.a).~~ Replaced by FR-2.p.
+
+- (i) The app shall offer the ranges "1H", "24H" and "7D", with "24H" selected when the tab first opens.
+- (j) The app shall show the selected range's label in brackets ("[24H]").
+- (k) The app shall draw each chart as columns of block characters 36 wide and 7 rows high, the range's points linearly resampled to 36 columns, each column filled from the bottom row with "█" and topped by "▁"…"▇" for the remainder, at least one eighth of a row high.
+- (l) The app shall label the x axis "-60m", "-45", "-30", "-15", "ahora" for "1H"; the clock hours as `HHh` at 24, 18, 12 and 6 hours ago then "ahora" for "24H"; and the 7 weekday abbreviations of the 7 days ending today (001 FR-4.f) for "7D".
+- (m) The app shall label the top, middle and bottom rows of the y axis with hi = ⌈max + 0.5⌉, (hi + lo) / 2 and lo = ⌊min − 1⌋, with one decimal for temperature and none for humidity.
+- (n) The app shall show under "[RESUMEN]" a table with columns "MÍN", "PROM" and "MÁX" and rows "TEMP" (one decimal, "°") and "HUM" (whole number, "%") for the range's readings.
+- (o) IF a range has fewer than 2 points for a chart, THEN the app shall show "-- sin datos suficientes" in place of that chart.
+- (p) The app shall show "rx_msgs `<n>` │ aperturas `<n>`" under the title with the message and gate-opening counts of the selected range (001 FR-4.a).
 
 ## 5. Non-functional requirements
 
-- **Look:** matches the *Historial* artboard, using 001 plan §2 tokens.
+- **Look:** matches the *HISTORIAL* artboard, using 001 plan §2 tokens; each chart reads to screen readers as "Gráfico de temperatura" / "Gráfico de humedad", and the table carries the numbers.
 - **Size:** the history file stays under 1 MB at a week of one reading every 5 s.
 - **Durability:** at most the last minute of history is lost when the app is killed.
 
@@ -60,7 +70,7 @@ Minute buckets keep a week small enough to rewrite as one file (plan D1).
 | Situation | Expected behaviour |
 |---|---|
 | App was closed for 3 hours | 24 h chart has a gap there, joined (FR-2.c); counts exclude that time. |
-| First run, no history | Both charts "Sin datos suficientes"; counts 0. |
+| First run, no history | Both charts "-- sin datos suficientes"; table "--"; counts 0. |
 | History file corrupt | Treated as empty; a new file replaces it on the next save. |
 | Range switched while a message arrives | Charts redraw with the new reading included. |
 | Clock moved back an hour | Buckets keyed by UTC minute; nothing duplicated. |
@@ -76,7 +86,7 @@ Minute buckets keep a week small enough to rewrite as one file (plan D1).
 The spec is satisfied when:
 - every §4 bullet is cited by a passing test or a recorded live check;
 - `flutter analyze` is clean and `flutter test` passes;
-- after an hour of live data, closing and reopening the app keeps the Historial charts, and the tab matches its artboard side by side at 390×844.
+- after an hour of live data, closing and reopening the app keeps the Historial charts, and the tab matches the *HISTORIAL* artboard side by side at 390×844.
 
 ## 9. Open questions
 
@@ -88,3 +98,4 @@ The spec is satisfied when:
 - **D2 — Ranges end now and roll.** The artboard's fixed "00:00…24:00" labels would mislabel a rolling day; labels follow the actual slot times instead (FR-2.d).
 - **D3 — Gaps are joined, not drawn as breaks.** With an app-recorded history, gaps are normal (the app was closed); breaks would make most charts look broken.
 - **D4 — Only the app keeps history.** Owner, 2026-11-18: no station, server or retained history; gaps where the app was closed are expected (D3).
+- **D5 — Tech / ASCII history.** 2026-11-19 (001 D5): ranges "1H/24H/7D" with the selected one bracketed, column charts of block characters 36 × 7 resampled from the slot averages (FR-2.k), axis labels in terminal voice (FR-2.l), y axis with a full unit of headroom below (lo = ⌊min − 1⌋, as the artboard draws it, FR-2.m), a MÍN/PROM/MÁX table (FR-2.n) and the counts on one line under the title (FR-2.p). The slot averaging (FR-2.b), gap joining (FR-2.c) and recording (FR-1) are unchanged.
