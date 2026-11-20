@@ -289,3 +289,53 @@ class _SparkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparkPainter old) => old.points != points || old.color != color;
 }
+
+/// 004 FR-6.c–d at the tag: the barrier, arm raised 72° while open, 700 ms with a slight overshoot.
+class GateArm extends StatelessWidget {
+  const GateArm({super.key, required this.open, this.object = false});
+  final bool open;
+  final bool object;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: open ? 'Barrera levantada' : 'Barrera baja',
+        child: Container(
+          height: 116,
+          decoration: BoxDecoration(color: O.bg, borderRadius: BorderRadius.circular(16)),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(children: [
+            Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 20, color: O.border)),
+            Positioned(left: 30, bottom: 20, child: Container(width: 20, height: 60, color: O.ink)),
+            Positioned(
+              left: 40,
+              bottom: 66,
+              child: AnimatedRotation(
+                turns: open ? -0.2 : 0,
+                duration: const Duration(milliseconds: 700),
+                curve: const Cubic(0.3, 1.3, 0.5, 1),
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  width: 232,
+                  height: 14,
+                  decoration: BoxDecoration(color: O.action, borderRadius: BorderRadius.circular(7)),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                    for (var i = 0; i < 3; i++) Container(width: 18, height: 14, color: O.okSoft),
+                  ]),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 31,
+              bottom: 64,
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(color: O.lime, shape: BoxShape.circle, border: Border.all(color: O.ink, width: 4)),
+              ),
+            ),
+            if (object)
+              Positioned(right: 30, bottom: 20, child: Container(width: 34, height: 34, color: O.purpleBlock)),
+          ]),
+        ),
+      );
+}

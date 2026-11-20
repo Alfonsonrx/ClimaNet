@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'mqtt_link.dart';
+import 'original/compuerta.dart' as o;
 import 'original/conexion.dart' as o;
 import 'original/panel.dart' as o;
 import 'original/theme.dart' show grotesk, originalTheme;
@@ -50,7 +51,8 @@ Future<void> main() async {
     ],
     originalScreens: (goTo) => [
       o.PanelScreen(store: store, goTo: goTo),
-      ..._originalPlaceholders(goTo).skip(1).take(2),
+      _originalPlaceholders(goTo)[1],
+      o.CompuertaScreen(store: store),
       o.ConexionScreen(store: store),
     ],
   ));
