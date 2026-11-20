@@ -16,7 +16,7 @@ Standing warnings:
 - [x] **T01 — Style setting** · FR-1.b, FR-1.e · agent: haiku
   `lib/persist.dart`: `Settings.style` (missing → tech); `lib/store.dart`: `setStyle`, `connectWith` keeps the style. Cases in `test/style_test.dart`.
   *Made when:* `flutter test test/style_test.dart test/persist_test.dart` passes.
-- [ ] **T02 — Original tokens, fonts and widgets** · FR-2.a · agent: sonnet
+- [x] **T02 — Original tokens, fonts and widgets** · FR-2.a · agent: sonnet
   Restore from the tag (plan D5): `lib/original/theme.dart` (`O`, `grotesk`, `inter`, `originalTheme()`), `lib/original/widgets.dart`, the Inter and Space Grotesk TTFs + OFL notices and their `pubspec.yaml` entries. Retarget the tag's widget tests to `test/original_widgets_test.dart` named `007 FR-2.a …`.
   *Made when:* `flutter test test/original_widgets_test.dart` passes and `ls assets/fonts/*.ttf | wc -l` prints 10.
 - [ ] **T03 — Shell switch** · FR-1.c, FR-1.d, FR-2.a · after T01, T02 · agent: sonnet
@@ -70,3 +70,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-19 · spec · Q1 answered by the owner: style choice at the end of the Panel (D6); T04 unblocked, now after T06
 2026-11-20 · round 1 · base d7294fe, work tree clean · branch Alfonsonrx/spec-007 · commits per task (coordinator's instruction, overrides the profile's `ask`) · all tasks built by the main agent (no subagents, per the brief)
 2026-11-20 · T01 · done · test/style_test.dart (FR-1.b, FR-1.e ×3); `AppStyle` enum in persist.dart, unknown value → tech
+2026-11-20 · T02 · done · test/original_widgets_test.dart (8: 001 FR-1.c, FR-3.c, FR-4.d, FR-4.e, FR-5.a–c under 007 FR-2.a); the tag's `C`→`O`, `appTheme`→`originalTheme`; 001 FR-4.d/e as `oDash`, `oDec1`, `oWeekday` in original/theme.dart
