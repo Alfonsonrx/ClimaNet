@@ -23,10 +23,10 @@ Standing warnings:
 - [x] **T03 — Gate texts and drawings** · FR-1.h, FR-1.i, FR-2.j, FR-2.k, FR-2.l, FR-4.h, FR-6.g · agent: haiku
   `lib/gate.dart`: the pure functions of plan §1 with the exact strings of plan §3. `test/gate_test.dart`.
   *Made when:* `flutter test test/gate_test.dart` passes.
-- [~] **T04 — Compuerta tab** · FR-1.h, FR-1.i, FR-2.e, FR-2.i, FR-2.j, FR-2.k, FR-2.m, FR-4.a, FR-4.f, FR-4.g, FR-4.h, FR-5.i, FR-5.j, FR-6.e, FR-6.f, FR-6.g · after T02, T03 · agent: sonnet
+- [x] **T04 — Compuerta tab** · FR-1.h, FR-1.i, FR-2.e, FR-2.i, FR-2.j, FR-2.k, FR-2.m, FR-4.a, FR-4.f, FR-4.g, FR-4.h, FR-5.i, FR-5.j, FR-6.e, FR-6.f, FR-6.g · after T02, T03 · agent: sonnet
   `lib/screens/compuerta.dart` per plan §3 and the artboard; `lib/main.dart`: `registerGate()`, tab 2 → `CompuertaScreen`. `test/compuerta_test.dart`.
   *Made when:* `flutter test test/compuerta_test.dart` passes.
-- [ ] **T05 — Panel gate box** · FR-2.e, FR-2.j, FR-2.k, FR-2.l, FR-2.m, FR-7.c, FR-7.d · after T01, T03 · agent: sonnet
+- [~] **T05 — Panel gate box** · FR-2.e, FR-2.j, FR-2.k, FR-2.l, FR-2.m, FR-7.c, FR-7.d · after T01, T03 · agent: sonnet
   `lib/screens/panel.dart`: `GateBox` per plan §3, passed as the Panel's `gateBox` in `lib/main.dart`. `test/gate_box_test.dart`.
   *Made when:* `flutter test test/gate_box_test.dart` passes.
 
@@ -68,3 +68,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T01 · done · test/store_gate_test.dart 15 tests (FR-1.a–b,e–f, FR-2.b–c,i, FR-3.a–b, FR-4.b–d,f), failed to compile before the code (no GateMode/registerGate); `registerGate()` registers estado, angulo, modo (retained), set, umbral (retained, subscribed via `dir: sub` so the editor still lists it under PUB); `selectMode` also selects locally while connected; modo payload trimmed and case-folded like estado
 2026-11-20 · T02 · done · store_gate_test +5 (FR-5.f–h, cap 20, onGateOpened), failed to compile before the code (no `events`); `GateEvent {open, time, src, detail, action}` recorded in the estado handler, `onGateOpened` hook list called on openings
 2026-11-20 · T03 · done · test/gate_test.dart 8 tests (FR-1.h–i, FR-2.j–l, FR-4.h, FR-6.g), failed before the file existed; `lib/gate.dart`: `gateText`, `angleText`, `actionLabel`, `autoHint`, `manualHint`, `umbralScale`, `gateArt` with the plan §3 drawings (no artboard file in the repo; drawings taken from plan §3 verbatim, unknown state draws closed)
+2026-11-20 · T04 · done · test/compuerta_test.dart 15 tests (FR-1.h–i, FR-2.b,e,i–k,m, FR-4.a–b,f–h, FR-5.i–j, FR-6.e–g), failed before the screen existed; `CompuertaScreen` (stateful for the dragged value), `DashedBox` for the art and AUTO-hint boxes, the umbral footer names the saved topic; main registers the gate and shows the tab

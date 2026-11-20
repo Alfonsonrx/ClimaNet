@@ -3,6 +3,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'mqtt_link.dart';
 import 'persist.dart';
+import 'screens/compuerta.dart';
 import 'screens/conexion.dart';
 import 'screens/panel.dart';
 import 'store.dart';
@@ -24,13 +25,15 @@ Future<void> main() async {
     topics: loadTopics(dir),
     saveTopics: (s) => saveTopics(dir, s),
     resubscribe: link.resubscribe,
-  )..registerReadings();
+  )
+    ..registerReadings()
+    ..registerGate();
   runApp(ClimaApp(
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
     screens: (goTo) => [
       PanelScreen(store: store, goTo: goTo),
       const _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
-      const _TabPlaceholder('servomotor controlado por distancia', 'COMPUERTA'),
+      CompuertaScreen(store: store),
       ConexionScreen(store: store),
     ],
   ));
