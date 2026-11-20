@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../format.dart';
 import '../gate.dart';
+import '../persist.dart' show AppStyle;
 import '../readings.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -171,6 +172,15 @@ class PanelScreen extends StatelessWidget {
                       for (final l in rx) _RxRow(l),
                       if (rx.isEmpty) Text('-- sin mensajes', style: mono(11, color: C.muted)),
                     ],
+                  ),
+                ),
+                TermBox( // 007 FR-1.a, D6
+                  legend: '[06] ESTILO',
+                  legendColor: C.muted,
+                  child: Segmented<AppStyle>(
+                    options: const [(AppStyle.tech, 'TECH'), (AppStyle.original, 'ORIGINAL')],
+                    selected: s.settings.style,
+                    onChanged: s.setStyle,
                   ),
                 ),
               ],

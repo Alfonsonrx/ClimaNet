@@ -1,6 +1,11 @@
 import 'dart:io';
 
 import 'package:climanet/main.dart';
+import 'package:climanet/original/panel.dart' as o;
+import 'package:climanet/original/theme.dart';
+import 'package:climanet/original/widgets.dart' show PillSegmented;
+import 'package:climanet/screens/panel.dart';
+import 'package:climanet/theme.dart';
 import 'package:climanet/persist.dart';
 import 'package:climanet/store.dart';
 import 'package:climanet/widgets.dart';
@@ -127,5 +132,39 @@ void main() {
     await tester.pump();
     expect(tester.widget<TermNav>(find.byType(TermNav)).index, 2);
     expect(find.text('TOP 2'), findsOneWidget);
+  });
+
+  testWidgets('007 FR-1.a the style choice is the last box of both Panels', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = _store([], []);
+    final scroll = find.byType(Scrollable).first;
+
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme(),
+      home: Scaffold(body: PanelScreen(store: store, goTo: (_) {})),
+    ));
+    await tester.scrollUntilVisible(find.text('[06] ESTILO'), 200, scrollable: scroll);
+    final seg = tester.widget<Segmented<AppStyle>>(find.byType(Segmented<AppStyle>));
+    expect(seg.options.map((o) => o.$2), ['TECH', 'ORIGINAL']);
+    expect(seg.selected, AppStyle.tech);
+    expect(tester.getTopLeft(find.text('[06] ESTILO')).dy, greaterThan(tester.getTopLeft(find.text('[05] RX_LOG')).dy));
+    await tester.tap(find.text('ORIGINAL'));
+    await tester.pump();
+    expect(store.settings.style, AppStyle.original);
+
+    await tester.pumpWidget(MaterialApp(
+      theme: originalTheme(),
+      home: Scaffold(body: o.PanelScreen(store: store, goTo: (_) {})),
+    ));
+    await tester.scrollUntilVisible(find.text('Estilo'), 200, scrollable: scroll);
+    final pill = tester.widget<PillSegmented<AppStyle>>(find.byType(PillSegmented<AppStyle>));
+    expect(pill.options.map((o) => o.$2), ['Tech', 'Original']);
+    expect(pill.selected, AppStyle.original);
+    expect(tester.getTopLeft(find.text('Estilo')).dy, greaterThan(tester.getTopLeft(find.text('Detalle')).dy));
+    await tester.tap(find.text('Tech'));
+    await tester.pump();
+    expect(store.settings.style, AppStyle.tech);
   });
 }

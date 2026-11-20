@@ -22,7 +22,7 @@ Standing warnings:
 - [x] **T03 — Shell switch** · FR-1.c, FR-1.d, FR-2.a · after T01, T02 · agent: sonnet
   `lib/main.dart` per plan §1 pseudocode (theme, screens, nav, top slot by style; `GlobalKey` Shell). Original screens are placeholders until T05–T08. Cases in `test/style_test.dart`.
   *Made when:* `flutter test test/style_test.dart` passes.
-- [ ] **T04 — Style choice on the Panel** · FR-1.a · after T03, T06 · agent: haiku
+- [x] **T04 — Style choice on the Panel** · FR-1.a · after T03, T06 · agent: haiku
   The style box at the end of both Panels per plan §1 (spec D6), calling `store.setStyle`. Case in `test/style_test.dart`.
   *Made when:* `flutter test test/style_test.dart` passes.
 - [x] **T05 — Original Conexión and topic editor** · FR-2.b, FR-2.f, FR-3.a, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-3.f, FR-3.g, FR-3.h, FR-3.i · after T03 · agent: sonnet
@@ -74,3 +74,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T03 · done · style_test +3 (FR-1.c, FR-1.d, 007 FR-2.a 001 FR-2.a); `ClimaApp(store:)` rebuilds only on a style change; Shell keeps its State without a GlobalKey (same tree position), rebuilds the screen list in didUpdateWidget; nav is a builder param (default TermNav)
 2026-11-20 · T05 · done · original_conexion_test (19: the tag's 001/002 cases under 007 FR-2.b, + 006 FR-1.b rename, FR-3.a, FR-2.f) and original_topicos_test (9: FR-3.b–i); `topicValue` returns null (screen shows `oDash`); editor fields 44 high instead of the artboard's 34/40 so 001 FR-3.c holds (rows 52) — for the T09 visual pass; wired as tab 3 of the original screens in main.dart
 2026-11-20 · T06 · done · original_panel_test (22: the tag's 003 cases for FR-1.e, 1.g, 2.a–c, 3.b–e, 4.b–c, 5.b–d, + 3.a/4.a/5.a; 004 FR-7.a–b and the Panel half of FR-2.a, d–h; shared 004 FR-3.c; 001 FR-3.c); `Sparkline` + `sparkPoints` and `oGateText`/`oAngleText` in original/; Mín/Máx show "—" before data; wired as tab 0 in main.dart
+2026-11-20 · T04 · done · style_test +1 (FR-1.a, both Panels: last box, tap → setStyle); Tech `[06] ESTILO` box in screens/panel.dart, Original "Estilo" card in original/panel.dart

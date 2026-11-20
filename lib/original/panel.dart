@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart';
+import '../persist.dart' show AppStyle;
 import '../readings.dart';
 import '../store.dart';
 import 'theme.dart';
@@ -67,6 +68,16 @@ class PanelScreen extends StatelessWidget {
                   ]),
                 ),
                 _GateCard(store: s, goTo: goTo),
+                AppCard( // 007 FR-1.a, D6
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
+                    Text('Estilo', style: inter(14, weight: FontWeight.w600, color: O.ink)),
+                    PillSegmented<AppStyle>(
+                      options: const [(AppStyle.tech, 'Tech'), (AppStyle.original, 'Original')],
+                      selected: s.settings.style,
+                      onChanged: s.setStyle,
+                    ),
+                  ]),
+                ),
               ],
             ),
           );
