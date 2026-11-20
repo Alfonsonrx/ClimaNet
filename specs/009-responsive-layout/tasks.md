@@ -16,7 +16,7 @@ Standing warnings:
 
 ## A. App (`lib/`, `test/`)
 
-- [ ] **T01 — Size classes, content width, screen body** · FR-1.a, FR-2.a, FR-2.d, FR-2.e, FR-2.g · agent: sonnet
+- [x] **T01 — Size classes, content width, screen body** · FR-1.a, FR-2.a, FR-2.d, FR-2.e, FR-2.g · agent: sonnet
   `lib/layout.dart`: `SizeClass`, `sizeClassOf`, `sizeClass`, `maxContentWidth`, `ScreenBody` per plan §1. `test/layout_test.dart` (`sizeClassOf` boundaries, `maxContentWidth`) and `ScreenBody` width and wheel-scroll rows pumped alone at 390, 899, 1280, 1920.
   *Made when:* `flutter test test/layout_test.dart` passes.
 - [ ] **T02 — Tab rail** · FR-2.b, FR-2.c · agent: haiku
@@ -84,4 +84,5 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 
 ## F. Log
 
-(empty)
+2026-11-20 · round base · `08d5725` (008 T10 closed on `Alfonsonrx/web-build`), work tree clean; flutter 3.44.9
+2026-11-20 · T01 · done · `lib/layout.dart` (`SizeClass`, `sizeClassOf`, `sizeClass`, `maxContentWidth`, `ScreenBody`); `test/layout_test.dart` 6 rows (FR-1.a, FR-2.a, d, e, g); `ScreenBody` caps with `Center` + `SizedBox(width: cap)` so the screen's column gets a tight width at every class
