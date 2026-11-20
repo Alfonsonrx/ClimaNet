@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'mqtt_link.dart';
 import 'persist.dart';
 import 'screens/conexion.dart';
+import 'screens/panel.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'top_bar.dart';
@@ -20,11 +21,11 @@ Future<void> main() async {
     disconnect: link.disconnect,
     saveSettings: (s) => saveSettings(dir, s),
     settings: loadSettings(dir),
-  );
+  )..registerReadings();
   runApp(ClimaApp(
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
     screens: (goTo) => [
-      const _TabPlaceholder('estación meteorológica iot', 'PANEL_EN_VIVO'),
+      PanelScreen(store: store, goTo: goTo),
       const _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
       const _TabPlaceholder('servomotor controlado por distancia', 'COMPUERTA'),
       ConexionScreen(store: store),

@@ -49,6 +49,35 @@ class ClimaStore extends ChangeNotifier {
   final List<TopicDef> topics = [];
   final Map<String, String> lastPayload = {};
   final List<LogLine> log = [];
+  double? temp;
+  double? hum;
+  int? dist;
+  DateTime? lastMessageAt;
+  final List<(DateTime, double)> lastHour = [];
+  int threshold = 20;
+
+  static double? _num(String payload) {
+    final v = double.tryParse(payload.trim());
+    return v == null || v.isNaN || v.isInfinite ? null : v;
+  }
+
+  void registerReadings() {
+    register(TopicDef('climanet/temperatura', TopicDir.sub, handler: (p, now) {
+      final v = _num(p);
+      if (v == null) return;
+      temp = v;
+      lastHour.add((now, v));
+      final cutoff = now.subtract(const Duration(minutes: 60));
+      lastHour.removeWhere((e) => e.$1.isBefore(cutoff));
+    }));
+    register(TopicDef('climanet/humedad', TopicDir.sub, handler: (p, _) {
+      hum = _num(p) ?? hum;
+    }));
+    register(TopicDef('climanet/distancia', TopicDir.sub, handler: (p, _) {
+      final v = _num(p);
+      if (v != null) dist = v.round();
+    }));
+  }
 
   void _log(LogKind kind, String text, [String value = '']) {
     log.add(LogLine(kind, text, clock(), value));
@@ -106,10 +135,12 @@ class ClimaStore extends ChangeNotifier {
   }
 
   void onMessage(String topic, String payload) {
+    final now = clock();
     msgCount++;
+    lastMessageAt = now;
     _log(LogKind.rx, topic, payload);
     lastPayload[topic] = payload;
-    _def(topic)?.handler?.call(payload, clock());
+    _def(topic)?.handler?.call(payload, now);
     notifyListeners();
   }
 
