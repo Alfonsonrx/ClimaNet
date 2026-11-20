@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../format.dart';
 import '../store.dart';
+import '../topics.dart' show TopicKeyInfo;
 import 'theme.dart';
 import 'topicos.dart';
 import 'widgets.dart';
@@ -191,7 +192,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
                   child: Row(
                     spacing: 10,
                     children: [
-                      _Chip(t.dir),
+                      _Chip(t.key?.group ?? t.dir), // umbral is subscribed but listed with the published (006 FR-1.a)
                       Expanded(
                         child: Text(
                           s.nameOf(t),

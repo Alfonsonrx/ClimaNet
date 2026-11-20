@@ -283,10 +283,13 @@ void main() {
   testWidgets('007 FR-2.b 006 FR-1.b a renamed topic shows its new full name', (tester) async {
     store
       ..registerReadings()
+      ..registerGate()
       ..applyTopics(TopicSet.defaults.withPrefix('lab/'));
     await pumpScreen(tester);
     expect(find.text('lab/temperatura'), findsOneWidget);
     expect(find.text('climanet/temperatura'), findsNothing);
+    await tester.scrollUntilVisible(find.text('lab/compuerta/umbral'), 200, scrollable: find.byType(Scrollable).first);
+    expect(topicRow(tester, 'lab/compuerta/umbral').first, 'PUB'); // 004 plan §3 at the tag: listed as PUB
   });
 
   testWidgets('007 FR-3.a "Editar" beside the TÓPICOS header', (tester) async {

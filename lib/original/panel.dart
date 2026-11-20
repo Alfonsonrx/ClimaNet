@@ -114,21 +114,17 @@ class _TempHero extends StatelessWidget {
               child: Text(_tempLabel(t), style: inter(12, weight: FontWeight.w600, color: Colors.white)),
             ),
         ]),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 12, children: [
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text.rich(TextSpan(children: [
-                TextSpan(text: oDec1(t), style: grotesk(64, letterSpacing: -1.28, color: Colors.white)),
-              ])),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Text(oDec1(t), style: grotesk(64, letterSpacing: -1.28, color: Colors.white)),
+                Text('°C', style: grotesk(26, weight: FontWeight.w500, color: O.onHero2)),
+              ]),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text('°C', style: grotesk(26, weight: FontWeight.w500, color: O.onHero2)),
-          ),
-          const Spacer(),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(spacing: 16, children: [stat('Mín', st?.min), stat('Máx', st?.max)]),
