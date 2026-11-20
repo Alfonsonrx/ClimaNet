@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'blobs.dart';
@@ -24,22 +25,28 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final blobs = await openBlobs();
   final link = MqttLink();
-  final store = link.store = ClimaStore(
+  late final ClimaStore store;
+  void saved(bool ok) {
+    if (!ok) store.onSaveFailed(); // 008 FR-4.c–d: log once, keep it in memory
+  }
+  store = link.store = ClimaStore(
     publish: link.publish,
     connect: link.connect,
     disconnect: link.disconnect,
-    saveSettings: (s) => saveSettings(blobs, s, web: false),
-    settings: loadSettings(blobs, web: false),
+    saveSettings: (s) => saved(saveSettings(blobs, s, web: kIsWeb)),
+    settings: loadSettings(blobs, web: kIsWeb),
     topics: loadTopics(blobs),
-    saveTopics: (s) => saveTopics(blobs, s),
+    saveTopics: (s) => saved(saveTopics(blobs, s)),
     resubscribe: link.resubscribe,
     history: loadHistory(blobs),
+    web: kIsWeb,
+    https: kIsWeb && Uri.base.scheme == 'https',
   )
     ..registerReadings()
     ..registerGate();
-  void save() => saveHistory(blobs, store.history);
+  void save() => saved(saveHistory(blobs, store.history));
   Timer.periodic(const Duration(minutes: 1), (_) => save());
-  AppLifecycleListener(onPause: save, onDetach: save);
+  AppLifecycleListener(onPause: save, onDetach: save, onHide: save); // onHide: a browser tab hidden or closed (FR-4.b)
   runApp(ClimaApp(
     store: store,
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
