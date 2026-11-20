@@ -1,7 +1,9 @@
 import 'package:climanet/original/conexion.dart';
 import 'package:climanet/original/theme.dart';
 import 'package:climanet/persist.dart';
+import 'package:climanet/screens/conexion.dart' as tech;
 import 'package:climanet/store.dart';
+import 'package:climanet/theme.dart' show appTheme;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -306,5 +308,74 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tópicos MQTT'), findsOneWidget);
     expect(find.text('TOPICS.CONF'), findsNothing);
+  });
+
+  testWidgets('008 FR-2.k Original: Transporte and Ruta rows with the choices, port filling and checks',
+      (tester) async {
+    Future<ClimaStore> pumpWith({bool web = false, bool https = false}) async {
+      final st = ClimaStore(
+        publish: (_, _, _) {},
+        connect: connects.add,
+        disconnect: () {},
+        saveSettings: saves.add,
+        settings: const Settings(broker: 'broker.emqx.io', port: 1883, clientId: 'x', style: AppStyle.original),
+        web: web,
+        https: https,
+      );
+      tester.view.physicalSize = const Size(390, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+          MaterialApp(theme: originalTheme(), home: Scaffold(body: ConexionScreen(store: st))));
+      return st;
+    }
+
+    Future<void> pick(String label) async {
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+
+    double y(String text) => tester.getTopLeft(find.text(text)).dy;
+
+    // Installed: TCP, WS, WSS between Broker and Puerto; no Ruta over TCP.
+    await pumpWith();
+    expect(y('Broker'), lessThan(y('Transporte')));
+    expect(y('Transporte'), lessThan(y('Puerto')));
+    for (final t in ['TCP', 'WS', 'WSS']) {
+      expect(find.text(t), findsOneWidget);
+    }
+    expect(find.text('Ruta'), findsNothing);
+
+    // A pick fills the known broker's port and shows Ruta under Puerto.
+    await pick('WSS');
+    expect(tester.widget<TextField>(field(1)).controller!.text, '8084');
+    expect(y('Ruta'), greaterThan(y('Puerto')));
+    expect(tester.widget<TextField>(field(2)).controller!.text, '/mqtt');
+
+    // Ruta check.
+    await tester.enterText(field(2), 'mqtt');
+    await tapConectar(tester);
+    expect(find.text('Ruta inválida'), findsOneWidget);
+    expect(connects, isEmpty);
+
+    // Browser: no TCP; https page refuses WS.
+    await pumpWith(web: true, https: true);
+    expect(find.text('TCP'), findsNothing);
+    await pick('WS');
+    expect(tester.widget<TextField>(field(1)).controller!.text, '8083');
+    await tapConectar(tester);
+    expect(find.text('Página https: usa WSS'), findsOneWidget);
+    expect(connects, isEmpty);
+    await pick('WSS');
+    await tapConectar(tester);
+    expect(connects.single.transport, Transport.wss);
+
+    // Tech shows its own rows, not the Original ones.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(theme: appTheme(), home: Scaffold(body: tech.ConexionScreen(store: store))));
+    expect(find.text('Transporte'), findsNothing);
+    expect(find.text('transporte'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 }

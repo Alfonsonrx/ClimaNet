@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart';
+import '../persist.dart';
 import '../store.dart';
 import '../topics.dart' show TopicKeyInfo;
 import 'theme.dart';
@@ -19,8 +20,12 @@ class _ConexionScreenState extends State<ConexionScreen> {
   late final TextEditingController broker;
   late final TextEditingController port;
   late final TextEditingController clientId;
+  late final TextEditingController path;
+  late Transport transport;
   String? brokerError;
   String? portError;
+  String? pathError;
+  String? transportError;
 
   @override
   void initState() {
@@ -29,6 +34,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
     broker = TextEditingController(text: s.broker);
     port = TextEditingController(text: '${s.port}');
     clientId = TextEditingController(text: s.clientId);
+    path = TextEditingController(text: s.path);
+    transport = s.transport;
   }
 
   @override
@@ -36,16 +43,26 @@ class _ConexionScreenState extends State<ConexionScreen> {
     broker.dispose();
     port.dispose();
     clientId.dispose();
+    path.dispose();
     super.dispose();
   }
 
   void connect() {
-    final r = widget.store.connectWith(broker.text, port.text, clientId.text);
+    final r = widget.store.connectWith(broker.text, port.text, clientId.text, transport: transport, path: path.text);
     setState(() {
       brokerError = r.brokerError;
       portError = r.portError;
+      pathError = r.pathError;
+      transportError = r.transportError;
     });
   }
+
+  // 008 FR-2.e: a known broker's port for the picked transport; any other broker keeps its port.
+  void pick(Transport t) => setState(() {
+    transport = t;
+    final p = portFor(broker.text, t);
+    if (p != null) port.text = '$p';
+  });
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -177,12 +194,41 @@ class _ConexionScreenState extends State<ConexionScreen> {
             ),
             _Section('SERVIDOR', [
               _FieldRow('Broker', broker, error: brokerError),
+              // 008 FR-2.k, spec D10: Broker, Transporte, Puerto, Ruta, Client ID.
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Row(
+                      spacing: 12,
+                      children: [
+                        Text('Transporte', style: inter(14, weight: FontWeight.w500, color: O.ink)),
+                        Expanded(
+                          child: PillSegmented<Transport>(
+                            options: [
+                              if (!s.web) (Transport.tcp, 'TCP'),
+                              (Transport.ws, 'WS'),
+                              (Transport.wss, 'WSS'),
+                            ],
+                            selected: transport,
+                            onChanged: pick,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (transportError != null) Text(transportError!, style: inter(12, color: O.orange)),
+                  ],
+                ),
+              ),
               _FieldRow(
                 'Puerto',
                 port,
                 error: portError,
                 type: TextInputType.number,
               ),
+              if (transport != Transport.tcp) _FieldRow('Ruta', path, error: pathError),
               _FieldRow('Client ID', clientId),
             ]),
             _Section('TÓPICOS', trailing: _EditLink(store: s), [

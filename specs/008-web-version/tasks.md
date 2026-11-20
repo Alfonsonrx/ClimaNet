@@ -33,7 +33,7 @@ Standing warnings:
 - [x] **T06 — Tech Conexión: "transporte" and "ruta" rows** · FR-2.a, FR-2.b, FR-2.c, FR-2.d, FR-2.e, FR-2.f, FR-2.g · after T05 · agent: sonnet
   `lib/screens/conexion.dart` per plan §3 (row order, `Segmented<Transport>`, ruta while WS/WSS, port from `portFor`, error texts). Rows in `test/conexion_test.dart` for both sides of `web` and `https`.
   *Made when:* `flutter test test/conexion_test.dart` passes.
-- [ ] **T07 — Original Conexión: "Transporte" and "Ruta" rows** · FR-2.k · after T06 · agent: sonnet
+- [x] **T07 — Original Conexión: "Transporte" and "Ruta" rows** · FR-2.k · after T06 · agent: sonnet
   `lib/original/conexion.dart` per plan §3 "Original settings card", same store calls as T06. Rows in `test/original_conexion_test.dart`.
   *Made when:* `flutter test test/original_conexion_test.dart test/conexion_test.dart` passes.
 - [ ] **T08 — Client factory** · FR-2.a, FR-5.a, FR-5.b · after T02 · agent: main
@@ -91,3 +91,4 @@ and the browser-only tests (plan §3), once the owner approves the profile chang
 2026-11-20 · T04 · done · `lib/blobs_web.dart` on `localStorage` (`climanet/<name>`, every access guarded), `lib/blobs.dart` now the conditional export; `test/web/blobs_web_test.dart` 3 rows (FR-4.a round trip and missing, FR-4.c 12 MB over the quota → false) pass in Brave via `CHROME_EXECUTABLE=/usr/bin/brave`; VM suite skips them; web build ok
 2026-11-20 · T05 · done · `test/store_transport_test.dart` 10 rows (FR-2.f–j, FR-3.d, e, h, FR-4.c, d); `connectWith` takes `transport:`/`path:` as named arguments defaulting to the saved ones, so 002's three-argument calls (screens, tests) keep their meaning; two 002 record-equality assertions in `store_connection_test` gained `pathError: null, transportError: null` (the plan's four-field result; stronger, not weaker)
 2026-11-20 · T06 · done · 8 rows in `conexion_test.dart` group "008 transport rows" (FR-2.a–g, FR-3.e at widget level), both sides of `web` and `https`; "transporte" `Segmented<Transport>` with its error under it, "ruta" while WS/WSS, port from `portFor`
+2026-11-20 · T07 · done · one FR-2.k row in `original_conexion_test.dart` (order, choices installed/browser, port filling, Ruta under Puerto, "Ruta inválida", https WS refusal, Tech shows its own rows); "Transporte" `PillSegmented` row and "Ruta" `_FieldRow` in the SERVIDOR card through the same store calls
