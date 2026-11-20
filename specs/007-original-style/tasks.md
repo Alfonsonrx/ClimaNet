@@ -1,6 +1,6 @@
 # 007 — Original style · Tasks
 
-Status: draft · Spec: `spec.md` · Plan: `plan.md`
+Status: built · Spec: `spec.md` · Plan: `plan.md`
 
 How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
 (`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
@@ -40,7 +40,7 @@ Standing warnings:
 
 — checkpoint: both styles selectable; every original screen works on the shared store —
 
-- [~] **T09 — Visual pass of both styles** · FR-1.c, FR-1.d · after T04–T08 · agent: main
+- [x] **T09 — Visual pass of both styles** · FR-1.c, FR-1.d · after T04–T08 · agent: main
   On the Android emulator or Windows with a live connection: switch styles on each tab; screenshot the five original screens at 390×844 next to their artboards and fix differences. Record under spec §10 "Taken while building".
   *Made when:* spec §10 has a "Taken while building" entry naming FR-1.c and FR-1.d with who and when, and §F logs the owner's OK on the five screenshot pairs.
 
@@ -79,3 +79,6 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T08 · done · original_historial_test (9: the tag's 005 cases for FR-2.a, 2.d–h, + shared 2.b–c, chart semantics, 001 FR-3.c); `AxisChart` in original/widgets.dart; x labels built in the screen (the shared query's labels are Tech copy); Mín/Promedio/Máx use the shared stats (005 D6); "Sin datos suficientes" below 2 points as 005 FR-2.g was written (Tech draws from 1, 005 D8); wired as tab 1
 2026-11-20 · round 1 · T01–T08 · sdd_check 0 findings, analyze clean, tests +322 −1: the one failure is shell_test `001 FR-1.d only JetBrains Mono is bundled` (asserts no Inter/Space Grotesk, which T02 restores per FR-2.a), asked to the owner via the coordinator, untouched · floor: no test edited, deleted or skipped, no suppression · review: hero value lost half its width to a Spacer, umbral was listed SUB on the original Conexión, both fixed · plan deviations kept: no GlobalKey on the Shell (its State survives at the same tree position, FR-1.d test proves it), `topicValue` returns null instead of a dash, original event copy derived in the screen from the shared `GateEvent` · proposed D7 (field height), D8 (Historial < 2 points) for the owner
 2026-11-20 · T09 · in progress · live switch checked on the emulator (spec §10 "Taken while building": FR-1.c–e). Screenshots of the five original screens at 390×844 taken; fixed from them: "Restaurar" wrapped to two lines (button padding 8), "Aperturas de compuerta" cut off in its tile (label scales down to fit). Open for the owner: the artboards are not in the repo, so the side-by-side needs them; the raised `GateArm` is clipped by its 116 px box (the tag's plan gives a 232 px arm raised 72°, 220 px tall), to fix against the artboard; D7 field height. Done when the owner OKs the five pairs
+2026-11-20 · owner · answers via the coordinator: (1) narrow shell_test "001 FR-1.d" to JetBrains Mono in 3 weights as the Tech default (drop the no-Inter, no-Space-Grotesk and exactly-3-files asserts); (2) D8 accepted, the original charts follow 005 D8; (3) visual pass OK'd, D7 confirmed, clipped `GateArm` accepted · recorded in spec §10
+2026-11-20 · D8 · done · original_historial_test: the "fewer than 2 points" case replaced by "005 D8 one known slot draws from its position to the right edge" and "005 D8 only a range with no points shows …" (failed first, then passed); `AxisChart` paints a single point as a line to the right edge
+2026-11-20 · T09 · done · owner OK'd the five screenshot pairs; spec §10 "Taken while building" names FR-1.c–e
