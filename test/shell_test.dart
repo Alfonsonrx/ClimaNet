@@ -38,16 +38,13 @@ void main() {
         contains('android:label="ClimaNet"'));
   });
 
-  test('001 FR-1.d only JetBrains Mono is bundled, in 3 weights, and is the default family', () {
+  test('001 FR-1.d JetBrains Mono is bundled in 3 weights and is the Tech default family', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('family: JetBrainsMono'));
-    expect(pubspec, isNot(contains('family: Inter')));
-    expect(pubspec, isNot(contains('family: SpaceGrotesk')));
     expect(pubspec, contains('asset: assets/fonts/JetBrainsMono-Regular.ttf\n          weight: 400'));
     expect(pubspec, contains('asset: assets/fonts/JetBrainsMono-Medium.ttf\n          weight: 500'));
     expect(pubspec, contains('asset: assets/fonts/JetBrainsMono-Bold.ttf\n          weight: 700'));
     final assets = RegExp(r'asset: (assets/fonts/\S+\.ttf)').allMatches(pubspec).map((m) => m[1]!).toList();
-    expect(assets, hasLength(3));
     for (final a in assets) {
       expect(File(a).existsSync(), isTrue, reason: a);
     }
