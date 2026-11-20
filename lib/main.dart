@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -5,6 +7,7 @@ import 'mqtt_link.dart';
 import 'persist.dart';
 import 'screens/compuerta.dart';
 import 'screens/conexion.dart';
+import 'screens/historial.dart';
 import 'screens/panel.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -25,14 +28,18 @@ Future<void> main() async {
     topics: loadTopics(dir),
     saveTopics: (s) => saveTopics(dir, s),
     resubscribe: link.resubscribe,
+    history: loadHistory(dir),
   )
     ..registerReadings()
     ..registerGate();
+  void save() => saveHistory(dir, store.history);
+  Timer.periodic(const Duration(minutes: 1), (_) => save());
+  AppLifecycleListener(onPause: save, onDetach: save);
   runApp(ClimaApp(
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
     screens: (goTo) => [
       PanelScreen(store: store, goTo: goTo, gateBox: GateBox(store: store, goTo: goTo)),
-      const _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
+      HistorialScreen(store: store),
       CompuertaScreen(store: store),
       ConexionScreen(store: store),
     ],
