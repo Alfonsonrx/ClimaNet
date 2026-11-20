@@ -204,6 +204,7 @@ class _TopicosScreenState extends State<TopicosScreen> {
                     onPressed: reset,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       backgroundColor: Colors.white,
                       foregroundColor: O.ink,
                       side: const BorderSide(color: O.outlineBtn),
@@ -219,6 +220,7 @@ class _TopicosScreenState extends State<TopicosScreen> {
                     onPressed: canSave ? save : null,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       backgroundColor: O.action,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor: _disabled,

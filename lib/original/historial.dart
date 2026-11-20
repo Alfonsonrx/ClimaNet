@@ -42,7 +42,11 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   radius: 16,
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: inter(12, color: O.muted)),
+                    FittedBox( // the whole label, shrunk if the tile is narrow
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(label, maxLines: 1, style: inter(12, color: O.muted)),
+                    ),
                     Text(thousands(n), style: grotesk(22, color: O.ink)),
                   ]),
                 ),
