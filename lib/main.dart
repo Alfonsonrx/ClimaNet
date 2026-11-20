@@ -31,7 +31,7 @@ Future<void> main() async {
   runApp(ClimaApp(
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
     screens: (goTo) => [
-      PanelScreen(store: store, goTo: goTo),
+      PanelScreen(store: store, goTo: goTo, gateBox: GateBox(store: store, goTo: goTo)),
       const _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
       CompuertaScreen(store: store),
       ConexionScreen(store: store),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart';
+import '../gate.dart';
 import '../readings.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -171,6 +172,86 @@ class PanelScreen extends StatelessWidget {
                       if (rx.isEmpty) Text('-- sin mensajes', style: mono(11, color: C.muted)),
                     ],
                   ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+}
+
+class GateBox extends StatelessWidget {
+  const GateBox({super.key, required this.store, required this.goTo});
+  final ClimaStore store;
+  final ValueChanged<int> goTo;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          final s = store;
+          final on = s.conn == ConnState.connected;
+          final open = s.gateOpen;
+          final manual = s.mode == GateMode.manual;
+          return TermBox(
+            legend: '[04] COMPUERTA',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ExcludeSemantics(
+                      child: Text(gateArt(open, small: true).join('\n'), softWrap: false, style: mono(12, color: C.green, height: 1.15)),
+                    ),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(gateText(open), style: mono(18, weight: FontWeight.w700, color: open == true ? C.green : C.text)),
+                          Text('${angleText(s.angle)} · ${s.mode.name}', style: mono(11, color: C.muted)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: Segmented<GateMode>(
+                        options: const [(GateMode.auto, 'AUTO'), (GateMode.manual, 'MANUAL')],
+                        selected: s.mode,
+                        onChanged: on ? s.selectMode : null,
+                      ),
+                    ),
+                    if (manual)
+                      TermButton(
+                        label: actionLabel(open),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        onPressed: on ? s.toggleGate : null,
+                      ),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: Text(manual ? manualHint : autoHint(s.threshold), style: mono(11, color: C.muted))),
+                    Semantics(
+                      button: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => goTo(2),
+                        child: Container(
+                          height: 44,
+                          padding: const EdgeInsets.only(left: 12),
+                          alignment: Alignment.centerRight,
+                          child: Text('detalle →', style: mono(11, weight: FontWeight.w700, color: C.green)),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
