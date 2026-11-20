@@ -1,4 +1,6 @@
 import 'package:climanet/history.dart';
+import 'package:climanet/persist.dart';
+import 'package:climanet/store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 int minuteOf(DateTime t) => t.millisecondsSinceEpoch ~/ 60000;
@@ -107,5 +109,61 @@ void main() {
     expect(q.tempStats, (min: 21.0, avg: 68 / 3, max: 26.0));
     expect(q.humStats, (min: 60.0, avg: 60.0, max: 60.0));
     expect(History().query(HistRange.h1, now).tempStats, isNull);
+  });
+
+  group('through the store', () {
+    late DateTime t;
+    late ClimaStore store;
+    setUp(() {
+      t = now;
+      store = ClimaStore(
+        publish: (_, _, _) {},
+        connect: (_) {},
+        disconnect: () {},
+        saveSettings: (_) {},
+        settings: const Settings(broker: 'b.example.com', port: 1883, clientId: 'c'),
+        clock: () => t,
+      )
+        ..registerReadings()
+        ..registerGate();
+    });
+    Bucket bucket() => store.history.rows[minuteOf(t)]!;
+
+    test('005 FR-1.a accepted temperatures and humidities reach the history; rejected ones do not', () {
+      store.onMessage('climanet/temperatura', '24');
+      store.onMessage('climanet/temperatura', '25');
+      store.onMessage('climanet/temperatura', 'hot');
+      store.onMessage('climanet/humedad', '70.5');
+      expect((bucket().ts, bucket().tn, bucket().hs, bucket().hn), (49.0, 2, 70.5, 1));
+    });
+
+    test('005 FR-1.b every message counts, on any topic', () {
+      store.onMessage('climanet/temperatura', '24');
+      store.onMessage('other/topic', 'x');
+      store.onMessage('climanet/estado', 'abierta');
+      expect(bucket().c, 3);
+    });
+
+    test('005 FR-1.c closed → open counts one opening; open → open does not', () {
+      store.onMessage('climanet/estado', 'abierta');
+      expect(bucket().o, 0);
+      store.onMessage('climanet/estado', 'cerrada');
+      store.onMessage('climanet/estado', 'abierta');
+      store.onMessage('climanet/estado', 'abierta');
+      expect(bucket().o, 1);
+    });
+
+    test('005 FR-1.e the store starts from a restored history', () {
+      final h = History()..add(t, temp: 20);
+      final s = ClimaStore(
+        publish: (_, _, _) {},
+        connect: (_) {},
+        disconnect: () {},
+        saveSettings: (_) {},
+        settings: const Settings(broker: 'b.example.com', port: 1883, clientId: 'c'),
+        history: h,
+      );
+      expect(s.history, same(h));
+    });
   });
 }

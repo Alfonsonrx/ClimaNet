@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'format.dart';
+import 'history.dart';
 import 'persist.dart';
 import 'topics.dart';
 
@@ -54,7 +55,11 @@ class ClimaStore extends ChangeNotifier {
     TopicSet? topics,
     this.saveTopics = _noSave,
     this.resubscribe = _noResub,
-  }) : topicSet = topics ?? TopicSet.defaults;
+    History? history,
+  })  : topicSet = topics ?? TopicSet.defaults,
+        history = history ?? History() {
+    onGateOpened.add((t) => this.history.add(t, opening: true));
+  }
 
   static void _noSave(TopicSet _) {}
   static void _noResub(List<String> _, List<String> _) {}
@@ -68,6 +73,7 @@ class ClimaStore extends ChangeNotifier {
   final void Function(List<String> drop, List<String> add) resubscribe;
 
   TopicSet topicSet;
+  final History history;
   Settings settings;
   ConnState conn = ConnState.disconnected;
   String? connError;
@@ -99,12 +105,16 @@ class ClimaStore extends ChangeNotifier {
       final v = _num(p);
       if (v == null) return;
       temp = v;
+      history.add(now, temp: v);
       lastHour.add((now, v));
       final cutoff = now.subtract(const Duration(minutes: 60));
       lastHour.removeWhere((e) => e.$1.isBefore(cutoff));
     }));
-    register(TopicDef.key(TopicKey.hum, handler: (p, _) {
-      hum = _num(p) ?? hum;
+    register(TopicDef.key(TopicKey.hum, handler: (p, now) {
+      final v = _num(p);
+      if (v == null) return;
+      hum = v;
+      history.add(now, hum: v);
     }));
     register(TopicDef.key(TopicKey.dist, handler: (p, _) {
       final v = _num(p);
@@ -250,6 +260,7 @@ class ClimaStore extends ChangeNotifier {
     final now = clock();
     msgCount++;
     lastMessageAt = now;
+    history.add(now, counted: true);
     _log(LogKind.rx, topic, payload);
     lastPayload[topic] = payload;
     _def(topic)?.handler?.call(payload, now);
