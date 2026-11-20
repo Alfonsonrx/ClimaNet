@@ -26,7 +26,7 @@ skill. When this file and the skill disagree, this file wins.
 ## Areas
 | Section | Area | Path |
 |---|---|---|
-| A | App (Flutter; builds for `android/` and `windows/`) | `lib/`, `test/` |
+| A | App (Flutter; builds for `android/`, `windows/` and `web/`) | `lib/`, `test/`, `web/` |
 
 ## Project rules
 None yet. Add numbered rules (each with its why) when the owner states them.
@@ -42,9 +42,9 @@ none
 - **Test paths:** `test/**/*_test.dart`
 - **Generated files:** `pubspec.lock`, `windows/flutter/generated_plugin_registrant.*`, `windows/flutter/generated_plugins.cmake`
 - **Commits:** ask (git repo since 2026-11-19, branch `main`; the original style is tagged `original-style`)
-- **Made when examples:** `flutter test test/<name>_test.dart` passes; `flutter analyze` is clean; `flutter run -d windows` shows the screen with <the state>
+- **Made when examples:** `flutter test test/<name>_test.dart` passes; `flutter analyze` is clean; `flutter run -d windows` shows the screen with <the state>; `flutter run -d web-server` shows the screen with <the state> in a browser
 - **CI gates:** none defined (no CI workflow in the repo)
-- **Local gates:** `flutter analyze` (rules from `flutter_lints` via `analysis_options.yaml`) and `flutter test --reporter failures-only`
+- **Local gates:** `flutter analyze` (rules from `flutter_lints` via `analysis_options.yaml`), `flutter test --reporter failures-only`, `flutter build web --release --no-web-resources-cdn`, and the browser-only tests `CHROME_EXECUTABLE=/usr/bin/brave flutter test --platform chrome test/web/` (owner, 2026-11-20, 008 T01)
 - **Secrets at runtime:** none
 
 ## Secrets
