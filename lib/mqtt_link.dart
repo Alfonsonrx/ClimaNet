@@ -1,20 +1,20 @@
 import 'dart:convert';
 
 import 'package:mqtt_client/mqtt_client.dart';
-import 'package:mqtt_client/mqtt_server_client.dart';
 
+import 'client_factory.dart';
 import 'persist.dart';
 import 'store.dart';
 
 /// The only real implementation of the store's connect/disconnect/publish closures.
 class MqttLink {
   late ClimaStore store;
-  MqttServerClient? _client;
+  MqttClient? _client;
   final _ping = Stopwatch();
 
   Future<void> connect(Settings s) async {
     _client?.disconnect();
-    final c = _client = MqttServerClient.withPort(s.broker, s.clientId, s.port)
+    final c = _client = makeClient(s)
       ..keepAlivePeriod = 20
       ..autoReconnect = true // the client resubscribes by itself after a reconnect (FR-4.a)
       ..onConnected = store.onConnected
