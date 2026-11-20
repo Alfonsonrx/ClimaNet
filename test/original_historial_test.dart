@@ -105,8 +105,20 @@ void main() {
     }
   });
 
-  testWidgets('007 FR-2.e 005 FR-2.g fewer than 2 points shows "Sin datos suficientes"', (tester) async {
-    history.add(now, temp: 22, hum: 50);
+  testWidgets('007 FR-2.e 005 D8 one known slot draws from its position to the right edge', (tester) async {
+    history.add(now.subtract(const Duration(hours: 12)), temp: 22, hum: 50);
+    await pump(tester);
+    expect(find.text('Sin datos suficientes'), findsNothing);
+    expect(find.byType(AxisChart), findsNWidgets(2));
+    final paint = find.descendant(of: find.byType(AxisChart).first, matching: find.byType(CustomPaint));
+    final size = tester.getSize(paint);
+    expect(
+      tester.renderObject(paint),
+      paints..path(includes: [Offset(size.width - 2, size.height - 4)], excludes: [Offset(2, size.height - 4)]),
+    );
+  });
+
+  testWidgets('007 FR-2.e 005 D8 only a range with no points shows "Sin datos suficientes"', (tester) async {
     await pump(tester);
     expect(find.text('Sin datos suficientes'), findsNWidgets(2));
     expect(find.byType(AxisChart), findsNothing);

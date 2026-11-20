@@ -124,7 +124,7 @@ class _ChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = stats;
-    final enough = values.whereType<double>().length >= 2; // 005 FR-2.g at the tag
+    final enough = values.any((v) => v != null); // 005 D8: one known slot draws (spec D8)
     Widget stat(String label, double? v) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: inter(11, color: O.muted)),

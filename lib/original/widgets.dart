@@ -404,9 +404,10 @@ class _AxisPainter extends CustomPainter {
     for (final y in [0.0, size.height / 2, size.height]) {
       canvas.drawLine(Offset(0, y.clamp(0.5, size.height - 0.5)), Offset(size.width, y.clamp(0.5, size.height - 0.5)), grid);
     }
-    if (points.length < 2) return;
+    if (points.isEmpty) return;
     const pad = 4.0;
     final pts = [for (final p in points) Offset(p.dx * size.width, pad + p.dy * (size.height - 2 * pad))];
+    if (pts.length == 1) pts.add(Offset(size.width, pts.first.dy)); // 005 D8: one slot runs to the right edge
     final line = Path()..addPolygon(pts, false);
     final fill = Path.from(line)
       ..lineTo(pts.last.dx, size.height)
