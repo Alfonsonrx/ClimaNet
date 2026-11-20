@@ -18,10 +18,10 @@ Standing warnings:
 - [x] **T02 — Store hook** · FR-1.a, FR-1.b, FR-1.c · after T01 · agent: haiku
   `lib/store.dart`: `history` field, count in `onMessage`, add in the temperatura/humedad handlers, register on `onGateOpened`. Add the FR-1.a–c rows (through `onMessage`) to `test/history_test.dart`.
   *Made when:* `flutter test test/history_test.dart` passes.
-- [~] **T03 — History persistence** · FR-1.d, FR-1.e · after T01 · agent: haiku
+- [x] **T03 — History persistence** · FR-1.d, FR-1.e · after T01 · agent: haiku
   `lib/persist.dart`: `loadHistory`, `saveHistory` per plan §1 and D4. `test/persist_history_test.dart`.
   *Made when:* `flutter test test/persist_history_test.dart` passes.
-- [ ] **T04 — Text charts and table** · FR-2.c, FR-2.k, FR-2.m, FR-2.n, FR-2.o · agent: sonnet
+- [~] **T04 — Text charts and table** · FR-2.c, FR-2.k, FR-2.m, FR-2.n, FR-2.o · agent: sonnet
   `lib/history.dart`: `textChart`, `axisLines`, `statsTable` per plan §1 pseudocode and D6. `test/text_chart_test.dart`.
   *Made when:* `flutter test test/text_chart_test.dart` passes.
 - [ ] **T05 — Historial tab** · FR-2.i, FR-2.j, FR-2.k, FR-2.l, FR-2.n, FR-2.o, FR-2.p · after T01, T04 · agent: sonnet
@@ -63,3 +63,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · round 1 base · a0ea4e7 (004 round 1 closed), work tree clean, branch Alfonsonrx/specs-004-005; 192 tests passing; sdd_check 0 findings, no open questions
 2026-11-20 · T01 · done · test/history_test.dart 10 tests (FR-1.a–e, FR-2.b–c, l, n, p), failed to compile before lib/history.dart existed; `History` on a `SplayTreeMap` of UTC minutes, `query` walks the slot bounds (local time) once; stats are min/max of minute averages and the true average of the readings (the spec's "range's readings"; buckets keep no single readings); `fromJson` returns null on any malformed row
 2026-11-20 · T02 · done · history_test +4 through `onMessage` (FR-1.a–c, store takes a restored history for FR-1.e), failed to compile before (no `history`); `ClimaStore(history:)` optional, the constructor registers on `onGateOpened`, every message counts, accepted temp/hum are added
+2026-11-20 · T03 · done · test/persist_history_test.dart 4 tests (FR-1.d–e + the §5 size rule: a week at one reading every 5 s < 1 MB), failed to compile before; `loadHistory` empty on missing/corrupt, `saveHistory(dir, h, [now])` prunes then writes `history.json.tmp` and renames

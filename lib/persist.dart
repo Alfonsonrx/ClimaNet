@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'history.dart';
 import 'topics.dart';
 
 TopicSet loadTopics(Directory dir) {
@@ -42,4 +43,19 @@ void saveSettings(Directory dir, Settings s) {
   File('${dir.path}/settings.json').writeAsStringSync(
     jsonEncode({'broker': s.broker, 'port': s.port, 'clientId': s.clientId}),
   );
+}
+
+History loadHistory(Directory dir) {
+  try {
+    return History.fromJson(jsonDecode(File('${dir.path}/history.json').readAsStringSync())) ?? History();
+  } catch (_) {
+    return History();
+  }
+}
+
+/// Prunes, then writes via a temp file and rename so a kill mid-write keeps the old file (plan D4).
+void saveHistory(Directory dir, History h, [DateTime? now]) {
+  h.prune(now ?? DateTime.now());
+  final tmp = File('${dir.path}/history.json.tmp')..writeAsStringSync(jsonEncode(h.toJson()), flush: true);
+  tmp.renameSync('${dir.path}/history.json');
 }
