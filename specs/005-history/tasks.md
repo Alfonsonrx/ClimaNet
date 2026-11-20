@@ -27,7 +27,7 @@ Standing warnings:
 - [x] **T05 — Historial tab** · FR-2.i, FR-2.j, FR-2.k, FR-2.l, FR-2.n, FR-2.o, FR-2.p · after T01, T04 · agent: sonnet
   `lib/screens/historial.dart` per plan §3 and the artboard. `test/historial_test.dart`.
   *Made when:* `flutter test test/historial_test.dart` passes.
-- [~] **T06 — App wiring** · FR-1.e · after T02, T03, T05 · agent: main
+- [x] **T06 — App wiring** · FR-1.e · after T02, T03, T05 · agent: main
   `lib/main.dart`: load history at start, minute save timer, save on pause/detach, tab 1 → `HistorialScreen`.
   *Made when:* on the Android emulator or Windows, receive readings for 3 minutes, close and reopen: "1H" still shows those points.
 
@@ -42,6 +42,10 @@ Standing warnings:
 - [ ] **T08 — History from the station or a server** · FR-1.a
   Not planned (spec D4); if the station or a server can serve history, replace local recording with that source.
   *Made when:* the 24H chart shows data for hours the app was closed.
+
+- [ ] **T09 — Don't stretch the first reading back over empty slots** · FR-2.c
+  Found in T06 on device: with 5 minutes of data, 1H draws a full-width bar from "-60m", because plan D6 fills leading and trailing empty slots with the nearest value. The chart reads as an hour of data. Option: leave columns before the first known slot and after the last one blank. FR-2.c only says to join neighbouring points. Needs the owner's call (it changes plan D6).
+  *Made when:* a `text_chart_test` case with only the last 2 slots known shows blank columns on the left.
 
 ## D. Requirement coverage
 
@@ -67,3 +71,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T04 · done · test/text_chart_test.dart 8 tests (FR-2.c, k ×3, l, m, n, o), failed to compile before; `textChart` (gap interpolation, linear resample to 36, eighths with a 1/8 floor, y labels padded left to 5), `axisLines` (ticks at round(i·35/(k−1)), first label left, last right, others centred), `statsTable` ("--" cells for no data). Note: no column can reach hi, since hi = ⌈max + 0.5⌉ > max, so plan §5's "a column at hi tops with █ in row 6" became a check of the max column's height (43/56 for 23.1 on 20–24)
 2026-11-20 · T05 · done · test/historial_test.dart 8 tests (FR-2.i–l, n, o, p ×2), failed to compile before; `HistorialScreen` (stateful range, re-queries on each store notification per plan D5), charts and table in `FittedBox` scale-down like 003's charts; Segmented stays at its 44 px height (plan said 40 high, 44 hit; one widget height for all segmented controls)
 2026-11-20 · round 1 · T01–T06 · gates green: sdd_check 0 findings (004 and 005), every T01–T05 bullet cited; `flutter analyze` clean; `flutter test` +226 all passed (+34). Floor: no test deleted, skipped or weakened; no suppressions or stubs. Review: does what the bullets say; the stats basis differs from plan §1 → proposed spec §10 D6. T06 code is in (load at start, 1 min save timer, save on pause/detach, tab 1) but its *Made when:* (on a device) is not run yet: emulator-5554 is shared and had ClimaNet in the foreground (other workspace or owner), and a second read-only instance is refused because the running one was not started read-only. Proxy instead: throwaway test with the real `MqttLink` against broker.hivemq.com under a random prefix: 5 temp/hum readings and estado toggles from a second client, `saveHistory`, a new store from `loadHistory` → 1H has the points, 15 messages, 2 openings; test deleted. Commits: per task (coordinator)
+2026-11-20 · T06 · done · on emulator-5554 (owner's OK via the coordinator) with a random topic prefix in `topics.json`: a second client published temp/hum/dist every 5 s for 3.5 min plus estado toggles; Home (save on pause), force-stop, relaunch → Historial "rx_msgs 121 │ aperturas 2", [RESUMEN] 23.1/23.7/23.9° and 64/65/66 %. 1H showed "-- sin datos suficientes" while all the data sat in one 5-min slot (FR-2.o as written); after the next slot boundary it drew both charts. Found: leading empty slots are drawn at the first value → §C T09. Device restored after: `topics.json` and the test `history.json` removed, `settings.json` byte-identical to the backup; the app on the device is now this branch's debug build
