@@ -26,19 +26,19 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   test('007 FR-1.b fresh settings → tech', () {
-    expect(loadSettings(dir).style, AppStyle.tech);
+    expect(loadSettings(dir, web: false).style, AppStyle.tech);
     expect(const Settings(broker: 'b', port: 1, clientId: 'c').style, AppStyle.tech);
   });
 
   test('007 FR-1.e saved original is restored; a file without style → tech', () {
-    saveSettings(dir, const Settings(broker: 'b', port: 1, clientId: 'c', style: AppStyle.original));
-    expect(loadSettings(dir).style, AppStyle.original);
+    saveSettings(dir, const Settings(broker: 'b', port: 1, clientId: 'c', style: AppStyle.original), web: false);
+    expect(loadSettings(dir, web: false).style, AppStyle.original);
     File('${dir.path}/settings.json').writeAsStringSync('{"broker":"b","port":1,"clientId":"c"}');
-    final s = loadSettings(dir);
+    final s = loadSettings(dir, web: false);
     expect(s.style, AppStyle.tech);
     expect(s.broker, 'b');
     File('${dir.path}/settings.json').writeAsStringSync('{"broker":"b","port":1,"clientId":"c","style":"neon"}');
-    expect(loadSettings(dir).style, AppStyle.tech);
+    expect(loadSettings(dir, web: false).style, AppStyle.tech);
   });
 
   test('007 FR-1.e setStyle saves the style and notifies', () {
