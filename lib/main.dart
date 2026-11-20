@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'mqtt_link.dart';
 import 'original/conexion.dart' as o;
+import 'original/panel.dart' as o;
 import 'original/theme.dart' show grotesk, originalTheme;
 import 'original/widgets.dart' show GateIcon;
 import 'persist.dart';
@@ -48,7 +49,8 @@ Future<void> main() async {
       ConexionScreen(store: store),
     ],
     originalScreens: (goTo) => [
-      ..._originalPlaceholders(goTo).take(3),
+      o.PanelScreen(store: store, goTo: goTo),
+      ..._originalPlaceholders(goTo).skip(1).take(2),
       o.ConexionScreen(store: store),
     ],
   ));

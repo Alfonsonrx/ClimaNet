@@ -225,3 +225,67 @@ class _GatePainter extends CustomPainter {
   @override
   bool shouldRepaint(_GatePainter old) => old.color != color;
 }
+
+/// 003 FR-3.d at the tag: the last 60 minutes as points in 0–1 (x by time, y down by value);
+/// empty below 2 readings (003 FR-3.e).
+List<Offset> sparkPoints(List<(DateTime, double)> samples, DateTime now) {
+  final h = [
+    for (final s in samples)
+      if (!now.isBefore(s.$1) && now.difference(s.$1) < const Duration(minutes: 60)) s,
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
+  if (h.length < 2) return const [];
+  final vals = h.map((s) => s.$2);
+  final lo = vals.reduce((a, b) => a < b ? a : b);
+  final hi = vals.reduce((a, b) => a > b ? a : b);
+  final span = hi - lo < 0.4 ? 0.4 : hi - lo;
+  return [
+    for (final (t, v) in h)
+      Offset(1 - now.difference(t).inMilliseconds / const Duration(minutes: 60).inMilliseconds, 1 - (v - lo) / span),
+  ];
+}
+
+class Sparkline extends StatelessWidget {
+  const Sparkline({super.key, required this.points, this.height = 64, this.color = O.lime, this.label = ''});
+  final List<Offset> points;
+  final double height;
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: label,
+        child: SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _SparkPainter(points, color))),
+      );
+}
+
+class _SparkPainter extends CustomPainter {
+  const _SparkPainter(this.points, this.color);
+  final List<Offset> points;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    const pad = 5.0; // room for the dot
+    final pts = [for (final p in points) Offset(p.dx * (size.width - pad), pad + p.dy * (size.height - 2 * pad))];
+    final line = Path()..addPolygon(pts, false);
+    final fill = Path.from(line)
+      ..lineTo(pts.last.dx, size.height)
+      ..lineTo(pts.first.dx, size.height)
+      ..close();
+    canvas.drawPath(fill, Paint()..color = color.withValues(alpha: .18));
+    canvas.drawPath(
+      line,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+    canvas.drawCircle(pts.last, 4, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) => old.points != points || old.color != color;
+}

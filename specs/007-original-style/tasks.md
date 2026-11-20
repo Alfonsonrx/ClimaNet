@@ -28,7 +28,7 @@ Standing warnings:
 - [x] **T05 — Original Conexión and topic editor** · FR-2.b, FR-2.f, FR-3.a, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-3.f, FR-3.g, FR-3.h, FR-3.i · after T03 · agent: sonnet
   `lib/original/conexion.dart` from the tag's screen + "Editar" link; `lib/store.dart`: restore `topicValue`; `lib/original/topicos.dart` per plan §3. `test/original_conexion_test.dart` (the tag's 002 cases retargeted) and `test/original_topicos_test.dart`.
   *Made when:* `flutter test test/original_conexion_test.dart test/original_topicos_test.dart` passes.
-- [ ] **T06 — Original Panel** · FR-2.c · after T03 · agent: sonnet
+- [x] **T06 — Original Panel** · FR-2.c · after T03 · agent: sonnet
   `lib/original/panel.dart` (+ `Sparkline`, ring, bar, gate card) per the tag's 003 and 004 plans §3. `test/original_panel_test.dart` with the tag's 003 cases for the struck bullets and 004 FR-7.a–b.
   *Made when:* `flutter test test/original_panel_test.dart` passes.
 - [ ] **T07 — Original Compuerta** · FR-2.d · after T03 · agent: sonnet
@@ -73,3 +73,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T02 · done · test/original_widgets_test.dart (8: 001 FR-1.c, FR-3.c, FR-4.d, FR-4.e, FR-5.a–c under 007 FR-2.a); the tag's `C`→`O`, `appTheme`→`originalTheme`; 001 FR-4.d/e as `oDash`, `oDec1`, `oWeekday` in original/theme.dart
 2026-11-20 · T03 · done · style_test +3 (FR-1.c, FR-1.d, 007 FR-2.a 001 FR-2.a); `ClimaApp(store:)` rebuilds only on a style change; Shell keeps its State without a GlobalKey (same tree position), rebuilds the screen list in didUpdateWidget; nav is a builder param (default TermNav)
 2026-11-20 · T05 · done · original_conexion_test (19: the tag's 001/002 cases under 007 FR-2.b, + 006 FR-1.b rename, FR-3.a, FR-2.f) and original_topicos_test (9: FR-3.b–i); `topicValue` returns null (screen shows `oDash`); editor fields 44 high instead of the artboard's 34/40 so 001 FR-3.c holds (rows 52) — for the T09 visual pass; wired as tab 3 of the original screens in main.dart
+2026-11-20 · T06 · done · original_panel_test (22: the tag's 003 cases for FR-1.e, 1.g, 2.a–c, 3.b–e, 4.b–c, 5.b–d, + 3.a/4.a/5.a; 004 FR-7.a–b and the Panel half of FR-2.a, d–h; shared 004 FR-3.c; 001 FR-3.c); `Sparkline` + `sparkPoints` and `oGateText`/`oAngleText` in original/; Mín/Máx show "—" before data; wired as tab 0 in main.dart

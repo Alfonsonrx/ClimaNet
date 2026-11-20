@@ -74,3 +74,8 @@ const oDash = '—';
 String oDec1(num? v) => v == null ? oDash : v.toStringAsFixed(1);
 
 String oWeekday(DateTime d) => const ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][d.weekday - 1];
+
+// 004 FR-1.c, FR-1.g as written at the tag.
+String oGateText(bool? open) => open == null ? oDash : (open ? 'Abierta' : 'Cerrada');
+
+String oAngleText(int? a) => a == null ? oDash : '$a°';

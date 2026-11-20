@@ -1,0 +1,266 @@
+import 'package:climanet/original/panel.dart';
+import 'package:climanet/original/theme.dart';
+import 'package:climanet/original/widgets.dart';
+import 'package:climanet/persist.dart';
+import 'package:climanet/store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late List<int> goTo;
+  late List<(String, String, bool)> published;
+  late DateTime now;
+  late ClimaStore store;
+
+  setUp(() {
+    goTo = [];
+    published = [];
+    now = DateTime(2026, 11, 20, 21, 33, 5);
+    store = ClimaStore(
+      publish: (t, p, r) => published.add((t, p, r)),
+      connect: (_) {},
+      disconnect: () {},
+      saveSettings: (_) {},
+      settings: const Settings(broker: 'b.example.com', port: 1883, clientId: 'c'),
+      clock: () => now,
+    )
+      ..registerReadings()
+      ..registerGate();
+  });
+
+  Future<void> pump(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: originalTheme(),
+      home: Scaffold(body: PanelScreen(store: store, goTo: goTo.add)),
+    ));
+  }
+
+  Future<void> msg(WidgetTester tester, TopicKey k, String payload) async {
+    store.onMessage(store.topicSet.full(k), payload);
+    await tester.pump();
+  }
+
+  Future<void> connect(WidgetTester tester) async {
+    store.onConnected();
+    await tester.pump();
+  }
+
+  Future<void> scrollTo(WidgetTester tester, Finder f) =>
+      tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+
+  testWidgets('007 FR-2.c 003 FR-1.e any message shows "Actualizado HH:MM:SS" beside the title', (tester) async {
+    await pump(tester);
+    expect(find.text('Panel en vivo'), findsOneWidget);
+    await msg(tester, TopicKey.angulo, '10');
+    expect(find.text('Actualizado 21:33:05'), findsOneWidget);
+    final title = tester.getRect(find.text('Panel en vivo'));
+    expect(tester.getRect(find.text('Actualizado 21:33:05')).left, greaterThan(title.right));
+  });
+
+  testWidgets('007 FR-2.c 003 FR-1.g a reading not yet received shows "—"', (tester) async {
+    await pump(tester);
+    expect(find.text('—'), findsNWidgets(6)); // temp, hum, dist, Mín, Máx, and the gate pill
+    expect(find.text('--'), findsNothing);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-2.a header shows ClimaNet and Estación · Sede Arica', (tester) async {
+    await pump(tester);
+    expect(find.text('ClimaNet'), findsOneWidget);
+    expect(find.text('Estación · Sede Arica'), findsOneWidget);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-2.b pill reads En línea / Sin conexión', (tester) async {
+    await pump(tester);
+    expect(find.text('Sin conexión'), findsOneWidget);
+    expect(tester.widget<StatusPill>(find.byType(StatusPill)).dotColor, O.offDot);
+    await connect(tester);
+    expect(find.text('En línea'), findsOneWidget);
+    expect(tester.widget<StatusPill>(find.byType(StatusPill)).dotColor, O.okDot);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-2.c tapping the pill shows Conexión', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byType(StatusPill));
+    expect(goTo, [3]);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-3.b Fresco / Agradable / Caluroso', (tester) async {
+    await pump(tester);
+    for (final (t, label) in [('17.9', 'Fresco'), ('18', 'Agradable'), ('26', 'Agradable'), ('26.1', 'Caluroso')]) {
+      await msg(tester, TopicKey.temp, t);
+      expect(find.text(label), findsOneWidget, reason: t);
+    }
+  });
+
+  testWidgets('007 FR-2.c 003 FR-3.c Mín and Máx of the last 60 minutes with "°"', (tester) async {
+    await pump(tester);
+    now = DateTime(2026, 11, 20, 20, 30);
+    await msg(tester, TopicKey.temp, '22.1');
+    now = DateTime(2026, 11, 20, 21, 20);
+    await msg(tester, TopicKey.temp, '23.0');
+    now = DateTime(2026, 11, 20, 21, 31);
+    await msg(tester, TopicKey.temp, '24.6');
+    expect(find.text('Mín'), findsOneWidget);
+    expect(find.text('23.0°'), findsOneWidget);
+    expect(find.text('Máx'), findsOneWidget);
+    expect(find.text('24.6°'), findsOneWidget);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-3.d the line has a point per reading, oldest left, captioned', (tester) async {
+    await pump(tester);
+    for (final (m, v) in [(40, '22.0'), (10, '23.0'), (0, '24.0')]) {
+      now = DateTime(2026, 11, 20, 21, 30).subtract(Duration(minutes: m));
+      await msg(tester, TopicKey.temp, v);
+    }
+    final pts = tester.widget<Sparkline>(find.byType(Sparkline)).points;
+    expect(pts, hasLength(3));
+    expect(pts.first.dx, lessThan(pts[1].dx));
+    expect(pts.last.dx, closeTo(1, 1e-9));
+    expect(pts.first.dy, greaterThan(pts.last.dy)); // the coolest sits lowest (y grows down)
+    expect(find.text('Hace 60 min'), findsOneWidget);
+    expect(find.text('Ahora'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Temperatura')), findsWidgets);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-3.e one reading draws no line', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.temp, '24.6');
+    expect(tester.widget<Sparkline>(find.byType(Sparkline)).points, isEmpty);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-3.a, FR-4.a, FR-5.a values with their units', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.temp, '24.6');
+    await msg(tester, TopicKey.hum, '75.8');
+    await msg(tester, TopicKey.dist, '31.6');
+    expect(find.text('24.6'), findsOneWidget);
+    expect(find.text('°C'), findsOneWidget);
+    expect(find.text('75.8'), findsOneWidget);
+    expect(find.text('%'), findsOneWidget);
+    expect(find.text('32'), findsOneWidget);
+    expect(find.text('cm'), findsOneWidget);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-4.b the ring fills by humidity / 100, clamped', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.hum, '75.8');
+    expect(tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).value, closeTo(0.758, 1e-9));
+    await msg(tester, TopicKey.hum, '120');
+    expect(tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).value, 1.0);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-4.c Ambiente seco / Humedad normal / Ambiente húmedo', (tester) async {
+    await pump(tester);
+    for (final (h, label) in [('39.9', 'Ambiente seco'), ('40', 'Humedad normal'), ('70', 'Humedad normal'), ('70.1', 'Ambiente húmedo')]) {
+      await msg(tester, TopicKey.hum, h);
+      expect(find.text(label), findsOneWidget, reason: h);
+    }
+  });
+
+  testWidgets('007 FR-2.c 003 FR-5.b the bar fills by distance / 100 cm, clamped', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.dist, '32');
+    final bar = find.byType(AnimatedFractionallySizedBox);
+    expect(tester.widget<AnimatedFractionallySizedBox>(bar).widthFactor, closeTo(0.32, 1e-9));
+    await msg(tester, TopicKey.dist, '140');
+    expect(tester.widget<AnimatedFractionallySizedBox>(bar).widthFactor, 1.0);
+  });
+
+  testWidgets('007 FR-2.c 003 FR-5.c the marker sits at the opening distance / 100 cm', (tester) async {
+    await pump(tester);
+    double at() {
+      final track = tester.getRect(find.byKey(const ValueKey('dist-track')));
+      return (tester.getCenter(find.byKey(const ValueKey('dist-marker'))).dx - track.left) / track.width;
+    }
+
+    expect(at(), closeTo(0.20, 0.01));
+    await msg(tester, TopicKey.umbral, '35');
+    expect(at(), closeTo(0.35, 0.01));
+  });
+
+  testWidgets('007 FR-2.c 003 FR-5.d Objeto detectado below the opening distance', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.dist, '19');
+    expect(find.text('Objeto detectado'), findsOneWidget);
+    await msg(tester, TopicKey.dist, '20');
+    expect(find.text('Sin objetos cerca'), findsOneWidget);
+  });
+
+  testWidgets('007 FR-2.d 004 FR-7.a gate card: Compuerta, Servomotor · angle, state pill', (tester) async {
+    await pump(tester);
+    await scrollTo(tester, find.text('Detalle'));
+    expect(find.text('Compuerta'), findsOneWidget);
+    expect(find.text('Servomotor · —'), findsOneWidget);
+    await msg(tester, TopicKey.angulo, '90');
+    await msg(tester, TopicKey.estado, 'abierta');
+    expect(find.text('Servomotor · 90°'), findsOneWidget);
+    expect(find.text('Abierta'), findsOneWidget);
+    await msg(tester, TopicKey.estado, 'cerrada');
+    expect(find.text('Cerrada'), findsOneWidget);
+  });
+
+  testWidgets('007 FR-2.d 004 FR-7.b Detalle shows the Compuerta tab', (tester) async {
+    await pump(tester);
+    await scrollTo(tester, find.text('Detalle'));
+    await tester.tap(find.text('Detalle'));
+    expect(goTo, [2]);
+  });
+
+  testWidgets('007 FR-2.d 004 FR-2.a, FR-2.f Automático selected with its Panel hint', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.umbral, '25');
+    await scrollTo(tester, find.text('Detalle'));
+    final seg = tester.widget<PillSegmented<GateMode>>(find.byType(PillSegmented<GateMode>));
+    expect(seg.options.map((o) => o.$2), ['Automático', 'Manual']);
+    expect(seg.selected, GateMode.auto);
+    expect(find.text('Se abre sola con un objeto a menos de 25 cm.'), findsOneWidget);
+    expect(find.text('Abrir'), findsNothing); // 004 FR-2.e
+  });
+
+  testWidgets('007 FR-2.d 004 FR-2.d, FR-2.g Manual shows Abrir / Cerrar and its hint', (tester) async {
+    await pump(tester);
+    await connect(tester);
+    await msg(tester, TopicKey.modo, 'manual');
+    await scrollTo(tester, find.text('Detalle'));
+    expect(find.text('Control manual desde la app.'), findsOneWidget);
+    expect(find.text('Abrir'), findsOneWidget);
+    await tester.tap(find.text('Abrir'));
+    await tester.pump();
+    expect(published.last, (store.topicSet.full(TopicKey.set), 'abrir', false));
+    await msg(tester, TopicKey.estado, 'abierta');
+    expect(find.text('Cerrar'), findsOneWidget);
+    store.dispose();
+  });
+
+  testWidgets('007 FR-2.d 004 FR-2.h disconnected disables the mode and the action button', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.modo, 'manual');
+    await scrollTo(tester, find.text('Detalle'));
+    expect(tester.widget<PillSegmented<GateMode>>(find.byType(PillSegmented<GateMode>)).onChanged, isNull);
+    final button = find.ancestor(of: find.text('Abrir'), matching: find.bySubtype<ButtonStyleButton>());
+    expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
+  });
+
+  testWidgets('004 FR-3.c original Panel gate card shows "! sin respuesta" after 5 s', (tester) async {
+    await pump(tester);
+    await connect(tester);
+    await msg(tester, TopicKey.modo, 'manual');
+    await scrollTo(tester, find.text('Detalle'));
+    await tester.tap(find.text('Abrir'));
+    await tester.pump(gateReplyWait);
+    expect(find.text('! sin respuesta'), findsOneWidget);
+    expect(find.text('Control manual desde la app.'), findsNothing);
+  });
+
+  testWidgets('007 FR-2.c 001 FR-3.c Panel targets meet 44×44', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+    await connect(tester);
+    await msg(tester, TopicKey.modo, 'manual');
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    handle.dispose();
+  });
+}
