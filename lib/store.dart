@@ -61,6 +61,8 @@ class ClimaStore extends ChangeNotifier {
     this.saveTopics = _noSave,
     this.resubscribe = _noResub,
     History? history,
+    this.web = false,
+    this.https = false,
   })  : topicSet = topics ?? TopicSet.defaults,
         history = history ?? History() {
     onGateOpened.add((t) => this.history.add(t, opening: true));
@@ -76,6 +78,11 @@ class ClimaStore extends ChangeNotifier {
   final DateTime Function() clock;
   final void Function(TopicSet) saveTopics;
   final void Function(List<String> drop, List<String> add) resubscribe;
+
+  /// Running in a browser (008 FR-2.b), and that page loaded over https (FR-2.g).
+  final bool web;
+  final bool https;
+  bool _saveFailed = false;
 
   TopicSet topicSet;
   final History history;
@@ -255,27 +262,45 @@ class ClimaStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  ({String? brokerError, String? portError}) connectWith(
+  /// [transport] and [path] default to the saved ones (002 callers predate them).
+  ({String? brokerError, String? portError, String? pathError, String? transportError}) connectWith(
     String broker,
     String portText,
-    String clientId,
-  ) {
+    String clientId, {
+    Transport? transport,
+    String? path,
+  }) {
     broker = broker.trim();
+    transport ??= settings.transport;
+    path ??= settings.path;
     final port = int.tryParse(portText.trim());
     final brokerError = broker.isEmpty ? 'Ingresa un broker' : null;
     final portError =
         port == null || port < 1 || port > 65535 ? 'Puerto inválido' : null;
-    if (brokerError == null && portError == null) {
-      settings = Settings(broker: broker, port: port!, clientId: clientId.trim(), style: settings.style);
+    final pathError = transport != Transport.tcp && (!path.startsWith('/') || path.contains(' '))
+        ? 'Ruta inválida' // 008 FR-2.f
+        : null;
+    final transportError = https && transport == Transport.ws ? 'Página https: usa WSS' : null; // FR-2.g
+    if (brokerError == null && portError == null && pathError == null && transportError == null) {
+      settings = settings.copyWith(
+          broker: broker, port: port, clientId: clientId.trim(), transport: transport, path: path);
       saveSettings(settings);
       connect(settings);
     }
-    return (brokerError: brokerError, portError: portError);
+    return (brokerError: brokerError, portError: portError, pathError: pathError, transportError: transportError);
   }
 
   void setStyle(AppStyle s) {
-    settings = Settings(broker: settings.broker, port: settings.port, clientId: settings.clientId, style: s);
+    settings = settings.copyWith(style: s); // keeps transport and ruta (008 FR-3.h)
     saveSettings(settings);
+    notifyListeners();
+  }
+
+  /// The browser refused to store (008 FR-4.c): one line per page load; the app keeps working in memory.
+  void onSaveFailed() {
+    if (_saveFailed) return;
+    _saveFailed = true;
+    _log(LogKind.err, 'no se pudo guardar');
     notifyListeners();
   }
 
@@ -311,7 +336,7 @@ class ClimaStore extends ChangeNotifier {
   void onConnecting() {
     conn = ConnState.connecting;
     connError = null;
-    _log(LogKind.cmd, 'mqtt connect ${settings.broker}:${settings.port}');
+    _log(LogKind.cmd, 'mqtt connect ${settings.target}');
     notifyListeners();
   }
 
@@ -334,7 +359,7 @@ class ClimaStore extends ChangeNotifier {
     conn = ConnState.disconnected;
     latencyMs = null;
     if (error != null) {
-      connError = 'No se pudo conectar a ${settings.broker}:${settings.port}';
+      connError = 'No se pudo conectar a ${settings.target}';
     }
     notifyListeners();
   }

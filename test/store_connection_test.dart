@@ -111,7 +111,7 @@ void main() {
 
   test('002 FR-1.b connectWith saves and connects with exactly the fields', () {
     final r = store.connectWith('b.example.com', '1884', 'x');
-    expect(r, (brokerError: null, portError: null));
+    expect(r, (brokerError: null, portError: null, pathError: null, transportError: null));
     for (final list in [saves, connects]) {
       expect(list, hasLength(1));
       expect(list.single.broker, 'b.example.com');
@@ -140,7 +140,7 @@ void main() {
     expect(connects, isEmpty);
     expect(saves, isEmpty);
     final both = store.connectWith('', 'abc', 'x');
-    expect(both, (brokerError: 'Ingresa un broker', portError: 'Puerto inválido'));
+    expect(both, (brokerError: 'Ingresa un broker', portError: 'Puerto inválido', pathError: null, transportError: null));
   });
 
   test('002 FR-1.g connected: settings change only at the next connectWith', () {
