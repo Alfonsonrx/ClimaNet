@@ -52,166 +52,120 @@ class _ConexionScreenState extends State<ConexionScreen> {
       final s = widget.store;
       final on = s.conn == ConnState.connected;
       final connecting = s.conn == ConnState.connecting;
-      final stats = [
-        (
-          'Latencia',
-          on ? (s.latencyMs == null ? dash : '${s.latencyMs} ms') : dash,
-        ),
-        ('Mensajes', on ? thousands(s.msgCount) : dash),
-        ('Desde', on ? hhmm(s.connectedAt!) : dash),
-      ];
+      final (status, statusColor) = on
+          ? ('● CONECTADO', C.green)
+          : connecting
+          ? ('◌ CONECTANDO…', C.muted)
+          : ('● DESCONECTADO', C.red);
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: 16,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(
-                  'Conexión MQTT',
-                  style: mono(26, letterSpacing: -0.52, color: C.text),
-                ),
-                Text(
-                  'El mismo broker que usa la estación',
-                  style: mono(13, color: C.muted),
-                ),
-              ],
+            const TitleBlock(
+              comment: 'mismo broker que la estación',
+              title: 'CONEXIÓN_MQTT',
             ),
-            AppCard(
-              radius: 22,
+            TermBox(
+              legend: '[ESTADO]',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+                spacing: 10,
                 children: [
                   Row(
-                    spacing: 12,
+                    spacing: 10,
                     children: [
-                      IconTile(
-                        icon: const Icon(Icons.wifi),
-                        bg: on ? C.navActive : C.panel,
-                        fg: on ? C.green : C.muted,
-                        size: 44,
-                        radius: 14,
-                      ),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              on
-                                  ? 'Conectado'
-                                  : connecting
-                                  ? 'Conectando…'
-                                  : 'Desconectado',
-                              style: mono(19, color: C.text),
-                            ),
-                            Text(
-                              '${s.settings.broker}:${s.settings.port}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: mono(12, color: C.muted),
-                            ),
-                          ],
+                        child: Text(
+                          status,
+                          style: mono(
+                            20,
+                            weight: FontWeight.w700,
+                            color: statusColor,
+                          ),
                         ),
                       ),
-                      TextButton(
-                        onPressed: on
-                            ? s.disconnectNow
-                            : connecting
-                            ? null
-                            : connect,
-                        style: TextButton.styleFrom(
-                          backgroundColor: on ? C.panel : C.green,
-                          foregroundColor: on ? C.text : C.bg,
-                          disabledBackgroundColor: C.green.withValues(
-                            alpha: .5,
-                          ),
-                          disabledForegroundColor: C.bg,
-                          side: BorderSide(color: on ? C.border2 : C.green),
-                          minimumSize: const Size(0, 40),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          tapTargetSize: MaterialTapTargetSize.padded,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          textStyle: mono(13, weight: FontWeight.w600),
+                      if (on)
+                        TermButton(
+                          label: '[ DESCONECTAR ]',
+                          color: C.border2,
+                          onPressed: s.disconnectNow,
+                        )
+                      else
+                        TermButton(
+                          label: '[ CONECTAR ]',
+                          filled: true,
+                          onPressed: connecting ? null : connect,
                         ),
-                        child: Text(on ? 'Desconectar' : 'Conectar'),
-                      ),
                     ],
                   ),
                   if (!on && s.connError != null)
-                    Text(s.connError!, style: mono(12, color: C.red)),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: C.bg,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      spacing: 8,
-                      children: [
-                        for (final (label, value) in stats)
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(label, style: mono(11, color: C.muted)),
-                                Text(value, style: mono(16, color: C.text)),
-                              ],
-                            ),
-                          ),
-                      ],
+                    Text(s.connError!, style: mono(11, color: C.red)),
+                  const SizedBox(
+                    height: 1,
+                    child: CustomPaint(painter: _Dashed()),
+                  ),
+                  Row(
+                    children: [
+                      _Stat(
+                        'lat',
+                        on
+                            ? (s.latencyMs == null ? dash : '${s.latencyMs}ms')
+                            : dash,
+                      ),
+                      _Stat('rx', on ? thousands(s.msgCount) : dash),
+                      _Stat(
+                        'desde',
+                        on ? hhmm(s.connectedAt!) : dash,
+                        align: TextAlign.right,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            TermBox(
+              legend: '[CONFIG]',
+              child: Column(
+                spacing: 8,
+                children: [
+                  _Field('broker', broker, error: brokerError),
+                  _Field(
+                    'puerto',
+                    port,
+                    error: portError,
+                    type: TextInputType.number,
+                  ),
+                  _Field('client_id', clientId),
+                ],
+              ),
+            ),
+            TermBox(
+              legend: '[TERMINAL]',
+              legendColor: C.muted,
+              fill: C.panel,
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 3,
+                children: [
+                  for (final l in s.log.skip(
+                    s.log.length > 10 ? s.log.length - 10 : 0,
+                  ))
+                    _LogRow(l),
+                  _TermRow(
+                    '\$',
+                    C.green,
+                    ExcludeSemantics(
+                      child: Blink(
+                        child: Text('█', style: mono(11.5, color: C.green)),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            _Section('SERVIDOR', [
-              _FieldRow('Broker', broker, error: brokerError),
-              _FieldRow(
-                'Puerto',
-                port,
-                error: portError,
-                type: TextInputType.number,
-              ),
-              _FieldRow('Client ID', clientId),
-            ]),
-            _Section('TÓPICOS', [
-              for (final t in s.topics)
-                SizedBox(
-                  height: 44,
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      _Chip(t.dir),
-                      Expanded(
-                        child: Text(
-                          t.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: mono(12.5, color: C.text),
-                        ),
-                      ),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 120),
-                        child: Text(
-                          s.topicValue(t.name),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: mono(14, color: C.text),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ]),
           ],
         ),
       );
@@ -219,105 +173,175 @@ class _ConexionScreenState extends State<ConexionScreen> {
   );
 }
 
-class _Section extends StatelessWidget {
-  const _Section(this.title, this.rows);
-  final String title;
-  final List<Widget> rows;
+class _Dashed extends CustomPainter {
+  const _Dashed();
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(left: 4),
-        child: Text(
-          title,
-          style: mono(
-            12,
-            weight: FontWeight.w600,
-            color: C.muted,
-          ).copyWith(letterSpacing: 0.72),
-        ),
-      ),
-      if (rows.isNotEmpty)
-        AppCard(
-          radius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0)
-                  const Divider(height: 1, thickness: 1, color: C.border),
-                rows[i],
-              ],
-            ],
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = C.border;
+    for (var x = 0.0; x < size.width; x += 8) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, 4, 1), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashed old) => false;
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.label, this.value, {this.align = TextAlign.start});
+  final String label;
+  final String value;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Text.rich(
+      TextSpan(
+        text: '$label ',
+        children: [
+          TextSpan(
+            text: value,
+            style: const TextStyle(color: C.text),
           ),
-        ),
-    ],
+        ],
+      ),
+      textAlign: align,
+      style: mono(11, color: C.muted),
+    ),
   );
 }
 
-class _FieldRow extends StatelessWidget {
-  const _FieldRow(this.label, this.controller, {this.error, this.type});
+class _Field extends StatelessWidget {
+  const _Field(this.label, this.controller, {this.error, this.type});
   final String label;
   final TextEditingController controller;
   final String? error;
   final TextInputType? type;
 
+  static OutlineInputBorder _border(Color c) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(2),
+    borderSide: BorderSide(color: c),
+  );
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 50),
-    child: Row(
-      spacing: 12,
-      children: [
-        Text(
-          label,
-          style: mono(14, weight: FontWeight.w500, color: C.text),
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 76,
+        height: 44,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(label, style: mono(12, color: C.muted)),
         ),
-        Expanded(
-          child: Semantics(
-            label: label,
-            child: TextField(
-              controller: controller,
-              keyboardType: type,
-              textAlign: TextAlign.right,
-              style: mono(14, color: C.text),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                errorText: error,
-                errorStyle: mono(12, color: C.red),
+      ),
+      Expanded(
+        child: Semantics(
+          label: label,
+          child: TextField(
+            controller: controller,
+            keyboardType: type,
+            style: mono(13),
+            cursorColor: C.green,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: C.panel,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 13,
               ),
+              border: _border(C.border),
+              enabledBorder: _border(C.border),
+              focusedBorder: _border(C.green),
+              errorText: error,
+              errorStyle: mono(11, color: C.red),
             ),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(this.dir);
-  final TopicDir dir;
+class _TermRow extends StatelessWidget {
+  const _TermRow(this.prefix, this.prefixColor, this.child);
+  final String prefix;
+  final Color prefixColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 8,
+    children: [
+      SizedBox(
+        width: 3 * 11.5 * 0.6,
+        child: Text(
+          prefix,
+          maxLines: 1,
+          softWrap: false,
+          style: mono(
+            11.5,
+            weight: FontWeight.w700,
+            color: prefixColor,
+            height: 1.45,
+          ),
+        ),
+      ),
+      Expanded(child: child),
+    ],
+  );
+}
+
+class _LogRow extends StatelessWidget {
+  const _LogRow(this.l);
+  final LogLine l;
 
   @override
   Widget build(BuildContext context) {
-    final sub = dir == TopicDir.sub;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: sub ? C.panel : C.panel,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        sub ? 'SUB' : 'PUB',
-        style: mono(
-          10,
-          weight: FontWeight.w700,
-          color: sub ? C.cyan : C.amber,
-        ).copyWith(letterSpacing: 0.4),
+    final (prefix, color) = switch (l.kind) {
+      LogKind.cmd => ('\$', C.green),
+      LogKind.ok => ('OK', C.green),
+      LogKind.rx => ('←', C.green),
+      LogKind.tx => ('→', C.cyan),
+      LogKind.err => ('--', C.red),
+    };
+    final textColor = switch (l.kind) {
+      LogKind.ok => C.muted,
+      LogKind.err => C.red,
+      _ => C.text,
+    };
+    return _TermRow(
+      prefix,
+      color,
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Text(
+              l.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: mono(11.5, color: textColor, height: 1.45),
+            ),
+          ),
+          if (l.value.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Text(
+                l.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: mono(
+                  11.5,
+                  weight: FontWeight.w700,
+                  color: C.amber,
+                  height: 1.45,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

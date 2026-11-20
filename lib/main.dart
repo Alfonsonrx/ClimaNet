@@ -6,6 +6,7 @@ import 'persist.dart';
 import 'screens/conexion.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'top_bar.dart';
 import 'widgets.dart';
 
 Future<void> main() async {
@@ -21,6 +22,7 @@ Future<void> main() async {
     settings: loadSettings(dir),
   );
   runApp(ClimaApp(
+    top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
     screens: (goTo) => [
       const _TabPlaceholder('estación meteorológica iot', 'PANEL_EN_VIVO'),
       const _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
@@ -34,7 +36,7 @@ Future<void> main() async {
 class ClimaApp extends StatelessWidget {
   const ClimaApp({super.key, this.screens = _placeholders, this.top});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
-  final Widget Function(int index)? top;
+  final Widget Function(int index, ValueChanged<int> goTo)? top;
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'ClimaNet',
@@ -46,7 +48,7 @@ class ClimaApp extends StatelessWidget {
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.screens, this.top});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
-  final Widget Function(int index)? top;
+  final Widget Function(int index, ValueChanged<int> goTo)? top;
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -72,7 +74,7 @@ class _ShellState extends State<Shell> {
             child: Scaffold(
               body: SafeArea(
                 child: Column(children: [
-                  if (widget.top != null) widget.top!(index),
+                  if (widget.top != null) widget.top!(index, goTo),
                   Expanded(child: IndexedStack(index: index, children: screens)),
                 ]),
               ),

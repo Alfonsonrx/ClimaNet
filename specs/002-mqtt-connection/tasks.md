@@ -32,13 +32,13 @@ Standing warnings:
 
 ### Tech / ASCII restyle (001 D5, revised 2026-11-19)
 
-- [ ] **T09 — Store: terminal log** · FR-5.a, FR-5.b, FR-5.c, FR-5.d, FR-5.e, FR-5.f, FR-5.g, FR-5.h, FR-5.j · agent: sonnet
+- [x] **T09 — Store: terminal log** · FR-5.a, FR-5.b, FR-5.c, FR-5.d, FR-5.e, FR-5.f, FR-5.g, FR-5.h, FR-5.j · agent: sonnet
   `lib/store.dart`: `LogLine`, `log` (newest last, max 50), lines added in `onConnecting`, `onConnected`, new `onSubscribed`, `onMessage`, `publishFor`, `disconnectNow`, `onDisconnected` per plan §1. `lib/mqtt_link.dart`: call `store.onSubscribed(topic)` after each subscribe. Add the FR-5 rows to `test/store_connection_test.dart`.
   *Made when:* `flutter test test/store_connection_test.dart` passes.
-- [ ] **T10 — Top bar** · FR-6.a, FR-6.b, FR-6.c · after 001 T12 · agent: haiku
+- [x] **T10 — Top bar** · FR-6.a, FR-6.b, FR-6.c · after 001 T12 · agent: haiku
   `lib/top_bar.dart`: `TopBar` per plan §3; `lib/main.dart`: pass `top: (i) => TopBar(store, i, goTo)` to `ClimaApp`. `test/top_bar_test.dart` with the FR-6 rows.
   *Made when:* `flutter test test/top_bar_test.dart` passes.
-- [ ] **T11 — Conexión screen, Tech look** · FR-1.b, FR-1.c, FR-1.d, FR-1.g, FR-2.e, FR-2.f, FR-2.g, FR-2.i, FR-2.j, FR-2.k, FR-2.l, FR-5.i · after T09, 001 T11 · agent: sonnet
+- [x] **T11 — Conexión screen, Tech look** · FR-1.b, FR-1.c, FR-1.d, FR-1.g, FR-2.e, FR-2.f, FR-2.g, FR-2.i, FR-2.j, FR-2.k, FR-2.l, FR-5.i · after T09, 001 T11 · agent: sonnet
   `lib/screens/conexion.dart` rebuilt per plan §3 and `Tech-Conexion.dc.html`; remove the TÓPICOS list and `ClimaStore.topicValue` (spec D5). `test/conexion_test.dart`: retarget FR-2.a–d cases to FR-2.i–l, delete the FR-3.a–d cases (struck bullets, spec D5), add FR-5.i; `test/store_connection_test.dart`: delete the FR-3.b–d cases for the same reason.
   *Made when:* `flutter test test/conexion_test.dart test/store_connection_test.dart` passes and `flutter analyze` is clean.
 
@@ -57,6 +57,10 @@ Standing warnings:
   `MqttLink.connect` binds the new client's callbacks straight to the store. If the user taps "Conectar" while the old client is auto-reconnecting (status shows "Desconectado", so the button is enabled), the old client's retry loop can still call `store.onConnected`/`onDisconnected` and flip the status. Wrap each callback in `if (_client == c) …`.
   *Made when:* a throwaway live check that calls `connect` twice in a row ends with exactly one client connected and `store.conn == connected`, and the old client's callbacks no longer reach the store.
 
+- [ ] **T12 — Log the library's reconnect attempts and resubscriptions** · FR-5.a, FR-5.c · source: round 2 review
+  On an auto-reconnect the client reconnects and resubscribes by itself (plan D6), so the log shows "-- conexión cerrada" then "OK CONNACK" with no "$ mqtt connect" or "$ mqtt sub" lines. Log a connect line from `onAutoReconnect` (without changing the "● DESCONECTADO" status) and subscribe lines from `onAutoReconnected`, or re-subscribe explicitly there. Check it in T06's network-drop step first.
+  *Made when:* during T06's reconnect, the terminal shows "$ mqtt connect …" and one "$ mqtt sub …" per SUB topic after "-- conexión cerrada".
+
 ## D. Requirement coverage
 
 | FR | Tasks |
@@ -65,7 +69,7 @@ Standing warnings:
 | FR-2 | T01, T03, T04, T06, T08, T11 |
 | FR-3 | T01, T04 (struck 2026-11-19; removed in T11) |
 | FR-4 | T01, T03, T06 |
-| FR-5 | T09, T11 |
+| FR-5 | T09, T11, T12 |
 | FR-6 | T10 |
 
 Agent split: haiku T02, T10 · sonnet T01, T04, T09, T11 · main T03, T05, T06.
@@ -86,3 +90,9 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-19 · round 1 · T01–T05 · gates green: sdd_check 0 findings (uncited FR-1.e, FR-2.h, FR-4.a are T06's live checks, after the checkpoint); `flutter analyze` clean; `flutter test` +54 all passed (001's 20 unchanged + 34 new). Floor: no test deleted, skipped or weakened; two throwaway live-check files created and deleted; no suppressions or stubs. Review: code does what the bullets say; one gap → T08 (stale-client callbacks). Reconciled: plan §1/D1 (per-screen listener, `ClimaApp(screens:)`); no FR changed, no proposed decision. Not run here: the checkpoint's Windows launch — owner to check. Commits: none (not a git repo).
 2026-11-19 · fix after round 1 · owner's Android emulator froze on the splash: `getApplicationSupportDirectory()` threw `ClassNotFoundException: Landroid/content/Context;` (path_provider_android 2.3.1 is JNI-based; with jni 1.2.0 its generated types pass a JNI signature where the class loader wants a class name). Fix: `dependency_overrides: path_provider_android: 2.2.23` (last channel-based release) in pubspec.yaml with a `ponytail:` note to drop it when fixed upstream. Verified on emulator-5554 (debug APK): launches, Conexión shows "Conectado", broker.hivemq.com:1883, 304 ms, without a tap — first real-device evidence for FR-1.e (T06 still records it formally). Gates green: analyze clean, +54 tests (main)
 2026-11-19 · revision · Tech / ASCII style (001 D5): FR-2.a–d struck → FR-2.i–l (terminal-voice copy, no broker:port line, D6); FR-3 struck → new FR-5 terminal log (D5); new FR-6 top bar (D7, replaces 003 FR-2.b–c); plan rewritten (§3, D9–D11); T09–T11 added before T06. Before: 0 findings, 22 bullets; after: 31 live bullets (8 struck). Round 1 tests still cite FR-2.a–d and FR-3.b–d until T11. Original screen at git tag `original-style`
+2026-11-20 · round 2 base · git `b09e559`, work tree clean; 60 tests passing; sdd_check: 8 findings = round 1 tests citing struck FR-2.a–d, FR-3.b–d, retargeted or removed by T11. T09 and T10 run in parallel (disjoint files)
+2026-11-20 · T09 · done · store_connection_test +9 (FR-5.a–h, FR-5.j), all 9 failed on stubs; `LogKind`/`LogLine`/`log` (max 50), `onSubscribed`; disconnectNow logs "mqtt disconnect" then "conexión cerrada" when it was connected; link calls `onSubscribed` after each subscribe (sonnet)
+2026-11-20 · T10 · done · test/top_bar_test.dart 4 tests (FR-6.a–c, 001 FR-3.c); 3 failed on the stub (FR-3.c vacuous on an empty stub); `TopBar` with a 1.6 s `Blink` dot; Shell `top` slot now `(index, goTo)` so the indicator can switch tabs (001 plan §1 to reconcile); prompt text ellipsizes instead of a Spacer, which overflowed by 25 px at 390 px with the longest path (haiku)
+2026-11-20 · T11 · done · conexion_test: FR-2.a–d tests retargeted to FR-2.i–l, FR-1.b–d,g and FR-2.e–g updated to the new labels, FR-5.i added, the 4 FR-3.a–d tests deleted (struck, spec D5); store_connection_test: the 3 FR-3.b–d tests deleted (struck, `topicValue` removed) and the FR-2.c name retargeted to FR-2.k by main; 12 failed on the round 1 screen first; `AppCard`, `IconTile` removed; the design file path given to the agent was gone (scratchpad cleared), so it built from plan §3 — the visual check is T06's (sonnet)
+2026-11-20 · round 2 · T09–T11 · gates green: sdd_check 0 findings (uncited FR-1.e, FR-2.h, FR-4.a are T06's live checks); `flutter analyze` clean; `flutter test` +67 all passed. Floor: 7 tests removed, all citing struck FR-3.a–d (spec D5); FR-2.a–d tests retargeted to FR-2.i–l with the same assertions on the new copy; no skips, ignores or stubs. Review: code does what the bullets say; one gap → T12 (no connect/sub lines on auto-reconnect). Reconciled: 001 plan §1 and 002 plan §1 now give the Shell's top slot as `(index, goTo)` (TopBar needs `goTo`); no FR changed. NOT RUN: the checkpoint on a device — emulator-5554 was no longer running and I did not start it; owner to start it (or say so) for the check. Commits: none yet (profile: ask)
+2026-11-20 · checkpoint · owner ran the build on a device and reports "All working" (top bar, Conexión in the Tech look, terminal log); round 2 closed

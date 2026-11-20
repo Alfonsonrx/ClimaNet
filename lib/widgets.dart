@@ -3,31 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
-class AppCard extends StatelessWidget {
-  const AppCard({
-    super.key,
-    this.radius = 20,
-    this.padding = const EdgeInsets.all(16),
-    this.color = C.panel,
-    required this.child,
-  });
-  final double radius;
-  final EdgeInsetsGeometry padding;
-  final Color color;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: C.border),
-        ),
-        child: child,
-      );
-}
-
 class TermBox extends StatelessWidget {
   const TermBox({super.key, required this.legend, this.legendColor = C.green, this.fill, this.padding = const EdgeInsets.fromLTRB(12, 16, 12, 12), required this.child});
   final String legend;
@@ -281,29 +256,3 @@ class TermNav extends StatelessWidget {
         ),
       );
 }
-
-class IconTile extends StatelessWidget {
-  const IconTile({
-    super.key,
-    required this.icon,
-    required this.bg,
-    required this.fg,
-    this.size = 40,
-    this.radius = 12,
-  });
-  final Widget icon;
-  final Color bg;
-  final Color fg;
-  final double size;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(radius)),
-        child: IconTheme(data: IconThemeData(color: fg, size: 22), child: icon),
-      );
-}
-

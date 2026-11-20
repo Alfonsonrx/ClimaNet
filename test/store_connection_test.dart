@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:climanet/format.dart';
 import 'package:climanet/persist.dart';
 import 'package:climanet/store.dart';
 
@@ -30,6 +29,84 @@ void main() {
       ..register(TopicDef('t/sub', TopicDir.sub,
           handler: (p, n) => handled.add((p, n))))
       ..register(const TopicDef('t/pub', TopicDir.pub, retain: true));
+  });
+
+  List<(LogKind, String, String)> lines() =>
+      [for (final l in store.log) (l.kind, l.text, l.value)];
+
+  test('002 FR-5.a connect attempt logs "\$ mqtt connect b:p"', () {
+    store.onConnecting();
+    expect(lines().lastOrNull, (LogKind.cmd, 'mqtt connect b.example.com:1883', ''));
+  });
+
+  test('002 FR-5.b connection open logs "OK CONNACK id=<client ID>"', () {
+    store.settings = const Settings(broker: 'b', port: 1, clientId: 'x');
+    store.onConnected();
+    expect(lines().lastOrNull, (LogKind.ok, 'CONNACK id=x', ''));
+  });
+
+  test('002 FR-5.c subscribe logs "\$ mqtt sub <topic>"', () {
+    var n = 0;
+    store.addListener(() => n++);
+    store.onSubscribed('t/sub');
+    expect(lines().lastOrNull, (LogKind.cmd, 'mqtt sub t/sub', ''));
+    expect(n, 1);
+  });
+
+  test('002 FR-5.d message logs "← topic payload" with the clock time', () {
+    store.onMessage('t/sub', 'x');
+    expect(lines().lastOrNull, (LogKind.rx, 't/sub', 'x'));
+    expect(store.log.last.time, now);
+    store.onMessage('other', 'z');
+    expect(lines().lastOrNull, (LogKind.rx, 'other', 'z'));
+  });
+
+  test('002 FR-5.e publish logs "→ topic payload" only when it publishes', () {
+    store.publishFor('t/pub', 'n');
+    expect(store.log, isEmpty);
+    store.onConnected();
+    final before = store.log.length;
+    store.publishFor('t/pub', 'y');
+    expect(lines().lastOrNull, (LogKind.tx, 't/pub', 'y'));
+    expect(store.log.last.time, now);
+    store.publishFor('nope', 'y');
+    expect(store.log, hasLength(before + 1));
+  });
+
+  test('002 FR-5.f Desconectar logs "\$ mqtt disconnect" then the close', () {
+    store.onConnected();
+    store.disconnectNow();
+    expect(lines().skip(1), [
+      (LogKind.cmd, 'mqtt disconnect', ''),
+      (LogKind.err, 'conexión cerrada', ''),
+    ]);
+    store.disconnectNow();
+    expect(lines().skip(3), [(LogKind.cmd, 'mqtt disconnect', '')]);
+  });
+
+  test('002 FR-5.g open connection closing logs "-- conexión cerrada"', () {
+    store.onConnected();
+    store.onDisconnected();
+    expect(lines().lastOrNull, (LogKind.err, 'conexión cerrada', ''));
+    final n = store.log.length;
+    store.onDisconnected();
+    expect(store.log, hasLength(n));
+  });
+
+  test('002 FR-5.h failed attempt logs "-- no se pudo conectar"', () {
+    store.onConnecting();
+    store.onDisconnected('refused');
+    expect(lines().lastOrNull, (LogKind.err, 'no se pudo conectar', ''));
+    expect(store.log, hasLength(2));
+  });
+
+  test('002 FR-5.j keeps the newest 50 lines', () {
+    for (var i = 1; i <= 60; i++) {
+      store.onMessage('t/sub', '$i');
+    }
+    expect(store.log, hasLength(50));
+    expect(lines().first, (LogKind.rx, 't/sub', '11'));
+    expect(lines().last, (LogKind.rx, 't/sub', '60'));
   });
 
   test('002 FR-1.b connectWith saves and connects with exactly the fields', () {
@@ -86,7 +163,7 @@ void main() {
     expect(store.latencyMs, isNull);
   });
 
-  test('002 FR-2.c onConnecting → connecting', () {
+  test('002 FR-2.k onConnecting → connecting', () {
     store.onConnecting();
     expect(store.conn, ConnState.connecting);
   });
@@ -114,30 +191,6 @@ void main() {
     expect(store.connError, 'No se pudo conectar a b.example.com:1883');
     store.onConnecting();
     expect(store.connError, isNull);
-  });
-
-  test('002 FR-3.b connected: value is last received on SUB, last published on PUB', () {
-    store.onConnected();
-    store.onMessage('t/sub', 'x');
-    store.publishFor('t/pub', 'y');
-    expect(store.topicValue('t/sub'), 'x');
-    expect(store.topicValue('t/pub'), 'y');
-  });
-
-  test('002 FR-3.c disconnected: every topic value is —', () {
-    store.onConnected();
-    store.onMessage('t/sub', 'x');
-    store.publishFor('t/pub', 'y');
-    store.onDisconnected();
-    expect(store.topicValue('t/sub'), dash);
-    expect(store.topicValue('t/pub'), dash);
-    store.onConnected();
-    expect(store.topicValue('t/sub'), 'x');
-  });
-
-  test('002 FR-3.d connected, no payload yet → —', () {
-    store.onConnected();
-    expect(store.topicValue('t/sub'), dash);
   });
 
   test('002 FR-4.b publishes with the declared retain flag, only while connected', () {

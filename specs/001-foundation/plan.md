@@ -24,10 +24,10 @@ is at the git tag `original-style`. Later specs add to these files; they don't r
 
 ```
 Shell(screens: (goTo) → [Panel, Historial, Compuerta, Conexión],   // placeholders until 002–005
-      top: (index) → Widget?)                                       // 002's top bar; null in 001's tests
+      top: (index, goTo) → Widget?)                                 // 002's top bar (needs goTo for its link); null in 001's tests
   state: index = 0
   body: Center(ConstrainedBox(maxWidth 480,
-          Column[ top?(index), Expanded(IndexedStack(index, screens(goTo))) ]))
+          Column[ top?(index, goTo), Expanded(IndexedStack(index, screens(goTo))) ]))
   bottom: TermNav(index, onTap: goTo)
   goTo(i) → setState(index = i)
 ```

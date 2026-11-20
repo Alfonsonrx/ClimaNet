@@ -137,7 +137,7 @@ void main() {
     _surface(tester);
     await tester.pumpWidget(MaterialApp(
       home: Shell(
-        top: (i) => Text('top $i'),
+        top: (i, _) => Text('top $i'),
         screens: (goTo) => List<Widget>.filled(4, const SizedBox.shrink()),
       ),
     ));

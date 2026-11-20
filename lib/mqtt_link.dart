@@ -32,7 +32,9 @@ class MqttLink {
       return;
     }
     for (final t in store.topics) {
-      if (t.dir == TopicDir.sub) c.subscribe(t.name, MqttQos.atMostOnce);
+      if (t.dir != TopicDir.sub) continue;
+      c.subscribe(t.name, MqttQos.atMostOnce);
+      store.onSubscribed(t.name);
     }
     c.updates!.listen((batch) {
       for (final m in batch) {

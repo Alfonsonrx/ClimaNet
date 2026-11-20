@@ -137,13 +137,10 @@ void main() {
     await pumpIn(
       tester,
       Column(mainAxisSize: MainAxisSize.min, children: [
-        const AppCard(child: Text('card')),
-        const IconTile(icon: Icon(Icons.wifi), bg: C.navActive, fg: C.green),
         const TermBox(legend: '[X]', child: Text('box')),
         TermNav(index: 0, onTap: (_) {}),
       ]),
     );
-    expect(find.text('card'), findsOneWidget);
     expect(find.text('[X]'), findsOneWidget);
     expect(find.text('box'), findsOneWidget);
     expect(find.text('PANEL'), findsOneWidget);

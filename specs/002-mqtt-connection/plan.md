@@ -17,7 +17,7 @@ Revised 2026-11-19 to the *Tech / ASCII* style (001 D5): status copy, terminal l
 | `lib/mqtt_link.dart` | Wraps `MqttServerClient`: connect/disconnect, subscribe on connect (calls `store.onSubscribed`), publish with retain, ping/pong latency, auto-reconnect; calls the store's connection callbacks | FR-1.e–f, FR-2.d,g–h,k–l, FR-4.a–b, FR-5.c |
 | `lib/top_bar.dart` | `TopBar(store, index, goTo)`: prompt with the tab's path, online indicator → `goTo(3)` | FR-6 |
 | `lib/screens/conexion.dart` | `ConexionScreen(store)` | FR-1.b–d,g, FR-2.e–g,i–l, FR-5.i |
-| `lib/main.dart` | `main()`: `getApplicationSupportDirectory()`, load settings, build store + link, connect; `ClimaApp(screens:, top:)` with tab 3 → `ConexionScreen` and `top: (i) => TopBar(store, i, goTo)` | FR-1.a,e, FR-6.a |
+| `lib/main.dart` | `main()`: `getApplicationSupportDirectory()`, load settings, build store + link, connect; `ClimaApp(screens:, top:)` with tab 3 → `ConexionScreen` and `top: (i, goTo) => TopBar(store, i, goTo)` | FR-1.a,e, FR-6.a |
 | `pubspec.yaml` | `mqtt_client`, `path_provider` (+ `path_provider_android: 2.2.23` override, see D9) | — |
 | `test/store_connection_test.dart`, `test/persist_test.dart`, `test/conexion_test.dart`, `test/top_bar_test.dart` | §5 | all |
 
