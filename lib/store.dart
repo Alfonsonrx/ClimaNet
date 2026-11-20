@@ -124,9 +124,12 @@ class ClimaStore extends ChangeNotifier {
 
   void registerGate() {
     register(TopicDef.key(TopicKey.estado, handler: (p, now) {
-      final s = p.trim().toLowerCase();
-      if (s != 'abierta' && s != 'cerrada') return;
-      final open = s == 'abierta';
+      final open = switch (p.trim().toLowerCase()) {
+        'abierta' || 'abierto' => true, // the firmware says Abierto/Cerrado (FR-1.j)
+        'cerrada' || 'cerrado' => false,
+        _ => null,
+      };
+      if (open == null) return;
       if (gateOpen != null && gateOpen != open) {
         final auto = mode == GateMode.auto;
         events.insert(0, GateEvent(open, hhmmss(now), mode.name,

@@ -43,6 +43,7 @@ The state shown is always the state the station reports, never what the app last
 - ~~(g) The app shall show the servo angle as "`<angle>`°", and "—" before the first angle arrives.~~ Replaced by FR-1.i (001 FR-4.g).
 - (h) The app shall show the gate state as "ABIERTA" or "CERRADA", and "--" before the first state arrives.
 - (i) The app shall show the servo angle as "`<angle>`°", and "--" before the first angle arrives.
+- (j) WHEN a message arrives on `climanet/estado` with payload `abierto` or `cerrado` (any letter case), the app shall treat it as `abierta` or `cerrada` (§10 D11).
 
 ### FR-2 — Gate mode
 
@@ -159,6 +160,8 @@ The spec is satisfied when:
 - **D8 — Mode on a retained `climanet/compuerta/modo` (`auto`/`manual`).** Owner, 2026-11-18; the owner adds the variable and handler to the firmware.
 - **D9 — Tech / ASCII gate.** 2026-11-19 (001 D5): copy in terminal voice (FR-1.h, FR-2.i–l), an event log of 4 rows with time to the second and the distance at the moment (FR-5.f–j), the barrier drawn in text characters that swap without animation (FR-6.d dropped, FR-6.g), "[-]"/"[+]" beside the opening-distance scale (FR-4.f). Each "[-]"/"[+]" tap publishes, like a slider release; at a step of 1 cm, waiting for a pause would save few messages and add a timer.
 - **D10 — Selecting a mode also selects it in the app at once, while connected.** Owner, 2026-11-20 (proposed in round 1, accepted). FR-2.b only says to publish and FR-2.c selects on arrival; the app is subscribed to the retained `modo`, so the echo confirms it within a round trip, but without the local selection the segment would not move until then. Unlike the gate state (D1), the mode is the app's own setting, not a reported position. Mode payloads are trimmed and case-folded like the gate state (FR-1.a).
+
+- **D11 — Accept the firmware's `Abierto`/`Cerrado`.** Owner, 2026-11-20 (bug: the Compuerta tab showed no state while the terminal log received `Abierto`/`Cerrado` on `climanet/estado`). The station's sketch publishes the masculine words, not the `abierta`/`cerrada` of D7, so FR-1.b discarded every state message; letter case was already folded (FR-1.a). The app now accepts both genders (FR-1.j), so a station flashed either way works.
 
 ### Taken while building
 

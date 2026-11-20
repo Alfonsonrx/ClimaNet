@@ -110,6 +110,7 @@ Under 002's top bar; padding 14/16/12, 16 px gaps:
 |---|---|---|
 | FR-1.a | When `ABIERTA` / Then gateOpen true | event |
 | FR-1.b | Given closed / When `half` / Then closed | negative |
+| FR-1.j | When `Abierto` / Then gateOpen true; `Cerrado` → false; `Cerrado`→`Abierto` records ABRE | event |
 | FR-1.e | When `87.6` on angulo / Then angle 88 | event |
 | FR-1.f | Given angle 90 / When `x` / Then 90 | negative |
 | FR-1.h | Fresh → "--"; open → "ABIERTA"; closed → "CERRADA" | positive |

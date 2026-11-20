@@ -43,6 +43,21 @@ void main() {
     ]);
   });
 
+  test('004 FR-1.j firmware Abierto/Cerrado in any case become the gate state', () {
+    store.onMessage('climanet/estado', 'Abierto');
+    expect(store.gateOpen, true);
+    store.onMessage('climanet/estado', 'Cerrado');
+    expect(store.gateOpen, false);
+    store.onMessage('climanet/estado', ' ABIERTO ');
+    expect(store.gateOpen, true);
+  });
+
+  test('004 FR-1.j a firmware state change records an event', () {
+    store.onMessage('climanet/estado', 'Cerrado');
+    store.onMessage('climanet/estado', 'Abierto');
+    expect(store.events.single.action, 'ABRE');
+  });
+
   test('004 FR-1.b any other gate-state payload keeps the previous state', () {
     store.onMessage('climanet/estado', 'cerrada');
     for (final bad in ['half', '', 'abrir', '1']) {

@@ -41,12 +41,15 @@ Standing warnings:
 - [ ] **T07 — Persist gate events** · FR-5.i
   Events vanish on restart (spec D4). If operators ask "why did it open last night", store the last 20 next to 005's history file.
   *Made when:* a test reloads a store and finds the earlier events.
+- [x] **T08 — Accept the firmware's Abierto/Cerrado** · FR-1.j
+  Bug from the owner, 2026-11-20: the station publishes `Abierto`/`Cerrado`, the app only took `abierta`/`cerrada` (spec D11). `lib/store.dart` estado handler; `test/store_gate_test.dart`.
+  *Made when:* `flutter test test/store_gate_test.dart` passes.
 
 ## D. Requirement coverage
 
 | FR | Tasks |
 |---|---|
-| FR-1 | T01, T03, T04, T06 |
+| FR-1 | T01, T03, T04, T06, T08 |
 | FR-2 | T01, T03, T04, T05, T06 |
 | FR-3 | T01, T06 |
 | FR-4 | T01, T03, T04, T06 |
@@ -73,3 +76,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · round 1 · T01–T05 · gates green: sdd_check 0 findings, every T01–T05 bullet cited; `flutter analyze` clean; `flutter test` +192 all passed (+49). Floor: no test deleted, skipped or weakened; no suppressions or stubs. Review: does what the bullets say; one addition beyond them, the local mode selection, now proposed as spec §10 D10. Reconciled: plan holds (umbral registered `dir: sub` so it is subscribed but still listed as PUB in TOPICS.CONF; the 006 "resub n" count is now 7). Checkpoint proxy: throwaway test with the real `MqttLink` against broker.hivemq.com under a random prefix (not `climanet/`, so no real gate could move): the second client saw modo=manual, set=abrir, umbral=33, umbral=34 from the app; its retained modo=auto, umbral=42 and estado cerrada→abierta, angulo 87.6 reached the store (AUTO, 42, open, 88°, one event "ABRE auto dist=--cm"); retained values cleared and test deleted after. T06 (on-device look next to the artboards, owner's OK) stays open: no artboard files in the repo. Commits: per task (coordinator)
 2026-11-20 · T06 · done · visual pass OK by the owner (Alfonsonrx), relayed by the coordinator; the live check is recorded under spec §10 "Taken while building"
 2026-11-20 · round 2 · T06 · gates green: sdd_check 0 findings (status now built, every bullet cited); `flutter analyze` clean; `flutter test` +227 all passed. Floor: no code or test change this round. Review: nothing new. Reconciled: §10 "Taken while building" added, Status draft → built (only §C T07 remains, optional)
+2026-11-20 · T08 · done · fix: Compuerta showed no state; root cause the station sketch publishes `Abierto`/`Cerrado` (masculine) and the estado handler only accepted `abierta`/`cerrada`, so every state hit FR-1.b; case folding was already in place. store_gate_test +2 (FR-1.j), both failed first (gateOpen stayed null); handler now maps both genders. Spec FR-1.j and D11 added, plan §5 row added
