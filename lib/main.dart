@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'mqtt_link.dart';
+import 'original/theme.dart' show grotesk, originalTheme;
+import 'original/widgets.dart' show GateIcon;
 import 'persist.dart';
 import 'screens/compuerta.dart';
 import 'screens/conexion.dart';
@@ -36,6 +38,7 @@ Future<void> main() async {
   Timer.periodic(const Duration(minutes: 1), (_) => save());
   AppLifecycleListener(onPause: save, onDetach: save);
   runApp(ClimaApp(
+    store: store,
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),
     screens: (goTo) => [
       PanelScreen(store: store, goTo: goTo, gateBox: GateBox(store: store, goTo: goTo)),
@@ -47,41 +50,100 @@ Future<void> main() async {
   link.connect(store.settings);
 }
 
-class ClimaApp extends StatelessWidget {
-  const ClimaApp({super.key, this.screens = _placeholders, this.top});
+class ClimaApp extends StatefulWidget {
+  const ClimaApp({
+    super.key,
+    this.store,
+    this.screens = _placeholders,
+    this.top,
+    this.originalScreens = _originalPlaceholders,
+  });
+
+  /// Its `settings.style` picks the look (007 FR-1.c); none → Tech.
+  final ClimaStore? store;
   final List<Widget> Function(ValueChanged<int> goTo) screens;
   final Widget Function(int index, ValueChanged<int> goTo)? top;
+  final List<Widget> Function(ValueChanged<int> goTo) originalScreens;
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'ClimaNet',
-        theme: appTheme(),
-        home: Shell(screens: screens, top: top),
-      );
+  State<ClimaApp> createState() => _ClimaAppState();
 }
 
+class _ClimaAppState extends State<ClimaApp> {
+  AppStyle get _style => widget.store?.settings.style ?? AppStyle.tech;
+  late AppStyle style = _style;
+
+  // The store notifies on every message; rebuild only when the style changes.
+  void _changed() {
+    if (_style != style) setState(() => style = _style);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.store?.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.store?.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tech = style == AppStyle.tech;
+    return MaterialApp(
+      title: 'ClimaNet',
+      theme: tech ? appTheme() : originalTheme(),
+      home: Shell(
+        screens: tech ? widget.screens : widget.originalScreens,
+        top: tech ? widget.top : null,
+        nav: tech ? _techNav : _originalNav,
+      ),
+    );
+  }
+}
+
+Widget _techNav(int index, ValueChanged<int> goTo) =>
+    SafeArea(top: false, child: TermNav(index: index, onTap: goTo));
+
+// 001 FR-2.a at the tag (007 FR-2.a).
+Widget _originalNav(int index, ValueChanged<int> goTo) => NavigationBar(
+      selectedIndex: index,
+      onDestinationSelected: goTo,
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Panel'),
+        NavigationDestination(icon: Icon(Icons.show_chart), label: 'Historial'),
+        NavigationDestination(icon: GateIcon(size: 20), label: 'Compuerta'),
+        NavigationDestination(icon: Icon(Icons.wifi), label: 'Conexión'),
+      ],
+    );
+
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.screens, this.top});
+  const Shell({super.key, required this.screens, this.top, this.nav = _techNav});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
   final Widget Function(int index, ValueChanged<int> goTo)? top;
+  final Widget Function(int index, ValueChanged<int> goTo) nav;
   @override
   State<Shell> createState() => _ShellState();
 }
 
 class _ShellState extends State<Shell> {
   int index = 0;
-  late final List<Widget> screens;
+  late List<Widget> screens = widget.screens(goTo);
 
+  // A style switch hands in the other screen set: rebuild it, keep the tab (007 FR-1.d, plan D3).
   @override
-  void initState() {
-    super.initState();
-    screens = widget.screens(goTo);
+  void didUpdateWidget(Shell old) {
+    super.didUpdateWidget(old);
+    if (old.screens != widget.screens) screens = widget.screens(goTo);
   }
 
   void goTo(int i) => setState(() => index = i);
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-        color: C.bg,
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
@@ -92,7 +154,7 @@ class _ShellState extends State<Shell> {
                   Expanded(child: IndexedStack(index: index, children: screens)),
                 ]),
               ),
-              bottomNavigationBar: SafeArea(top: false, child: TermNav(index: index, onTap: goTo)),
+              bottomNavigationBar: widget.nav(index, goTo),
             ),
           ),
         ),
@@ -104,6 +166,14 @@ List<Widget> _placeholders(ValueChanged<int> goTo) => const [
       _TabPlaceholder('lecturas recibidas por mqtt', 'HISTORIAL'),
       _TabPlaceholder('servomotor controlado por distancia', 'COMPUERTA'),
       _TabPlaceholder('mismo broker que la estación', 'CONEXIÓN_MQTT'),
+    ];
+
+List<Widget> _originalPlaceholders(ValueChanged<int> goTo) => [
+      for (final t in ['Panel', 'Historial', 'Compuerta', 'Conexión'])
+        SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+          child: Text(t, style: grotesk(26, letterSpacing: -0.52)),
+        ),
     ];
 
 class _TabPlaceholder extends StatelessWidget {
