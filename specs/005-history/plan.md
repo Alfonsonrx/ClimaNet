@@ -1,6 +1,6 @@
 # 005 — History · Implementation plan
 
-Status: draft · Spec: `spec.md` · Reference: none (profile: architecture choices are recorded below as decisions)
+Status: built · Spec: `spec.md` · Reference: none (profile: architecture choices are recorded below as decisions)
 
 Revised 2026-11-19 for the *Tech / ASCII* Historial (spec D5) before anything was built: recording and
 persistence are unchanged; the charts, labels and counts are drawn as text.

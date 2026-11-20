@@ -1,6 +1,6 @@
 # 004 — Gate control · Implementation plan
 
-Status: draft · Spec: `spec.md` · Reference: none (profile: architecture choices are recorded below as decisions)
+Status: built · Spec: `spec.md` · Reference: none (profile: architecture choices are recorded below as decisions)
 
 Rewritten 2026-11-19 for the *Tech / ASCII* gate (spec D9) before anything was built.
 

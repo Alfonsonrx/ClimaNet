@@ -1,6 +1,6 @@
 # 004 — Gate control · Tasks
 
-Status: draft · Spec: `spec.md` · Plan: `plan.md`
+Status: built · Spec: `spec.md` · Plan: `plan.md`
 
 How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
 (`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
@@ -32,7 +32,7 @@ Standing warnings:
 
 — checkpoint: gate fully controllable from the app against a faked station —
 
-- [ ] **T06 — Live check and visual pass** · FR-1.a, FR-1.e, FR-2.b, FR-2.c, FR-3.a, FR-4.b, FR-4.c, FR-4.f · after T04, T05 · agent: main
+- [x] **T06 — Live check and visual pass** · FR-1.a, FR-1.e, FR-2.b, FR-2.c, FR-3.a, FR-4.b, FR-4.c, FR-4.f · after T04, T05 · agent: main
   With a second MQTT client subscribed to `climanet/#`: switch mode, tap the action button, release the slider, tap "[-]"/"[+]" and watch the subscriber; publish retained `modo` and `umbral`, `abierta`/`cerrada` on `climanet/estado` and an angle on `climanet/angulo`, and watch the app. Screenshot both screens at 390×844 next to the Tech artboards and fix differences. Record under spec §10 "Taken while building".
   *Made when:* spec §10 has a "Taken while building" entry naming the bullets above with who and when, and §F logs the owner's OK on the screenshot pairs.
 
@@ -71,3 +71,5 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T04 · done · test/compuerta_test.dart 15 tests (FR-1.h–i, FR-2.b,e,i–k,m, FR-4.a–b,f–h, FR-5.i–j, FR-6.e–g), failed before the screen existed; `CompuertaScreen` (stateful for the dragged value), `DashedBox` for the art and AUTO-hint boxes, the umbral footer names the saved topic; main registers the gate and shows the tab
 2026-11-20 · T05 · done · test/gate_box_test.dart 6 tests (FR-2.e,j–m, FR-7.c–d), failed before `GateBox` existed; `GateBox` in panel.dart, passed as the Panel's `gateBox` in main; unknown angle shows "-- · auto"; "detalle →" has a 44 px hit height
 2026-11-20 · round 1 · T01–T05 · gates green: sdd_check 0 findings, every T01–T05 bullet cited; `flutter analyze` clean; `flutter test` +192 all passed (+49). Floor: no test deleted, skipped or weakened; no suppressions or stubs. Review: does what the bullets say; one addition beyond them, the local mode selection, now proposed as spec §10 D10. Reconciled: plan holds (umbral registered `dir: sub` so it is subscribed but still listed as PUB in TOPICS.CONF; the 006 "resub n" count is now 7). Checkpoint proxy: throwaway test with the real `MqttLink` against broker.hivemq.com under a random prefix (not `climanet/`, so no real gate could move): the second client saw modo=manual, set=abrir, umbral=33, umbral=34 from the app; its retained modo=auto, umbral=42 and estado cerrada→abierta, angulo 87.6 reached the store (AUTO, 42, open, 88°, one event "ABRE auto dist=--cm"); retained values cleared and test deleted after. T06 (on-device look next to the artboards, owner's OK) stays open: no artboard files in the repo. Commits: per task (coordinator)
+2026-11-20 · T06 · done · visual pass OK by the owner (Alfonsonrx), relayed by the coordinator; the live check is recorded under spec §10 "Taken while building"
+2026-11-20 · round 2 · T06 · gates green: sdd_check 0 findings (status now built, every bullet cited); `flutter analyze` clean; `flutter test` +227 all passed. Floor: no code or test change this round. Review: nothing new. Reconciled: §10 "Taken while building" added, Status draft → built (only §C T07 remains, optional)

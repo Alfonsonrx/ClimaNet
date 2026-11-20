@@ -1,6 +1,6 @@
 # 005 — History · Tasks
 
-Status: draft · Spec: `spec.md` · Plan: `plan.md`
+Status: built · Spec: `spec.md` · Plan: `plan.md`
 
 How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
 (`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
@@ -33,7 +33,7 @@ Standing warnings:
 
 — checkpoint: history recorded, survives restarts, Historial tab works —
 
-- [ ] **T07 — Live check and visual pass** · FR-1.e · after T06 · agent: main
+- [x] **T07 — Live check and visual pass** · FR-1.e · after T06 · agent: main
   An hour of live data (or a publish loop from a second MQTT client), restart, check all three ranges; screenshot at 390×844 next to `Tech-Historial.dc.html` and fix differences. Record under spec §10 "Taken while building".
   *Made when:* spec §10 has a "Taken while building" entry for FR-1.e with who and when, and §F logs the owner's OK on the screenshot pair.
 
@@ -73,3 +73,5 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · round 1 · T01–T06 · gates green: sdd_check 0 findings (004 and 005), every T01–T05 bullet cited; `flutter analyze` clean; `flutter test` +226 all passed (+34). Floor: no test deleted, skipped or weakened; no suppressions or stubs. Review: does what the bullets say; the stats basis differs from plan §1 → proposed spec §10 D6. T06 code is in (load at start, 1 min save timer, save on pause/detach, tab 1) but its *Made when:* (on a device) is not run yet: emulator-5554 is shared and had ClimaNet in the foreground (other workspace or owner), and a second read-only instance is refused because the running one was not started read-only. Proxy instead: throwaway test with the real `MqttLink` against broker.hivemq.com under a random prefix: 5 temp/hum readings and estado toggles from a second client, `saveHistory`, a new store from `loadHistory` → 1H has the points, 15 messages, 2 openings; test deleted. Commits: per task (coordinator)
 2026-11-20 · T06 · done · on emulator-5554 (owner's OK via the coordinator) with a random topic prefix in `topics.json`: a second client published temp/hum/dist every 5 s for 3.5 min plus estado toggles; Home (save on pause), force-stop, relaunch → Historial "rx_msgs 121 │ aperturas 2", [RESUMEN] 23.1/23.7/23.9° and 64/65/66 %. 1H showed "-- sin datos suficientes" while all the data sat in one 5-min slot (FR-2.o as written); after the next slot boundary it drew both charts. Found: leading empty slots are drawn at the first value → §C T09. Device restored after: `topics.json` and the test `history.json` removed, `settings.json` byte-identical to the backup; the app on the device is now this branch's debug build
 2026-11-20 · T09 · done · owner's decision (spec D7): columns before the first reading stay blank. text_chart_test +1 (12 slots, last 2 known → columns 0–31 blank, 32–35 drawn, y labels from the readings), failed first (blank started at 0, not 32). The FR-2.c edge assertion now checks the trailing column only (the old leading half encoded the replaced rule). Plan D6 and the pseudocode are updated. analyze clean, flutter test +227 all passed, sdd_check 0 findings
+2026-11-20 · T07 · done · visual pass OK by the owner (Alfonsonrx), relayed by the coordinator; the live check is recorded under spec §10 "Taken while building"
+2026-11-20 · round 2 · T07, T09 · gates green: sdd_check 0 findings (status now built, every bullet cited); `flutter analyze` clean; `flutter test` +227 all passed. Floor: the T09 change to the FR-2.c edge assertion came from the owner's decision (D7), nothing else changed. Reconciled: D7 now records the owner's choice to keep trailing slots at the last value; §10 "Taken while building" added; Status draft → built (only §C T08 remains, optional)

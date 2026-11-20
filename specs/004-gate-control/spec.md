@@ -1,6 +1,6 @@
 # 004 — Gate control: state, mode, manual command, opening distance
 
-Status: draft · Depends on: `001-foundation`, `002-mqtt-connection`, `003-live-panel`
+Status: built · Depends on: `001-foundation`, `002-mqtt-connection`, `003-live-panel`
 Design source: artboard *COMPUERTA* and box [04] of *PANEL_EN_VIVO* (page *Tech / ASCII*) of the
 "ClimaNet App – Mockup" canvas, read 2026-11-19 (001 D5). Revised from the *Compuerta* artboard and
 the Panel gate card (page *Original*) before anything was built.
@@ -159,3 +159,7 @@ The spec is satisfied when:
 - **D8 — Mode on a retained `climanet/compuerta/modo` (`auto`/`manual`).** Owner, 2026-11-18; the owner adds the variable and handler to the firmware.
 - **D9 — Tech / ASCII gate.** 2026-11-19 (001 D5): copy in terminal voice (FR-1.h, FR-2.i–l), an event log of 4 rows with time to the second and the distance at the moment (FR-5.f–j), the barrier drawn in text characters that swap without animation (FR-6.d dropped, FR-6.g), "[-]"/"[+]" beside the opening-distance scale (FR-4.f). Each "[-]"/"[+]" tap publishes, like a slider release; at a step of 1 cm, waiting for a pause would save few messages and add a timer.
 - **D10 — Selecting a mode also selects it in the app at once, while connected.** Owner, 2026-11-20 (proposed in round 1, accepted). FR-2.b only says to publish and FR-2.c selects on arrival; the app is subscribed to the retained `modo`, so the echo confirms it within a round trip, but without the local selection the segment would not move until then. Unlike the gate state (D1), the mode is the app's own setting, not a reported position. Mode payloads are trimmed and case-folded like the gate state (FR-1.a).
+
+### Taken while building
+
+- **FR-1.a, FR-1.e, FR-2.b, FR-2.c, FR-3.a, FR-4.b, FR-4.c, FR-4.f** — live check (T06), 2026-11-20, by the build agent: the app's real MQTT link against broker.hivemq.com under a random topic prefix (so no real gate could move); a second client saw `modo` = manual, `set` = abrir, `umbral` = 33 then 34 from the app; its retained `modo` auto and `umbral` 42, `estado` cerrada → abierta and `angulo` 87.6 reached the app (AUTO, 42 cm, ABIERTA, 88°, one event "ABRE auto dist=--cm"). Visual pass of the Compuerta tab and the Panel box [04] next to the Tech artboards: OK by the owner (Alfonsonrx), 2026-11-20, relayed by the coordinator.
