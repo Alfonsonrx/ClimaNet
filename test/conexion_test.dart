@@ -290,4 +290,121 @@ void main() {
     handle.dispose();
     await tester.pumpWidget(const SizedBox());
   });
+
+  group('008 transport rows', () {
+    Future<ClimaStore> pumpWith(WidgetTester tester,
+        {bool web = false, bool https = false, Settings? settings}) async {
+      final st = ClimaStore(
+        publish: (_, _, _) {},
+        connect: connects.add,
+        disconnect: () {},
+        saveSettings: saves.add,
+        settings: settings ?? const Settings(broker: 'broker.emqx.io', port: 1883, clientId: 'x'),
+        clock: () => DateTime(2026, 11, 20, 21, 12),
+        web: web,
+        https: https,
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(theme: appTheme(), home: Scaffold(body: ConexionScreen(store: st))));
+      return st;
+    }
+
+    const wss = Settings(broker: 'broker.emqx.io', port: 8084, clientId: 'x', transport: Transport.wss);
+    String portText(WidgetTester t) => t.widget<TextField>(field(1)).controller!.text;
+    Future<void> pick(WidgetTester t, String label) async {
+      await t.tap(find.text(label));
+      await t.pump();
+    }
+
+    testWidgets('008 FR-2.a installed: "transporte" between "broker" and "puerto", TCP WS WSS', (tester) async {
+      await pumpWith(tester);
+      double y(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(y('broker'), lessThan(y('transporte')));
+      expect(y('transporte'), lessThan(y('puerto')));
+      for (final t in ['TCP', 'WS', 'WSS']) {
+        expect(find.text(t), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-2.b browser: WS and WSS only; installed has TCP', (tester) async {
+      await pumpWith(tester, web: true, settings: wss);
+      expect(find.text('TCP'), findsNothing);
+      expect(find.text('WS'), findsOneWidget);
+      expect(find.text('WSS'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-2.c WSS shows a "ruta" field under "puerto" reading /mqtt', (tester) async {
+      await pumpWith(tester, settings: wss);
+      expect(find.text('ruta'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('ruta')).dy, greaterThan(tester.getTopLeft(find.text('puerto')).dy));
+      expect(tester.widget<TextField>(field(2)).controller!.text, '/mqtt');
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-2.d TCP hides "ruta"; picking WS shows it, TCP hides it again', (tester) async {
+      await pumpWith(tester);
+      expect(find.text('ruta'), findsNothing);
+      await pick(tester, 'WS');
+      expect(find.text('ruta'), findsOneWidget);
+      await pick(tester, 'TCP');
+      expect(find.text('ruta'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-2.e a pick fills the known broker\'s port; another broker\'s is left alone', (tester) async {
+      await pumpWith(tester);
+      await pick(tester, 'WSS');
+      expect(portText(tester), '8084');
+      await pick(tester, 'WS');
+      expect(portText(tester), '8083');
+      await tester.enterText(field(0), 'b.example.com');
+      await pick(tester, 'WSS');
+      expect(portText(tester), '8083');
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-2.f ruta "mqtt" → Ruta inválida, no connect; TCP ignores the ruta', (tester) async {
+      await pumpWith(tester, settings: wss);
+      await tester.enterText(field(2), 'mqtt');
+      await tapConectar(tester);
+      expect(find.text('Ruta inválida'), findsOneWidget);
+      expect(connects, isEmpty);
+      await pick(tester, 'TCP');
+      await tapConectar(tester);
+      expect(connects.single.transport, Transport.tcp);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-2.g https page, WS → "Página https: usa WSS" under transporte, no connect', (tester) async {
+      await pumpWith(tester, web: true, https: true, settings: wss);
+      await pick(tester, 'WS');
+      await tapConectar(tester);
+      expect(find.text('Página https: usa WSS'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('Página https: usa WSS')).dy,
+          lessThan(tester.getTopLeft(find.text('puerto')).dy));
+      expect(connects, isEmpty);
+      await pick(tester, 'WSS');
+      await tapConectar(tester);
+      expect(connects.single.transport, Transport.wss);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('008 FR-3.e connected: picking WS changes nothing until Conectar', (tester) async {
+      final st = await pumpWith(tester, settings: wss);
+      st
+        ..onConnecting()
+        ..onConnected();
+      await tester.pump();
+      await pick(tester, 'WS');
+      expect(connects, isEmpty);
+      expect(saves, isEmpty);
+      expect(st.settings.transport, Transport.wss);
+      expect(find.text('● CONECTADO'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
 }

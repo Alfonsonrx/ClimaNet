@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart';
+import '../persist.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -18,8 +19,12 @@ class _ConexionScreenState extends State<ConexionScreen> {
   late final TextEditingController broker;
   late final TextEditingController port;
   late final TextEditingController clientId;
+  late final TextEditingController path;
+  late Transport transport;
   String? brokerError;
   String? portError;
+  String? pathError;
+  String? transportError;
 
   @override
   void initState() {
@@ -28,6 +33,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
     broker = TextEditingController(text: s.broker);
     port = TextEditingController(text: '${s.port}');
     clientId = TextEditingController(text: s.clientId);
+    path = TextEditingController(text: s.path);
+    transport = s.transport;
   }
 
   @override
@@ -35,16 +42,26 @@ class _ConexionScreenState extends State<ConexionScreen> {
     broker.dispose();
     port.dispose();
     clientId.dispose();
+    path.dispose();
     super.dispose();
   }
 
   void connect() {
-    final r = widget.store.connectWith(broker.text, port.text, clientId.text);
+    final r = widget.store.connectWith(broker.text, port.text, clientId.text, transport: transport, path: path.text);
     setState(() {
       brokerError = r.brokerError;
       portError = r.portError;
+      pathError = r.pathError;
+      transportError = r.transportError;
     });
   }
+
+  // 008 FR-2.e: a known broker's port for the picked transport; any other broker keeps its port.
+  void pick(Transport t) => setState(() {
+    transport = t;
+    final p = portFor(broker.text, t);
+    if (p != null) port.text = '$p';
+  });
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -132,12 +149,34 @@ class _ConexionScreenState extends State<ConexionScreen> {
                 spacing: 8,
                 children: [
                   _Field('broker', broker, error: brokerError),
+                  _Row(
+                    'transporte',
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Segmented<Transport>(
+                          options: [
+                            if (!s.web) (Transport.tcp, 'TCP'),
+                            (Transport.ws, 'WS'),
+                            (Transport.wss, 'WSS'),
+                          ],
+                          selected: transport,
+                          onChanged: pick,
+                        ),
+                        if (transportError != null)
+                          Text(transportError!, style: mono(11, color: C.red)),
+                      ],
+                    ),
+                  ),
                   _Field(
                     'puerto',
                     port,
                     error: portError,
                     type: TextInputType.number,
                   ),
+                  if (transport != Transport.tcp)
+                    _Field('ruta', path, error: pathError),
                   _Field('client_id', clientId),
                   _TopicsRow(store: widget.store),
                 ],
@@ -211,6 +250,28 @@ class _Stat extends StatelessWidget {
       textAlign: align,
       style: mono(11, color: C.muted),
     ),
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row(this.label, this.child);
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 76,
+        height: 44,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(label, style: mono(12, color: C.muted)),
+        ),
+      ),
+      Expanded(child: child),
+    ],
   );
 }
 
