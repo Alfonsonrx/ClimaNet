@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import 'persist.dart';
+import 'topics.dart';
+
+export 'topics.dart' show TopicDir, TopicKey, TopicSet;
 
 enum ConnState { disconnected, connecting, connected }
-
-enum TopicDir { sub, pub }
 
 enum LogKind { cmd, ok, rx, tx, err }
 
@@ -17,7 +18,13 @@ class LogLine {
 }
 
 class TopicDef {
-  const TopicDef(this.name, this.dir, {this.retain = false, this.handler});
+  const TopicDef(this.name, this.dir, {this.retain = false, this.handler})
+      : key = null;
+  TopicDef.key(TopicKey this.key,
+      {this.retain = false, this.handler, TopicDir? dir})
+      : name = '${TopicSet.defaults.prefix}${key.defaultSuffix}',
+        dir = dir ?? key.group;
+  final TopicKey? key;
   final String name;
   final TopicDir dir;
   final bool retain;
@@ -32,14 +39,23 @@ class ClimaStore extends ChangeNotifier {
     required this.saveSettings,
     required this.settings,
     this.clock = DateTime.now,
-  });
+    TopicSet? topics,
+    this.saveTopics = _noSave,
+    this.resubscribe = _noResub,
+  }) : topicSet = topics ?? TopicSet.defaults;
+
+  static void _noSave(TopicSet _) {}
+  static void _noResub(List<String> _, List<String> _) {}
 
   final void Function(String topic, String payload, bool retain) publish;
   final void Function(Settings) connect;
   final void Function() disconnect;
   final void Function(Settings) saveSettings;
   final DateTime Function() clock;
+  final void Function(TopicSet) saveTopics;
+  final void Function(List<String> drop, List<String> add) resubscribe;
 
+  TopicSet topicSet;
   Settings settings;
   ConnState conn = ConnState.disconnected;
   String? connError;
@@ -62,7 +78,7 @@ class ClimaStore extends ChangeNotifier {
   }
 
   void registerReadings() {
-    register(TopicDef('climanet/temperatura', TopicDir.sub, handler: (p, now) {
+    register(TopicDef.key(TopicKey.temp, handler: (p, now) {
       final v = _num(p);
       if (v == null) return;
       temp = v;
@@ -70,10 +86,10 @@ class ClimaStore extends ChangeNotifier {
       final cutoff = now.subtract(const Duration(minutes: 60));
       lastHour.removeWhere((e) => e.$1.isBefore(cutoff));
     }));
-    register(TopicDef('climanet/humedad', TopicDir.sub, handler: (p, _) {
+    register(TopicDef.key(TopicKey.hum, handler: (p, _) {
       hum = _num(p) ?? hum;
     }));
-    register(TopicDef('climanet/distancia', TopicDir.sub, handler: (p, _) {
+    register(TopicDef.key(TopicKey.dist, handler: (p, _) {
       final v = _num(p);
       if (v != null) dist = v.round();
     }));
@@ -91,12 +107,40 @@ class ClimaStore extends ChangeNotifier {
 
   TopicDef? _def(String topic) {
     for (final t in topics) {
-      if (t.name == topic) return t;
+      if (nameOf(t) == topic) return t;
     }
     return null;
   }
 
   void register(TopicDef t) => topics.add(t);
+
+  String nameOf(TopicDef d) => d.key == null ? d.name : topicSet.full(d.key!);
+
+  void publishKey(TopicKey k, String payload) =>
+      publishFor(topicSet.full(k), payload);
+
+  List<String> get subscribedNames => [
+    for (final t in topics)
+      if (t.dir == TopicDir.sub) nameOf(t),
+  ];
+
+  void applyTopics(TopicSet s) {
+    final before = subscribedNames;
+    topicSet = s;
+    saveTopics(s);
+    final after = subscribedNames;
+    if (conn == ConnState.connected) {
+      final drop = [...before.where((n) => !after.contains(n))];
+      final add = [...after.where((n) => !before.contains(n))];
+      if (drop.isNotEmpty || add.isNotEmpty) resubscribe(drop, add);
+    }
+    notifyListeners();
+  }
+
+  void onUnsubscribed(String topic) {
+    _log(LogKind.cmd, 'mqtt unsub $topic');
+    notifyListeners();
+  }
 
   ({String? brokerError, String? portError}) connectWith(
     String broker,

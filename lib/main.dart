@@ -21,6 +21,9 @@ Future<void> main() async {
     disconnect: link.disconnect,
     saveSettings: (s) => saveSettings(dir, s),
     settings: loadSettings(dir),
+    topics: loadTopics(dir),
+    saveTopics: (s) => saveTopics(dir, s),
+    resubscribe: link.resubscribe,
   )..registerReadings();
   runApp(ClimaApp(
     top: (i, goTo) => TopBar(store: store, index: i, goTo: goTo),

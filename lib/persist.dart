@@ -2,6 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'topics.dart';
+
+TopicSet loadTopics(Directory dir) {
+  try {
+    final s = TopicSet.fromJson(jsonDecode(File('${dir.path}/topics.json').readAsStringSync()));
+    if (s != null) {
+      final p = problems(s);
+      if (p.prefix == null && p.topics.isEmpty) return s;
+    }
+  } catch (_) {}
+  return TopicSet.defaults;
+}
+
+void saveTopics(Directory dir, TopicSet s) {
+  File('${dir.path}/topics.json').writeAsStringSync(jsonEncode(s.toJson()));
+}
+
 class Settings {
   const Settings({required this.broker, required this.port, required this.clientId});
   final String broker;

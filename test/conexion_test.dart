@@ -249,6 +249,38 @@ void main() {
     },
   );
 
+  testWidgets('006 FR-2.a Conexión shows the topics row with the prefix and [EDIT]', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    expect(find.text('climanet/* · 8'), findsOneWidget);
+    expect(find.text('[EDIT]'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    store = ClimaStore(
+      publish: (t, p, r) {},
+      connect: (_) {},
+      disconnect: () {},
+      saveSettings: (_) {},
+      settings: const Settings(broker: 'b', port: 1883, clientId: 'x'),
+      topics: TopicSet.defaults.withPrefix('e2/'),
+    );
+    await pumpScreen(tester);
+    expect(find.text('e2/* · 8'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('006 FR-2.b tapping the topics row opens TOPICS.CONF', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    await tester.tap(find.text('[EDIT]'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('TOPICS.CONF'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('001 FR-3.c Conexión targets meet 44×44', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpScreen(tester);

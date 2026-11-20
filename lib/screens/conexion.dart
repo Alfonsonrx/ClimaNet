@@ -4,6 +4,7 @@ import '../format.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'topicos.dart';
 
 class ConexionScreen extends StatefulWidget {
   const ConexionScreen({super.key, required this.store});
@@ -138,6 +139,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
                     type: TextInputType.number,
                   ),
                   _Field('client_id', clientId),
+                  _TopicsRow(store: widget.store),
                 ],
               ),
             ),
@@ -257,6 +259,65 @@ class _Field extends StatelessWidget {
               focusedBorder: _border(C.green),
               errorText: error,
               errorStyle: mono(11, color: C.red),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _TopicsRow extends StatelessWidget {
+  const _TopicsRow({required this.store});
+  final ClimaStore store;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 76,
+        height: 44,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text('topics', style: mono(12, color: C.muted)),
+        ),
+      ),
+      Expanded(
+        child: Semantics(
+          button: true,
+          label: 'Editar tópicos',
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => TopicosScreen(store: store)),
+            ),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: C.panel,
+                border: Border.all(color: C.border2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      '${store.topicSet.prefix}* · ${TopicKey.values.length}',
+                      overflow: TextOverflow.ellipsis,
+                      style: mono(13),
+                    ),
+                  ),
+                  Text(
+                    '[EDIT]',
+                    style: mono(13, weight: FontWeight.w700, color: C.green),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

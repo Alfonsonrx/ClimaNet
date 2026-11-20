@@ -31,10 +31,9 @@ class MqttLink {
       if (_client == c) store.onDisconnected('$e');
       return;
     }
-    for (final t in store.topics) {
-      if (t.dir != TopicDir.sub) continue;
-      c.subscribe(t.name, MqttQos.atMostOnce);
-      store.onSubscribed(t.name);
+    for (final n in store.subscribedNames) {
+      c.subscribe(n, MqttQos.atMostOnce);
+      store.onSubscribed(n);
     }
     c.updates!.listen((batch) {
       for (final m in batch) {
@@ -42,6 +41,19 @@ class MqttLink {
         store.onMessage(m.topic, utf8.decode(msg.payload.message, allowMalformed: true));
       }
     });
+  }
+
+  void resubscribe(List<String> drop, List<String> add) {
+    final c = _client;
+    if (c == null || c.connectionStatus?.state != MqttConnectionState.connected) return;
+    for (final n in drop) {
+      c.unsubscribe(n);
+      store.onUnsubscribed(n);
+    }
+    for (final n in add) {
+      c.subscribe(n, MqttQos.atMostOnce);
+      store.onSubscribed(n);
+    }
   }
 
   void disconnect() {
