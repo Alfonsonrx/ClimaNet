@@ -65,10 +65,9 @@ class _ConexionScreenState extends State<ConexionScreen> {
       ];
       return ScreenBody(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 12), // 010 D4
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: TwoColumns( // 010 FR-3.e, spec D8
           spacing: 12,
-          children: [
+          top: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
@@ -83,6 +82,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
                 ),
               ],
             ),
+          ],
+          left: [
             AppCard(
               radius: 22,
               child: Column(
@@ -186,6 +187,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
               ),
               _FieldRow('Client ID', clientId),
             ]),
+          ],
+          right: [
             _Section('TÓPICOS', trailing: _EditLink(store: s), [
               for (final t in s.topics)
                 SizedBox(

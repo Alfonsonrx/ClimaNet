@@ -52,6 +52,14 @@ List<Rect> compuertaBlocks(WidgetTester tester) => [
       cardOf(tester, find.text('Sin actividad reciente')),
     ];
 
+/// Conexión blocks: the connection card, SERVIDOR's header and card, TÓPICOS' header.
+List<Rect> conexionBlocks(WidgetTester tester) => [
+      cardOf(tester, find.text('Desconectado')),
+      tester.getRect(find.text('SERVIDOR')),
+      cardOf(tester, find.text('Broker')),
+      tester.getRect(find.text('TÓPICOS')),
+    ];
+
 void main() {
   testWidgets('010 FR-3.a compact and medium: the Original Panel is one column in today\'s order', (tester) async {
     for (final w in [390.0, 768.0, 899.0]) {
@@ -205,6 +213,40 @@ void main() {
       arm = scene();
       expect(arm.width, 360, reason: '$w');
       expect(arm.center.dx, closeTo(card.center.dx, 0.01), reason: '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-3.a compact and medium: Original Conexión is one column in today\'s order', (tester) async {
+    for (final w in [390.0, 768.0]) {
+      await pumpOriginal(tester, w);
+      await tab(tester, 'Conexión');
+      final [card, servidor, fields, topicos] = conexionBlocks(tester);
+      expect(servidor.top, greaterThan(card.bottom), reason: '$w');
+      expect(topicos.top, greaterThan(fields.bottom), reason: '$w');
+      expect(fields.left, card.left, reason: '$w');
+      expect(topicos.left, servidor.left, reason: '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-3.e expanded: Original Conexión card and SERVIDOR left, TÓPICOS right; no Transporte or Ruta', (tester) async {
+    for (final w in [1280.0, 1920.0]) {
+      await pumpOriginal(tester, w);
+      await tab(tester, 'Conexión');
+      final [card, servidor, fields, topicos] = conexionBlocks(tester);
+      expect(servidor.top, greaterThan(card.bottom), reason: '$w');
+      expect(fields.left, card.left, reason: '$w');
+      expect(fields.right, card.right, reason: '$w');
+      expect(topicos.left, greaterThan(card.right), reason: '$w');
+      expect(topicos.top, lessThan(card.top + 44), reason: '$w TÓPICOS starts the right column');
+      expect(tester.getRect(find.text('El mismo broker que usa la estación')).bottom, lessThan(card.top), reason: '$w');
+      expect(find.text('Transporte'), findsNothing);
+      expect(find.text('Ruta'), findsNothing);
+      for (final f in ['Broker', 'Puerto', 'Client ID']) {
+        expect(find.text(f), findsOneWidget, reason: f);
+      }
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     }
   });
