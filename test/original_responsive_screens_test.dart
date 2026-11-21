@@ -60,6 +60,14 @@ List<Rect> conexionBlocks(WidgetTester tester) => [
       tester.getRect(find.text('TÓPICOS')),
     ];
 
+Future<void> openEditor(WidgetTester tester, double w) async {
+  await pumpOriginal(tester, w);
+  await tab(tester, 'Conexión');
+  await tester.tap(find.text('Editar'));
+  await tester.pumpAndSettle();
+  expect(find.text('Tópicos MQTT'), findsOneWidget);
+}
+
 void main() {
   testWidgets('010 FR-3.a compact and medium: the Original Panel is one column in today\'s order', (tester) async {
     for (final w in [390.0, 768.0, 899.0]) {
@@ -247,6 +255,44 @@ void main() {
         expect(find.text(f), findsOneWidget, reason: f);
       }
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-3.f the Original topic editor: one column, at most 720 wide and centred from medium', (tester) async {
+    await openEditor(tester, 390);
+    var col = cardOf(tester, find.text('Prefijo base'));
+    expect(col.left, 20);
+    expect(col.width, 390 - 40);
+    await tester.pumpWidget(const SizedBox());
+    for (final w in [768.0, 1280.0, 1920.0]) {
+      await openEditor(tester, w);
+      col = cardOf(tester, find.text('Prefijo base'));
+      expect(col.width, 720, reason: '$w');
+      expect(col.center.dx, w / 2, reason: '$w');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-3.g the editor bottom bar spans the window, its content the column width', (tester) async {
+    Rect save() => tester.getRect(find.ancestor(of: find.text('Guardar y resuscribir'), matching: find.byType(FilledButton)));
+    Rect restore() => tester.getRect(find.ancestor(of: find.text('Restaurar'), matching: find.byType(OutlinedButton)));
+    Rect bar() => tester.getRect(find
+        .ancestor(of: find.text('Restaurar'), matching: find.byWidgetPredicate((w) => w is Container && w.decoration != null))
+        .first);
+    await openEditor(tester, 390);
+    expect(bar().width, 390);
+    expect(restore().left, 20);
+    expect(save().right, 370);
+    await tester.pumpWidget(const SizedBox());
+    for (final w in [768.0, 1920.0]) {
+      await openEditor(tester, w);
+      final col = cardOf(tester, find.text('Prefijo base'));
+      expect(bar().width, w, reason: '$w');
+      expect(restore().left, col.left, reason: '$w');
+      expect(save().right, col.right, reason: '$w');
+      expect(save().right - restore().left, 720, reason: '$w');
       await tester.pumpWidget(const SizedBox());
     }
   });

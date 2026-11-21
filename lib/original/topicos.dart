@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../layout.dart';
 import '../store.dart';
 import '../topics.dart';
 import 'theme.dart';
@@ -140,7 +141,8 @@ class _TopicosScreenState extends State<TopicosScreen> {
       body: SafeArea(
         child: Column(children: [
           Expanded(
-            child: SingleChildScrollView(
+            child: ScreenBody(
+              maxWidth: 720, // 010 FR-3.f: one column from medium up
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,43 +198,49 @@ class _TopicosScreenState extends State<TopicosScreen> {
               color: Colors.white,
               border: Border(top: BorderSide(color: O.border)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
-              Semantics(liveRegion: true, child: Text(text, style: inter(12, weight: FontWeight.w500, color: color))),
-              Row(spacing: 10, children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: reset,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      backgroundColor: Colors.white,
-                      foregroundColor: O.ink,
-                      side: const BorderSide(color: O.outlineBtn),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      textStyle: inter(14, weight: FontWeight.w600),
+            // 010 FR-3.g: the white band spans the window; its content lines up with the column (plan D5).
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: sizeClass(context) == SizeClass.compact ? double.infinity : 720),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
+                  Semantics(liveRegion: true, child: Text(text, style: inter(12, weight: FontWeight.w500, color: color))),
+                  Row(spacing: 10, children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: reset,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          backgroundColor: Colors.white,
+                          foregroundColor: O.ink,
+                          side: const BorderSide(color: O.outlineBtn),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          textStyle: inter(14, weight: FontWeight.w600),
+                        ),
+                        child: const Text('Restaurar'),
+                      ),
                     ),
-                    child: const Text('Restaurar'),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: canSave ? save : null,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      backgroundColor: O.action,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: _disabled,
-                      disabledForegroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      textStyle: inter(14, weight: FontWeight.w600),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: canSave ? save : null,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          backgroundColor: O.action,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: _disabled,
+                          disabledForegroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          textStyle: inter(14, weight: FontWeight.w600),
+                        ),
+                        child: const Text('Guardar y resuscribir'),
+                      ),
                     ),
-                    child: const Text('Guardar y resuscribir'),
-                  ),
-                ),
-              ]),
-            ]),
+                  ]),
+                ]),
+              ),
+            ),
           ),
         ]),
       ),
