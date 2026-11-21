@@ -21,12 +21,16 @@ double? maxContentWidth(SizeClass c) => switch (c) {
 /// Every Tech screen's scroll view: it spans the whole area so the wheel works anywhere (FR-2.g);
 /// the cap sits inside it (plan D3).
 class ScreenBody extends StatelessWidget {
-  const ScreenBody({super.key, required this.child});
+  const ScreenBody({super.key, required this.child, this.maxWidth});
   final Widget child;
+
+  /// From medium up, this cap instead of the class's (the topic editor stays one 720 px column, FR-3.f).
+  final double? maxWidth;
 
   @override
   Widget build(BuildContext context) {
-    final max = maxContentWidth(sizeClass(context));
+    final cls = sizeClass(context);
+    final max = cls == SizeClass.compact ? null : maxWidth ?? maxContentWidth(cls);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Center(child: SizedBox(width: max ?? double.infinity, child: child)),

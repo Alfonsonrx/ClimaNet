@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../layout.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../topics.dart';
@@ -89,8 +90,8 @@ class _TopicosScreenState extends State<TopicosScreen> {
           children: [
             _Header(),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              child: ScreenBody(
+                maxWidth: 720, // 009 FR-3.f: one column from medium up
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16,

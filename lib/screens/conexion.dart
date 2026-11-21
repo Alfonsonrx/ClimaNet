@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart';
+import '../layout.dart';
 import '../persist.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -75,16 +76,16 @@ class _ConexionScreenState extends State<ConexionScreen> {
           : connecting
           ? ('◌ CONECTANDO…', C.muted)
           : ('● DESCONECTADO', C.red);
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: [
-            const TitleBlock(
+      final lines = sizeClass(context) == SizeClass.expanded ? 20 : 10; // 009 FR-4.d
+      return ScreenBody(
+        child: TwoColumns(
+          top: const [
+            TitleBlock(
               comment: 'mismo broker que la estación',
               title: 'CONEXIÓN_MQTT',
             ),
+          ],
+          left: [
             TermBox(
               legend: '[ESTADO]',
               child: Column(
@@ -182,6 +183,8 @@ class _ConexionScreenState extends State<ConexionScreen> {
                 ],
               ),
             ),
+          ],
+          right: [
             TermBox(
               legend: '[TERMINAL]',
               legendColor: C.muted,
@@ -192,7 +195,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
                 spacing: 3,
                 children: [
                   for (final l in s.log.skip(
-                    s.log.length > 10 ? s.log.length - 10 : 0,
+                    s.log.length > lines ? s.log.length - lines : 0,
                   ))
                     _LogRow(l),
                   _TermRow(

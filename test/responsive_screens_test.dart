@@ -200,4 +200,50 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets('009 FR-3.a Conexión at 390 and 768: one column in today\'s order', (tester) async {
+    for (final w in [390.0, 768.0]) {
+      await pumpApp(tester, w, tab: 3);
+      expectOneColumn(tester, ['[ESTADO]', '[CONFIG]', '[TERMINAL]'], '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-3.e Conexión at 1280 and 1920: [ESTADO] [CONFIG] left, [TERMINAL] right, title across', (tester) async {
+    for (final w in [1280.0, 1920.0]) {
+      await pumpApp(tester, w, tab: 3);
+      expectSideBySide(tester, '[ESTADO]', '[TERMINAL]');
+      expectUnder(tester, '[ESTADO]', '[CONFIG]');
+      expect(tester.getRect(find.text('CONEXIÓN_MQTT')).bottom, lessThan(box(tester, '[ESTADO]').top));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-4.d [TERMINAL] shows the newest 20 lines at expanded, 10 below', (tester) async {
+    for (final (w, n) in [(1280.0, 20), (768.0, 10), (390.0, 10)]) {
+      final store = await pumpApp(tester, w, tab: 3);
+      for (var i = 0; i < 60; i++) {
+        store.onSubscribed('x${i.toString().padLeft(2, '0')}');
+      }
+      await tester.pump();
+      Finder line(int i) => find.textContaining('x${i.toString().padLeft(2, '0')}', findRichText: true);
+      for (var i = 0; i < 60; i++) {
+        expect(line(i), i >= 60 - n ? findsOneWidget : findsNothing, reason: 'line $i at $w');
+      }
+      expect(tester.getRect(line(59)).top, greaterThan(tester.getRect(line(60 - n)).top));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-3.f the topic editor: one column, at most 720 wide and centred from medium up', (tester) async {
+    for (final (w, width) in [(1920.0, 720.0), (768.0, 720.0), (390.0, 358.0)]) {
+      await pumpApp(tester, w, tab: 3);
+      await tester.tap(find.bySemanticsLabel('Editar tópicos'));
+      await tester.pumpAndSettle();
+      final prefix = box(tester, '[PREFIX]');
+      expect(prefix.width, width, reason: '$w');
+      expect(prefix.center.dx, w / 2, reason: '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }
