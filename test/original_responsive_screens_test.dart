@@ -1,7 +1,6 @@
 import 'package:climanet/original/theme.dart';
 import 'package:climanet/original/widgets.dart';
 import 'package:climanet/store.dart';
-import 'package:climanet/topics.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
