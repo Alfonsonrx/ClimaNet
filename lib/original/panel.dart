@@ -5,6 +5,7 @@ import '../layout.dart';
 import '../persist.dart' show AppStyle;
 import '../readings.dart';
 import '../store.dart';
+import '../widgets.dart' show ClickDetector;
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -316,8 +317,7 @@ class _GateCard extends StatelessWidget {
             button: true,
             label: 'Detalle',
             excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: ClickDetector( // 010 FR-5.a
               onTap: () => goTo(2),
               child: Container(
                 height: 44,

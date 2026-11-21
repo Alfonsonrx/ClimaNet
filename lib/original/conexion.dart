@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../format.dart';
 import '../layout.dart';
 import '../store.dart';
+import '../widgets.dart' show ClickDetector;
 import '../topics.dart' show TopicKeyInfo;
 import 'theme.dart';
 import 'topicos.dart';
@@ -46,6 +47,11 @@ class _ConexionScreenState extends State<ConexionScreen> {
       brokerError = r.brokerError;
       portError = r.portError;
     });
+  }
+
+  // 010 FR-5.b–c: Enter connects as "Conectar" does, only while disconnected.
+  void enter() {
+    if (widget.store.conn == ConnState.disconnected) connect();
   }
 
   @override
@@ -178,14 +184,15 @@ class _ConexionScreenState extends State<ConexionScreen> {
               ),
             ),
             _Section('SERVIDOR', [
-              _FieldRow('Broker', broker, error: brokerError),
+              _FieldRow('Broker', broker, error: brokerError, onSubmit: enter),
               _FieldRow(
                 'Puerto',
                 port,
                 error: portError,
                 type: TextInputType.number,
+                onSubmit: enter,
               ),
-              _FieldRow('Client ID', clientId),
+              _FieldRow('Client ID', clientId, onSubmit: enter),
             ]),
           ],
           right: [
@@ -273,11 +280,14 @@ class _Section extends StatelessWidget {
 }
 
 class _FieldRow extends StatelessWidget {
-  const _FieldRow(this.label, this.controller, {this.error, this.type});
+  const _FieldRow(this.label, this.controller, {this.error, this.type, this.onSubmit});
   final String label;
   final TextEditingController controller;
   final String? error;
   final TextInputType? type;
+
+  /// Enter in the field (010 FR-5.b–c).
+  final VoidCallback? onSubmit;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -295,6 +305,7 @@ class _FieldRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               keyboardType: type,
+              onSubmitted: (_) => onSubmit?.call(),
               textAlign: TextAlign.right,
               style: inter(14, color: O.ink),
               decoration: InputDecoration(
@@ -347,8 +358,7 @@ class _EditLink extends StatelessWidget {
     button: true,
     label: 'Editar',
     excludeSemantics: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: ClickDetector( // 010 FR-5.a
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => TopicosScreen(store: store)),
       ),

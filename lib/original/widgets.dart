@@ -56,7 +56,9 @@ class PillSegmented<T> extends StatelessWidget {
           for (final (value, text) in options)
             Expanded(
               // The 36 px pill sits inside a 44 px hit area (the track's 4 px padding is hittable).
-              child: GestureDetector(
+              child: MouseRegion( // 010 FR-5.a: the pointing hand only while it can be tapped
+                cursor: onChanged == null ? MouseCursor.defer : SystemMouseCursors.click,
+                child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onChanged == null
                     ? null
@@ -93,6 +95,7 @@ class PillSegmented<T> extends StatelessWidget {
                   ),
                 ),
               ),
+              ),
             ),
         ],
       ),
@@ -114,7 +117,9 @@ class StatusPill extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => MouseRegion( // 010 FR-5.a
+        cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         // 44 px hit area around the 40 px visual pill.
@@ -153,6 +158,7 @@ class StatusPill extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       );
 }

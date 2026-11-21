@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../layout.dart';
 import '../store.dart';
+import '../widgets.dart' show ClickDetector;
 import '../topics.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -154,8 +155,7 @@ class _TopicosScreenState extends State<TopicosScreen> {
                       button: true,
                       label: '‹ Conexión',
                       excludeSemantics: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      child: ClickDetector( // 010 FR-5.a
                         onTap: () => Navigator.of(context).maybePop(),
                         child: Container(
                           height: 44,
