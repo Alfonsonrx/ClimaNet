@@ -462,6 +462,8 @@ class _AxisPainter extends CustomPainter {
   bool shouldRepaint(_AxisPainter old) => old.points != points || old.color != color;
 }
 
+Widget _click(Widget child) => MouseRegion(cursor: SystemMouseCursors.click, child: child);
+
 /// 010 FR-2.b–c: the four tabs on the left from medium up, the bottom bar's icons and labels (spec D7).
 class OriginalRail extends StatelessWidget {
   const OriginalRail({super.key, required this.index, required this.onTap});
@@ -475,11 +477,15 @@ class OriginalRail extends StatelessWidget {
         child: NavigationRail(
           selectedIndex: index,
           onDestinationSelected: onTap,
-          destinations: const [
-            NavigationRailDestination(icon: Icon(Icons.dashboard_outlined), label: Text('Panel')),
-            NavigationRailDestination(icon: Icon(Icons.show_chart), label: Text('Historial')),
-            NavigationRailDestination(icon: GateIcon(size: 20), label: Text('Compuerta')),
-            NavigationRailDestination(icon: Icon(Icons.wifi), label: Text('Conexión')),
+          destinations: [
+            for (final (icon, label) in const [
+              (Icon(Icons.dashboard_outlined), 'Panel'),
+              (Icon(Icons.show_chart), 'Historial'),
+              (GateIcon(size: 20), 'Compuerta'),
+              (Icon(Icons.wifi), 'Conexión'),
+            ])
+              // The rail's ink response gives no pointing hand, so each tab sets it (010 FR-5.a).
+              NavigationRailDestination(icon: _click(icon), label: _click(Text(label))),
           ],
         ),
       );

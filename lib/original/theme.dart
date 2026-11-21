@@ -72,6 +72,10 @@ ThemeData originalTheme() => ThemeData(
         selectedIconTheme: const IconThemeData(size: 20, color: O.primary),
         unselectedIconTheme: const IconThemeData(size: 20, color: O.muted),
       ),
+      // 010 FR-5.a: Material buttons point only on the web (adaptiveClickable); the hand on every target.
+      textButtonTheme: const TextButtonThemeData(style: ButtonStyle(mouseCursor: WidgetStateMouseCursor.clickable)),
+      filledButtonTheme: const FilledButtonThemeData(style: ButtonStyle(mouseCursor: WidgetStateMouseCursor.clickable)),
+      outlinedButtonTheme: const OutlinedButtonThemeData(style: ButtonStyle(mouseCursor: WidgetStateMouseCursor.clickable)),
       sliderTheme: const SliderThemeData(
         activeTrackColor: O.action,
         thumbColor: O.action,

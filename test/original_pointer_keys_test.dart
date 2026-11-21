@@ -72,6 +72,31 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('010 FR-5.a Original: the compact bottom bar tabs and the editor buttons point too', (tester) async {
+    await _pumpApp(tester);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pump();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    Future<MouseCursor> over(Finder f) async {
+      await mouse.moveTo(tester.getCenter(f));
+      await tester.pump();
+      return RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1)!;
+    }
+
+    expect(await over(find.descendant(of: find.byType(NavigationBar), matching: find.text('Historial'))),
+        SystemMouseCursors.click, reason: 'a bottom bar tab');
+    await tab(tester, 'Conexión');
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+    expect(await over(find.text('Restaurar')), SystemMouseCursors.click, reason: 'an outlined button');
+    await tester.enterText(find.byKey(const ValueKey('field-prefix')), 'casa/');
+    await tester.pump();
+    expect(await over(find.text('Guardar y resuscribir')), SystemMouseCursors.click, reason: 'a filled button');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('010 FR-5.a Original: a disabled pill shows no pointing hand', (tester) async {
     await _pumpApp(tester);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);

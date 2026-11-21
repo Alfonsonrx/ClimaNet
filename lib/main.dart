@@ -129,16 +129,23 @@ Widget _techRail(int index, ValueChanged<int> goTo) => TermNav(index: index, onT
 Widget _originalRail(int index, ValueChanged<int> goTo) => OriginalRail(index: index, onTap: goTo);
 
 // 001 FR-2.a at the tag (007 FR-2.a).
-Widget _originalNav(int index, ValueChanged<int> goTo) => NavigationBar(
-      selectedIndex: index,
-      onDestinationSelected: goTo,
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Panel'),
-        NavigationDestination(icon: Icon(Icons.show_chart), label: 'Historial'),
-        NavigationDestination(icon: GateIcon(size: 20), label: 'Compuerta'),
-        NavigationDestination(icon: Icon(Icons.wifi), label: 'Conexión'),
-      ],
-    );
+// 010 FR-5.a: its tabs' ink regions point only on the web and the innermost region wins, so a
+// see-through region on top gives the four tabs, which fill the bar, the pointing hand; taps pass through.
+Widget _originalNav(int index, ValueChanged<int> goTo) => Stack(children: [
+      NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: goTo,
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Panel'),
+          NavigationDestination(icon: Icon(Icons.show_chart), label: 'Historial'),
+          NavigationDestination(icon: GateIcon(size: 20), label: 'Compuerta'),
+          NavigationDestination(icon: Icon(Icons.wifi), label: 'Conexión'),
+        ],
+      ),
+      const Positioned.fill(
+        child: MouseRegion(cursor: SystemMouseCursors.click, hitTestBehavior: HitTestBehavior.translucent),
+      ),
+    ]);
 
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.screens, this.top, this.nav = _techNav, this.rail});
