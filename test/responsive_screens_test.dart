@@ -180,4 +180,24 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets('009 FR-3.a Compuerta at 390 and 768: one column in today\'s order', (tester) async {
+    for (final w in [390.0, 768.0]) {
+      await pumpApp(tester, w, tab: 2);
+      expectOneColumn(tester, ['[SERVO] estado', '[MODO]', '[UMBRAL]', '[EVENTOS]'], '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-3.d Compuerta at 1280 and 1920: [SERVO] [MODO] left, [UMBRAL] [EVENTOS] right, title across', (tester) async {
+    for (final w in [1280.0, 1920.0]) {
+      await pumpApp(tester, w, tab: 2);
+      expectSideBySide(tester, '[SERVO] estado', '[UMBRAL]');
+      expectUnder(tester, '[SERVO] estado', '[MODO]');
+      expectUnder(tester, '[UMBRAL]', '[EVENTOS]');
+      final title = tester.getRect(find.descendant(of: find.byType(IndexedStack), matching: find.text('COMPUERTA')));
+      expect(title.bottom, lessThan(box(tester, '[SERVO] estado').top));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }

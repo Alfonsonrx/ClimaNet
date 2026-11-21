@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../format.dart';
 import '../gate.dart';
+import '../layout.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -26,13 +27,10 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
           final open = s.gateOpen;
           final thr = drag?.round() ?? s.threshold;
           final manual = s.mode == GateMode.manual;
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
-                const TitleBlock(comment: 'servomotor controlado por distancia', title: 'COMPUERTA'),
+          return ScreenBody(
+            child: TwoColumns(
+              top: const [TitleBlock(comment: 'servomotor controlado por distancia', title: 'COMPUERTA')],
+              left: [
                 TermBox(
                   legend: '[SERVO] estado',
                   child: Column(
@@ -103,6 +101,8 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
                     ],
                   ),
                 ),
+              ],
+              right: [
                 TermBox(
                   legend: '[UMBRAL]',
                   legendColor: C.purple,
