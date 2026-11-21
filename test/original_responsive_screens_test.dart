@@ -295,4 +295,59 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
+
+  testWidgets('010 FR-4.d Original titles, card labels and the temperature draw at one size at 390 and 1920', (tester) async {
+    Future<List<double>> heights(double w) async {
+      final s = await pumpOriginal(tester, w);
+      await seed(tester, s);
+      final r = [
+        tester.getRect(find.text('Panel en vivo')).height,
+        tester.getRect(find.text('Humedad')).height,
+        tester.getRect(find.text('24.8')).height,
+        tester.getRect(find.text('Mín').first).height,
+      ];
+      await tab(tester, 'Conexión');
+      r.add(tester.getRect(find.text('Broker')).height);
+      r.add(tester.getRect(find.text('SERVIDOR')).height);
+      await tester.pumpWidget(const SizedBox());
+      return r;
+    }
+
+    expect(await heights(1920), await heights(390));
+  });
+
+  testWidgets('010 FR-4.e at 130 % text, every Original screen and the editor at 390, 768, 1280, 1920 has no overflow', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final w in [390.0, 768.0, 1280.0, 1920.0]) {
+      final s = await pumpOriginal(tester, w);
+      final now = DateTime.now();
+      for (var k = 0; k < 24 * 6; k++) {
+        s.history.add(now.subtract(Duration(minutes: 10 * k)), temp: 23 - k / 100, hum: 74 - k / 20, counted: true);
+      }
+      for (final (k, p) in [
+        (TopicKey.temp, '-12.5'),
+        (TopicKey.hum, '100'),
+        (TopicKey.dist, '400'),
+        (TopicKey.modo, 'manual'),
+        (TopicKey.angulo, '180'),
+        (TopicKey.estado, 'Abierto'),
+        (TopicKey.estado, 'Cerrado'),
+        (TopicKey.estado, 'Abierto'),
+      ]) {
+        s.onMessage(s.topicSet.full(k), p);
+      }
+      await tester.pump();
+      expect(MediaQuery.textScalerOf(tester.element(find.text('Panel en vivo'))).scale(10), closeTo(13, 1e-9));
+      expect(tester.takeException(), isNull, reason: 'Panel at $w');
+      for (final t in ['Historial', 'Compuerta', 'Conexión']) {
+        await tab(tester, t);
+        expect(tester.takeException(), isNull, reason: '$t at $w');
+      }
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'topic editor at $w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 }

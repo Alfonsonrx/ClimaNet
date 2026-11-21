@@ -1,4 +1,6 @@
+import 'package:climanet/history.dart';
 import 'package:climanet/original/widgets.dart';
+import 'package:climanet/widgets.dart' show TermNav;
 import 'package:climanet/persist.dart';
 import 'package:climanet/store.dart';
 import 'package:flutter/foundation.dart';
@@ -6,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'original_fonts.dart';
-import 'responsive_shell_test.dart' show pumpApp;
+import 'responsive_shell_test.dart' show pumpApp, resize;
 
 const _heights = {390: 844.0, 768: 1024.0, 1280: 800.0, 1920: 1080.0};
 
@@ -115,6 +117,64 @@ void main() {
     await tab(tester, 'Conexión');
     expect(tester.getRect(find.ancestor(of: find.text('Conexión MQTT'), matching: find.byType(SizedBox)).first).width,
         1280 - 80 - 40);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('010 FR-1.c, FR-1.d resizing the Original 390 → 768 → 1280 → 1920 → 390 keeps tab, range, field and editor', (tester) async {
+    await pumpOriginal(tester, 390);
+    await tab(tester, 'Historial');
+    await tester.tap(find.text('7 días'));
+    await tester.pump();
+    await tab(tester, 'Conexión');
+    Finder broker() => find.descendant(of: find.byType(IndexedStack), matching: find.byType(TextField)).first;
+    await tester.enterText(broker(), 'b2.example.com');
+    await tester.pump();
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+    final prefix = find.byKey(const ValueKey('field-prefix'));
+    await tester.enterText(prefix, 'casa/');
+    await tester.pump();
+    for (final w in [768.0, 1280.0, 1920.0, 390.0]) {
+      await resize(tester, w);
+      expect(tester.takeException(), isNull, reason: '$w');
+      expect(find.text('Tópicos MQTT'), findsOneWidget, reason: '$w');
+      expect(tester.widget<TextField>(prefix).controller!.text, 'casa/', reason: '$w');
+      expect(find.textContaining('sin guardar'), findsOneWidget, reason: '$w');
+    }
+    await tester.tap(find.text('‹ Conexión'));
+    await tester.pumpAndSettle();
+    for (final w in [768.0, 1280.0, 1920.0, 390.0]) {
+      await resize(tester, w);
+      expect(tester.takeException(), isNull, reason: '$w');
+      expect(find.byType(NavigationRail), w < 600 ? findsNothing : findsOneWidget, reason: '$w');
+      expect(find.text('Conexión MQTT'), findsOneWidget, reason: '$w tab kept');
+      expect(tester.widget<TextField>(broker()).controller!.text, 'b2.example.com', reason: '$w');
+      final c = card(tester), topicos = tester.getRect(find.text('TÓPICOS'));
+      expect(topicos.left > c.right, w >= 900, reason: 'two columns only from 900, at $w');
+    }
+    await tab(tester, 'Historial');
+    expect(tester.widget<PillSegmented<HistRange>>(find.byType(PillSegmented<HistRange>)).selected, HistRange.d7);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('010 FR-1.e switching style at 1280 shows the new style\'s wide layout on the same tab', (tester) async {
+    await loadOriginalFonts();
+    final store = await pumpApp(tester, 1280, height: 800);
+    await tester.tap(find.text('COMPUERTA'));
+    await tester.pump();
+    store.setStyle(AppStyle.original);
+    await tester.pumpAndSettle();
+    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 2);
+    expect(find.byType(TermNav), findsNothing);
+    final estado = tester.getRect(find.ancestor(of: find.text('Estado actual'), matching: find.byType(AppCard)).first);
+    final dist = tester.getRect(find.ancestor(of: find.text('Distancia de apertura'), matching: find.byType(AppCard)).first);
+    expect(dist.top, estado.top, reason: 'two columns');
+    store.setStyle(AppStyle.tech);
+    await tester.pumpAndSettle();
+    final nav = tester.widget<TermNav>(find.byType(TermNav));
+    expect(nav.axis, Axis.vertical);
+    expect(nav.index, 2);
+    expect(find.byType(NavigationRail), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 }
