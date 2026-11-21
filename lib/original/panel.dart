@@ -32,10 +32,9 @@ class PanelScreen extends StatelessWidget {
           final stats = hourStats(s.lastHour, now);
           return ScreenBody(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 12), // 010 D4
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: TwoColumns( // 010 FR-3.b
               spacing: 12,
-              children: [
+              top: [
                 Row(spacing: 12, children: [
                   const IconTile(icon: Icon(Icons.thermostat), bg: O.primary, fg: O.lime, size: 42, radius: 13),
                   Expanded(
@@ -61,6 +60,8 @@ class PanelScreen extends StatelessWidget {
                       Flexible(child: Text('Actualizado ${hhmmss(at)}', style: inter(12, color: O.muted))),
                   ],
                 ),
+              ],
+              left: [
                 _TempHero(temp: s.temp, stats: stats, points: sparkPoints(s.lastHour, now)),
                 IntrinsicHeight(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
@@ -68,6 +69,8 @@ class PanelScreen extends StatelessWidget {
                     Expanded(child: _DistCard(dist: s.dist, threshold: s.threshold)),
                   ]),
                 ),
+              ],
+              right: [
                 _GateCard(store: s, goTo: goTo),
                 AppCard( // 007 FR-1.a, D6
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [

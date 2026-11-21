@@ -1,5 +1,6 @@
 import 'package:climanet/original/widgets.dart';
 import 'package:climanet/persist.dart';
+import 'package:climanet/store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,9 +11,9 @@ import 'responsive_shell_test.dart' show pumpApp;
 const _heights = {390: 844.0, 768: 1024.0, 1280: 800.0, 1920: 1080.0};
 
 /// The whole app in the Original style at [width] (plan §5), with the bundled fonts.
-Future<void> pumpOriginal(WidgetTester tester, double width) async {
+Future<ClimaStore> pumpOriginal(WidgetTester tester, double width, {double? height}) async {
   await loadOriginalFonts();
-  await pumpApp(tester, width, height: _heights[width.round()] ?? 844, style: AppStyle.original);
+  return pumpApp(tester, width, height: height ?? _heights[width.round()] ?? 844, style: AppStyle.original);
 }
 
 Future<void> tab(WidgetTester tester, String label) async {
