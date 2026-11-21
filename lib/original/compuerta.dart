@@ -29,14 +29,15 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
           final objeto = 'Objeto a ${s.dist ?? oDash} cm';
           return ScreenBody(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 12), // 010 D4
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: TwoColumns( // 010 FR-3.d
               spacing: 12,
-              children: [
+              top: [
                 Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
                   Text('Compuerta', style: grotesk(26, letterSpacing: -0.52, color: O.ink)),
                   Text('Servomotor controlado por distancia', style: inter(13, color: O.muted)),
                 ]),
+              ],
+              left: [
                 AppCard(
                   radius: 22,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
@@ -92,6 +93,8 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
                       ),
                   ]),
                 ),
+              ],
+              right: [
                 AppCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Row(children: [

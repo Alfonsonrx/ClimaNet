@@ -16,8 +16,10 @@ Future<ClimaStore> pumpOriginal(WidgetTester tester, double width, {double? heig
   return pumpApp(tester, width, height: height ?? _heights[width.round()] ?? 844, style: AppStyle.original);
 }
 
+/// Taps [label] on the bottom bar or the rail, whichever is shown.
 Future<void> tab(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label).last);
+  final nav = find.byWidgetPredicate((w) => w is NavigationBar || w is NavigationRail);
+  await tester.tap(find.descendant(of: nav, matching: find.text(label)));
   await tester.pump();
 }
 

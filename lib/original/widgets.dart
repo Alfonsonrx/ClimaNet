@@ -304,8 +304,17 @@ class GateArm extends StatelessWidget {
   final bool open;
   final bool object;
 
+  /// From medium up the scene stops here and centres, so the object stays within the arm's reach (010 D5).
+  static const maxWidth = 360.0;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final scene = _scene();
+    if (sizeClass(context) == SizeClass.compact) return scene;
+    return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: maxWidth), child: scene)); // FR-4.c
+  }
+
+  Widget _scene() => Semantics(
         label: open ? 'Barrera levantada' : 'Barrera baja',
         child: Container(
           height: 116,

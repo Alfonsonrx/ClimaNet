@@ -43,6 +43,15 @@ List<Rect> historialBlocks(WidgetTester tester) => [
       cardOf(tester, find.byType(AxisChart).last),
     ];
 
+/// Compuerta blocks top to bottom in today's order: estado, mode, distancia, actividad, its list.
+List<Rect> compuertaBlocks(WidgetTester tester) => [
+      cardOf(tester, find.text('Estado actual')),
+      cardOf(tester, find.text('Automático')),
+      cardOf(tester, find.text('Distancia de apertura')),
+      tester.getRect(find.text('Actividad reciente')),
+      cardOf(tester, find.text('Sin actividad reciente')),
+    ];
+
 void main() {
   testWidgets('010 FR-3.a compact and medium: the Original Panel is one column in today\'s order', (tester) async {
     for (final w in [390.0, 768.0, 899.0]) {
@@ -144,6 +153,58 @@ void main() {
         expect(spark.height, 96);
       }
       if (w == 900) expect(chart.height, inExclusiveRange(106, 159));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-3.a compact and medium: Original Compuerta is one column in today\'s order', (tester) async {
+    for (final w in [390.0, 768.0]) {
+      await pumpOriginal(tester, w);
+      await tab(tester, 'Compuerta');
+      final b = compuertaBlocks(tester);
+      for (var i = 1; i < b.length; i++) {
+        expect(b[i].top, greaterThan(b[i - 1].bottom), reason: '$w block $i');
+      }
+      expect(b[2].left, b[0].left, reason: '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-3.d expanded: Original Compuerta estado and mode left, distancia and actividad right', (tester) async {
+    for (final w in [1280.0, 1920.0]) {
+      await pumpOriginal(tester, w);
+      await tab(tester, 'Compuerta');
+      final [estado, mode, dist, act, list] = compuertaBlocks(tester);
+      expect(dist.top, estado.top, reason: '$w');
+      expect(dist.left - estado.right, 12, reason: '$w');
+      expect(mode.top, greaterThan(estado.bottom), reason: '$w');
+      expect(mode.left, estado.left, reason: '$w');
+      expect(act.top, greaterThan(dist.bottom), reason: '$w');
+      expect(act.left, greaterThan(estado.right), reason: '$w');
+      expect(list.top, greaterThan(act.bottom), reason: '$w');
+      expect(list.left, dist.left, reason: '$w');
+      expect(tester.getRect(find.text('Servomotor controlado por distancia')).bottom, lessThan(estado.top), reason: '$w title across');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('010 FR-4.c the barrier scene: card width on a phone, at most 360 and centred from medium', (tester) async {
+    await pumpOriginal(tester, 390);
+    await tab(tester, 'Compuerta');
+    var card = cardOf(tester, find.byType(GateArm));
+    // The scene is the drawing's box inside the `GateArm` widget.
+    Rect scene() => tester.getRect(find.descendant(of: find.byType(GateArm), matching: find.byType(Container)).first);
+    var arm = scene();
+    expect(arm.width, card.width - 34); // 16 padding + 1 border a side
+    await tester.pumpWidget(const SizedBox());
+    for (final w in [768.0, 1280.0, 1920.0]) {
+      await pumpOriginal(tester, w);
+      await tab(tester, 'Compuerta');
+      card = cardOf(tester, find.byType(GateArm));
+      arm = scene();
+      expect(arm.width, 360, reason: '$w');
+      expect(arm.center.dx, closeTo(card.center.dx, 0.01), reason: '$w');
       await tester.pumpWidget(const SizedBox());
     }
   });
