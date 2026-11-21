@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart';
+import '../layout.dart';
 import '../persist.dart' show AppStyle;
 import '../readings.dart';
 import '../store.dart';
@@ -29,8 +30,8 @@ class PanelScreen extends StatelessWidget {
           final at = s.lastMessageAt;
           final now = s.clock();
           final stats = hourStats(s.lastHour, now);
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          return ScreenBody(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12), // 010 D4
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,

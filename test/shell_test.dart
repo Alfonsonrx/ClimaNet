@@ -1,8 +1,6 @@
 import 'dart:io';
 
 import 'package:climanet/main.dart';
-import 'package:climanet/persist.dart';
-import 'package:climanet/store.dart';
 import 'package:climanet/theme.dart';
 import 'package:climanet/widgets.dart';
 import 'package:flutter/material.dart';
@@ -153,23 +151,6 @@ void main() {
       home: Shell(screens: (goTo) => List<Widget>.filled(4, const SizedBox.shrink())),
     ));
     expect(find.textContaining('top'), findsNothing);
-  });
-
-  testWidgets('001 FR-3.a content is 480 px wide and centred on a wide window', (tester) async {
-    // 009 replaces FR-3.a for Tech; the Original style keeps it at every width (009 FR-2.h, owner 2026-11-20).
-    _surface(tester, const Size(1200, 844));
-    await tester.pumpWidget(ClimaApp(
-      store: ClimaStore(
-        publish: (_, _, _) {},
-        connect: (_) {},
-        disconnect: () {},
-        saveSettings: (_) {},
-        settings: const Settings(broker: 'b.example.com', port: 1883, clientId: 'c', style: AppStyle.original),
-      ),
-    ));
-    expect(tester.getSize(find.byType(Scaffold)).width, 480);
-    expect(tester.getCenter(find.byType(Scaffold)).dx, 600);
-    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('001 FR-3.b a screen taller than the space above the bar scrolls', (tester) async {

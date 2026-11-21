@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../layout.dart';
 import '../store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -26,8 +27,8 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
           final manual = s.mode == GateMode.manual;
           final thr = drag?.round() ?? s.threshold;
           final objeto = 'Objeto a ${s.dist ?? oDash} cm';
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+          return ScreenBody(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 12), // 010 D4
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,

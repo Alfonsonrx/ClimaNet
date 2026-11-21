@@ -11,7 +11,7 @@ import 'original/conexion.dart' as o;
 import 'original/historial.dart' as o;
 import 'original/panel.dart' as o;
 import 'original/theme.dart' show grotesk, originalTheme;
-import 'original/widgets.dart' show GateIcon;
+import 'original/widgets.dart' show GateIcon, OriginalRail;
 import 'persist.dart';
 import 'screens/compuerta.dart';
 import 'screens/conexion.dart';
@@ -115,7 +115,7 @@ class _ClimaAppState extends State<ClimaApp> {
         screens: tech ? widget.screens : widget.originalScreens,
         top: tech ? widget.top : null,
         nav: tech ? _techNav : _originalNav,
-        sized: tech, // 009: Tech by size class; Original keeps 001 FR-3.a (009 FR-2.h)
+        rail: tech ? _techRail : _originalRail, // both by size class (009 FR-2, 010 FR-2)
       ),
     );
   }
@@ -123,6 +123,10 @@ class _ClimaAppState extends State<ClimaApp> {
 
 Widget _techNav(int index, ValueChanged<int> goTo) =>
     SafeArea(top: false, child: TermNav(index: index, onTap: goTo));
+
+Widget _techRail(int index, ValueChanged<int> goTo) => TermNav(index: index, onTap: goTo, axis: Axis.vertical);
+
+Widget _originalRail(int index, ValueChanged<int> goTo) => OriginalRail(index: index, onTap: goTo);
 
 // 001 FR-2.a at the tag (007 FR-2.a).
 Widget _originalNav(int index, ValueChanged<int> goTo) => NavigationBar(
@@ -137,13 +141,14 @@ Widget _originalNav(int index, ValueChanged<int> goTo) => NavigationBar(
     );
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.screens, this.top, this.nav = _techNav, this.sized = false});
+  const Shell({super.key, required this.screens, this.top, this.nav = _techNav, this.rail});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
   final Widget Function(int index, ValueChanged<int> goTo)? top;
   final Widget Function(int index, ValueChanged<int> goTo) nav;
 
-  /// true: laid out by size class (009 FR-2), the rail from medium up; false: 001 FR-3.a's 480 px column.
-  final bool sized;
+  /// From medium up, drawn on the left instead of [nav] (009 FR-2.b, 010 FR-2.b); under [top] when there
+  /// is one, else the full height. None: [nav] at the bottom at every width.
+  final Widget Function(int index, ValueChanged<int> goTo)? rail;
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -167,29 +172,22 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final stack = IndexedStack(key: _stack, index: index, children: screens);
-    final rail = widget.sized && sizeClass(context) != SizeClass.compact;
-    final scaffold = Scaffold(
+    final side = widget.rail != null && sizeClass(context) != SizeClass.compact;
+    return Scaffold(
       body: SafeArea(
         child: Column(children: [
           if (widget.top != null) widget.top!(index, goTo),
           Expanded(
-            child: rail
+            child: side
                 ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    TermNav(index: index, onTap: goTo, axis: Axis.vertical),
+                    widget.rail!(index, goTo),
                     Expanded(child: stack),
                   ])
                 : stack,
           ),
         ]),
       ),
-      bottomNavigationBar: rail ? null : widget.nav(index, goTo),
-    );
-    if (widget.sized) return scaffold;
-    return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: Center(
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: scaffold),
-      ),
+      bottomNavigationBar: side ? null : widget.nav(index, goTo),
     );
   }
 }

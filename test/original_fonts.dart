@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
 /// The bundled Inter, Space Grotesk and JetBrains Mono instead of the test font (a square glyph per
 /// character), so the Original rail and cards measure as on a device (010 plan §5, 009 T09).

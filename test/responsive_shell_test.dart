@@ -104,19 +104,6 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('009 FR-2.h Original keeps the 480 px column and its bottom bar at 1920; Tech gets the rail', (tester) async {
-    await pumpApp(tester, 1920, height: 1080, style: AppStyle.original);
-    expect(tester.getSize(find.byType(Scaffold)).width, 480);
-    expect(tester.getCenter(find.byType(Scaffold)).dx, 960);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(TermNav), findsNothing);
-    await tester.pumpWidget(const SizedBox());
-    await pumpApp(tester, 1920, height: 1080);
-    expect(nav(tester).axis, Axis.vertical);
-    expect(tester.getSize(find.byType(Scaffold)).width, 1920);
-    await tester.pumpWidget(const SizedBox());
-  });
-
   testWidgets('009 FR-1.b a width lays out the same on every target platform', (tester) async {
     Future<List<Object>> shape(double w) async {
       await pumpApp(tester, w);

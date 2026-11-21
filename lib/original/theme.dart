@@ -48,6 +48,7 @@ TextStyle mono(double size, {Color? color}) =>
 ThemeData originalTheme() => ThemeData(
       useMaterial3: true,
       fontFamily: 'Inter',
+      visualDensity: VisualDensity.standard, // the artboards' density on every target (010 FR-1.b)
       scaffoldBackgroundColor: O.bg,
       colorScheme: ColorScheme.fromSeed(seedColor: O.primary, primary: O.primary, surface: O.bg),
       navigationBarTheme: NavigationBarThemeData(
