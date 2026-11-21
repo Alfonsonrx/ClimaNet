@@ -41,16 +41,28 @@ void main() {
     expect(s.clientId, 'x');
   });
 
-  test('008 FR-3.b installed, saved without transport → tcp, /mqtt, the rest kept', () {
+  test('008 FR-3.b installed, saved settings → broker, port, client ID and style kept', () {
     File('${dir.path}/settings.json').writeAsStringSync(jsonEncode({'broker': 'x', 'port': 1884, 'clientId': 'y', 'style': 'original'}));
     final s = loadSettings(Blobs(dir), web: false);
-    expect((s.transport, s.path, s.broker, s.port, s.clientId, s.style),
-        (Transport.tcp, '/mqtt', 'x', 1884, 'y', AppStyle.original));
+    expect((s.broker, s.port, s.clientId, s.style), ('x', 1884, 'y', AppStyle.original));
   });
 
-  test('008 FR-3.c installed, nothing saved → hivemq, tcp, 1883, /mqtt, app id', () {
+  test('008 FR-3.i a settings.json written with transport and path keys loads, the keys ignored', () {
+    final old = {'broker': 'x', 'port': 8083, 'clientId': 'y', 'style': 'original', 'transport': 'ws', 'path': '/ws'};
+    File('${dir.path}/settings.json').writeAsStringSync(jsonEncode(old));
+    for (final web in [false, true]) {
+      final s = loadSettings(Blobs(dir), web: web);
+      expect((s.broker, s.port, s.style), ('x', 8083, AppStyle.original), reason: 'web: $web');
+      expect(s.clientId, web ? matches(RegExp(r'^climanet-web-[0-9a-f]{4}$')) : 'y');
+    }
+    saveSettings(Blobs(dir), loadSettings(Blobs(dir), web: false), web: false);
+    final saved = jsonDecode(File('${dir.path}/settings.json').readAsStringSync()) as Map;
+    expect(saved.keys, unorderedEquals(['broker', 'port', 'clientId', 'style']));
+  });
+
+  test('008 FR-3.c installed, nothing saved → hivemq, 1883, app id', () {
     final s = loadSettings(Blobs(dir), web: false);
-    expect((s.broker, s.transport, s.port, s.path), ('broker.hivemq.com', Transport.tcp, 1883, '/mqtt'));
+    expect((s.broker, s.port), ('broker.hivemq.com', 1883));
     expect(s.clientId, matches(RegExp(r'^climanet-app-[0-9a-f]{4}$')));
   });
 
@@ -59,10 +71,10 @@ void main() {
     // 006 and earlier: no style; 007: with style. Exactly what that persist.dart wrote.
     put('settings.json', '{"broker":"b.example.com","port":1884,"clientId":"x"}');
     var s = loadSettings(Blobs(dir), web: false);
-    expect((s.broker, s.port, s.clientId, s.style, s.transport), ('b.example.com', 1884, 'x', AppStyle.tech, Transport.tcp));
+    expect((s.broker, s.port, s.clientId, s.style), ('b.example.com', 1884, 'x', AppStyle.tech));
     put('settings.json', '{"broker":"b.example.com","port":1884,"clientId":"x","style":"original"}');
     s = loadSettings(Blobs(dir), web: false);
-    expect((s.broker, s.port, s.clientId, s.style, s.transport), ('b.example.com', 1884, 'x', AppStyle.original, Transport.tcp));
+    expect((s.broker, s.port, s.clientId, s.style), ('b.example.com', 1884, 'x', AppStyle.original));
     final topics = TopicSet.defaults.withPrefix('e2/');
     put('topics.json', jsonEncode(topics.toJson()));
     expect(loadTopics(Blobs(dir)), topics);

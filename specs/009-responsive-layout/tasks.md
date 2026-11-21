@@ -9,7 +9,7 @@ of plan §5 (390, 768, 1280, 1920 and the 599/600, 899/900 boundaries).
 
 Standing warnings:
 - Spec questions are all answered (spec §10 D2, D3, D5, D7).
-- Build after `008-web-version` T10 (FR-5.b names 008's "ruta" field; the browser is where most window sizes appear). 008 T11, the local-network release, comes after this spec.
+- Build after `008-web-version` T10 (FR-5.b named 008's "ruta" field, removed by 008 D12; the browser is where most window sizes appear). 008 T11, the local-network release, comes after this spec (superseded by 008 D12).
 - 007 is built: the Shell already has `nav` and the style swap; Original stays as it is (FR-2.h), and `test/style_test.dart` and `test/original_*_test.dart` must keep passing.
 - No platform checks in layout code (plan D2): `grep -nE "kIsWeb|Platform\.|defaultTargetPlatform" lib/layout.dart lib/screens/*.dart` prints nothing at every task's end.
 - `flutter` is `~/fvm/versions/stable/bin/flutter` (001 tasks standing warning).
@@ -50,7 +50,7 @@ Standing warnings:
   Rows in `test/responsive_screens_test.dart`: label and hero font sizes equal at 390 and 1920; every Tech screen at `textScaler 1.3` and the four widths with no exception; fix any overflow found (`FittedBox`, `Flexible`, wrapping), never by shrinking text.
   *Made when:* `flutter test test/responsive_screens_test.dart` passes.
 - [x] **T10 — Pointing hand and Enter to connect** · FR-5.a, FR-5.b, FR-5.c · agent: sonnet
-  `MouseRegion` in `_Hit` and the four bare detectors (plan §1); `onSubmitted` on the four Conexión fields. `test/pointer_keys_test.dart`.
+  `MouseRegion` in `_Hit` and the four bare detectors (plan §1); `onSubmitted` on the four Conexión fields (three since 008 D12 removed "ruta"; `pointer_keys_test` FR-5.b loops over three). `test/pointer_keys_test.dart`.
   *Made when:* `flutter test test/pointer_keys_test.dart` passes and the full suite passes.
 - [x] **T11 — Visual pass on web and Windows** · FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b · after T08–T10 · agent: main
   `flutter run -d web-server` in Firefox: drag the window from 390 to 1920 px and back (and responsive mode at 390, 768, 1280, 1920); `flutter run -d windows` dragged across 600 and 900 px (the owner, no Windows host here). Screenshot each Tech screen at the four widths and hand them to the owner. Record under spec §10 "Taken while building".

@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<ClimaStore> _pumpApp(WidgetTester tester, {List<Settings>? connects, Transport transport = Transport.tcp}) async {
+Future<ClimaStore> _pumpApp(WidgetTester tester, {List<Settings>? connects}) async {
   tester.view.physicalSize = const Size(1280, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -20,7 +20,7 @@ Future<ClimaStore> _pumpApp(WidgetTester tester, {List<Settings>? connects, Tran
     connect: (s) => connects?.add(s),
     disconnect: () {},
     saveSettings: (_) {},
-    settings: Settings(broker: 'b.example.com', port: 1883, clientId: 'c', transport: transport),
+    settings: Settings(broker: 'b.example.com', port: 1883, clientId: 'c'),
   )
     ..registerReadings()
     ..registerGate();
@@ -78,10 +78,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('009 FR-5.b Enter in broker, puerto, ruta or client_id connects as [ CONECTAR ] does', (tester) async {
-    for (final i in [0, 1, 2, 3]) {
+  testWidgets('009 FR-5.b Enter in broker, puerto or client_id connects as [ CONECTAR ] does', (tester) async {
+    for (final i in [0, 1, 2]) {
       final connects = <Settings>[];
-      await _pumpApp(tester, connects: connects, transport: Transport.wss);
+      await _pumpApp(tester, connects: connects);
       await tester.tap(find.text('CONEXIÓN'));
       await tester.pump();
       await tester.enterText(_field(0), 'b2.example.com');

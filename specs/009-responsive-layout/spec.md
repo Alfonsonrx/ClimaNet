@@ -1,6 +1,6 @@
 # 009 — Responsive layout: size classes for every window
 
-Status: draft · Depends on: `001-foundation` … `007-original-style` (built), `008-web-version` (FR-5.b names its "ruta" field; 008 FR-1.d requires this spec)
+Status: draft · Depends on: `001-foundation` … `007-original-style` (built), `008-web-version` (008 FR-1.d requires this spec; FR-5.b named its "ruta" field, which 008 D12 removed on 2026-11-20)
 No design artboard for wider windows (owner, 2026-11-20: build first, then approve screenshots, D7). The
 boxes, their copy and their look are the *Tech / ASCII* artboards' unchanged; this spec only places and
 sizes them.
@@ -92,7 +92,7 @@ whose detail grows with width scale: the history charts and the Panel's temperat
 These hold at every size and on every target: a Windows mouse and a browser mouse behave the same.
 
 - (a) WHEN a mouse pointer is over a tappable element, the app shall show the pointing-hand cursor.
-- (b) WHILE disconnected, WHEN the user presses Enter in the "broker", "puerto", "ruta" or "client_id" field, the app shall connect as "[ CONECTAR ]" does, with the same checks (002 FR-1.b–d, 008 FR-2.f–g).
+- (b) WHILE disconnected, WHEN the user presses Enter in the "broker", "puerto" ~~, "ruta"~~ or "client_id" field, the app shall connect as "[ CONECTAR ]" does, with the same checks (002 FR-1.b–d~~, 008 FR-2.f–g~~; the ruta field and its checks removed by 008 D12).
 - (c) WHILE connected, WHEN the user presses Enter in one of those fields, the app shall leave the connection as it is (002 FR-1.g).
 
 ## 5. Non-functional requirements

@@ -3,4 +3,4 @@
 Known work with no spec yet. When a spec is written for an item, remove it from here.
 
 - **Installed app's default broker follows the station.** 002 FR-1.a starts the installed app on `broker.hivemq.com`, while the station's sketch publishes to `broker.emqx.io` (the browser already starts there, 008 D7). Changing it touches 002 FR-1.a and its tests; settings already saved are not affected. Found 2026-11-20 while writing 008.
-- **Public https address for the web version.** 008 serves the site on the local network only (008 D9). A public host (GitHub Pages, Netlify or Cloudflare Pages; the repo has no remote yet) needs the owner's explicit yes first, because it puts gate control one click away from anyone holding the link; the site then uses WSS only (008 FR-2.g).
+- **Public https address for the web version.** 008 dropped its local-network release (008 D12, superseding D9). A public host (GitHub Pages, Netlify or Cloudflare Pages; the repo has no remote yet) needs the owner's explicit yes first, because it puts gate control one click away from anyone holding the link; the site uses WSS only (008 FR-2.l).

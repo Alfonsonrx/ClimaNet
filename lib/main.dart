@@ -41,7 +41,6 @@ Future<void> main() async {
     resubscribe: link.resubscribe,
     history: loadHistory(blobs),
     web: kIsWeb,
-    https: kIsWeb && Uri.base.scheme == 'https',
   )
     ..registerReadings()
     ..registerGate();

@@ -25,7 +25,7 @@ bar's indicator, the Panel's gate box link, a topic editor control, a Conexión 
 | `lib/main.dart` | `Shell(…, sized: bool)`: Tech passes `sized: true`, Original `false`. `sized: false` → today's tree (480 px, `nav` at the bottom). `sized: true` → no 480 cap; compact: top slot, stack, `TermNav` at the bottom; medium/expanded: top slot full width over `Row(TermNav(axis: vertical), Expanded(stack))`. The `IndexedStack` gets one `GlobalKey`, so the screens' `State` moves with it when the tree changes shape | FR-1.c–d, FR-2.a–c, FR-2.f, FR-2.h |
 | `lib/screens/panel.dart`, `historial.dart`, `compuerta.dart`, `conexion.dart` | `SingleChildScrollView` → `ScreenBody`; the boxes in `TwoColumns` per §3; Panel sparkline and Historial charts `_fit` → `FitChart`; Conexión terminal shows the newest `sizeClass == expanded ? 20 : 10` lines | FR-3.a–e, FR-4.a–b, FR-4.d |
 | `lib/screens/topicos.dart` | Its scroll view → `ScreenBody` (max 720 at medium/expanded, fluid at compact) | FR-3.f |
-| `lib/screens/conexion.dart` | `onSubmitted` on the broker, puerto, ruta and client_id fields → the button's handler while disconnected, nothing while connected or connecting | FR-5.b–c |
+| `lib/screens/conexion.dart` | `onSubmitted` on the broker, puerto, ~~ruta~~ (008 D12) and client_id fields → the button's handler while disconnected, nothing while connected or connecting | FR-5.b–c |
 | `lib/top_bar.dart`, `lib/screens/panel.dart`, `topicos.dart`, `conexion.dart` | The four bare `GestureDetector`s get the same `MouseRegion` (or become `_Hit`, whichever keeps the widget's semantics) | FR-5.a |
 | `lib/original/` | Untouched: Original keeps the 480 px column (spec D5) | FR-2.h |
 | `test/layout_test.dart` | `sizeClassOf` at 0, 599, 600, 899, 900, 1920; `maxContentWidth`; `FitChart` scale at three widths | FR-1.a, FR-4.a–b |
@@ -162,7 +162,7 @@ and reads `RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1)`. Na
 1. `layout.dart` basics; vertical `TermNav`; the Shell per class (T01–T03).
 2. The four screens and the topic editor (T04–T07).
 3. Resize sweep, text scale, mouse and keyboard (T08–T10).
-4. Visual pass and screenshots (T11). Then 008 T11 (local-network release).
+4. Visual pass and screenshots (T11). Then 008 T11 (local-network release; superseded by 008 D12).
 
 ## 7. Requirement coverage
 

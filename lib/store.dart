@@ -62,7 +62,6 @@ class ClimaStore extends ChangeNotifier {
     this.resubscribe = _noResub,
     History? history,
     this.web = false,
-    this.https = false,
   })  : topicSet = topics ?? TopicSet.defaults,
         history = history ?? History() {
     onGateOpened.add((t) => this.history.add(t, opening: true));
@@ -79,9 +78,8 @@ class ClimaStore extends ChangeNotifier {
   final void Function(TopicSet) saveTopics;
   final void Function(List<String> drop, List<String> add) resubscribe;
 
-  /// Running in a browser (008 FR-2.b), and that page loaded over https (FR-2.g).
+  /// Running in a browser: the link is WSS on `/mqtt` (008 D12), so the log names that URL.
   final bool web;
-  final bool https;
   bool _saveFailed = false;
 
   TopicSet topicSet;
@@ -262,36 +260,26 @@ class ClimaStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [transport] and [path] default to the saved ones (002 callers predate them).
-  ({String? brokerError, String? portError, String? pathError, String? transportError}) connectWith(
+  ({String? brokerError, String? portError}) connectWith(
     String broker,
     String portText,
-    String clientId, {
-    Transport? transport,
-    String? path,
-  }) {
+    String clientId,
+  ) {
     broker = broker.trim();
-    transport ??= settings.transport;
-    path ??= settings.path;
     final port = int.tryParse(portText.trim());
     final brokerError = broker.isEmpty ? 'Ingresa un broker' : null;
     final portError =
         port == null || port < 1 || port > 65535 ? 'Puerto inválido' : null;
-    final pathError = transport != Transport.tcp && (!path.startsWith('/') || path.contains(' '))
-        ? 'Ruta inválida' // 008 FR-2.f
-        : null;
-    final transportError = https && transport == Transport.ws ? 'Página https: usa WSS' : null; // FR-2.g
-    if (brokerError == null && portError == null && pathError == null && transportError == null) {
-      settings = settings.copyWith(
-          broker: broker, port: port, clientId: clientId.trim(), transport: transport, path: path);
+    if (brokerError == null && portError == null) {
+      settings = settings.copyWith(broker: broker, port: port, clientId: clientId.trim());
       saveSettings(settings);
       connect(settings);
     }
-    return (brokerError: brokerError, portError: portError, pathError: pathError, transportError: transportError);
+    return (brokerError: brokerError, portError: portError);
   }
 
   void setStyle(AppStyle s) {
-    settings = settings.copyWith(style: s); // keeps transport and ruta (008 FR-3.h)
+    settings = settings.copyWith(style: s);
     saveSettings(settings);
     notifyListeners();
   }
@@ -333,10 +321,15 @@ class ClimaStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// What the log and the failure text name (008 FR-2.h–i): the WSS URL in a browser, `broker:port` elsewhere.
+  String get target => web
+      ? 'wss://${settings.broker}:${settings.port}/mqtt'
+      : '${settings.broker}:${settings.port}';
+
   void onConnecting() {
     conn = ConnState.connecting;
     connError = null;
-    _log(LogKind.cmd, 'mqtt connect ${settings.target}');
+    _log(LogKind.cmd, 'mqtt connect $target');
     notifyListeners();
   }
 
@@ -359,7 +352,7 @@ class ClimaStore extends ChangeNotifier {
     conn = ConnState.disconnected;
     latencyMs = null;
     if (error != null) {
-      connError = 'No se pudo conectar a ${settings.target}';
+      connError = 'No se pudo conectar a $target';
     }
     notifyListeners();
   }
