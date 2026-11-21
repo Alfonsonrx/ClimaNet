@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'blobs.dart';
+import 'layout.dart';
 import 'mqtt_link.dart';
 import 'original/compuerta.dart' as o;
 import 'original/conexion.dart' as o;
@@ -115,6 +116,7 @@ class _ClimaAppState extends State<ClimaApp> {
         screens: tech ? widget.screens : widget.originalScreens,
         top: tech ? widget.top : null,
         nav: tech ? _techNav : _originalNav,
+        sized: tech, // 009: Tech by size class; Original keeps 001 FR-3.a (009 FR-2.h)
       ),
     );
   }
@@ -136,10 +138,13 @@ Widget _originalNav(int index, ValueChanged<int> goTo) => NavigationBar(
     );
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.screens, this.top, this.nav = _techNav});
+  const Shell({super.key, required this.screens, this.top, this.nav = _techNav, this.sized = false});
   final List<Widget> Function(ValueChanged<int> goTo) screens;
   final Widget Function(int index, ValueChanged<int> goTo)? top;
   final Widget Function(int index, ValueChanged<int> goTo) nav;
+
+  /// true: laid out by size class (009 FR-2), the rail from medium up; false: 001 FR-3.a's 480 px column.
+  final bool sized;
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -157,24 +162,37 @@ class _ShellState extends State<Shell> {
 
   void goTo(int i) => setState(() => index = i);
 
+  // Moves the screens and their state when the tree changes shape across a size class (009 plan D5).
+  final _stack = GlobalKey();
+
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Scaffold(
-              body: SafeArea(
-                child: Column(children: [
-                  if (widget.top != null) widget.top!(index, goTo),
-                  Expanded(child: IndexedStack(index: index, children: screens)),
-                ]),
-              ),
-              bottomNavigationBar: widget.nav(index, goTo),
-            ),
+  Widget build(BuildContext context) {
+    final stack = IndexedStack(key: _stack, index: index, children: screens);
+    final rail = widget.sized && sizeClass(context) != SizeClass.compact;
+    final scaffold = Scaffold(
+      body: SafeArea(
+        child: Column(children: [
+          if (widget.top != null) widget.top!(index, goTo),
+          Expanded(
+            child: rail
+                ? Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    TermNav(index: index, onTap: goTo, axis: Axis.vertical),
+                    Expanded(child: stack),
+                  ])
+                : stack,
           ),
-        ),
-      );
+        ]),
+      ),
+      bottomNavigationBar: rail ? null : widget.nav(index, goTo),
+    );
+    if (widget.sized) return scaffold;
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Center(
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: scaffold),
+      ),
+    );
+  }
 }
 
 List<Widget> _placeholders(ValueChanged<int> goTo) => const [

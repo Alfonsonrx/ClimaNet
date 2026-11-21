@@ -22,7 +22,7 @@ Standing warnings:
 - [x] **T02 — Tab rail** · FR-2.b, FR-2.c · agent: haiku
   `lib/widgets.dart`: `TermNav(axis:)` with the vertical rail of plan §1 (88 px, items 64 high, glyph over label, highlight and left bar). Rows in `test/widgets_test.dart`.
   *Made when:* `flutter test test/widgets_test.dart` passes.
-- [ ] **T03 — Shell per size class** · FR-1.b, FR-2.a, FR-2.b, FR-2.f, FR-2.h · after T01, T02 · agent: sonnet
+- [~] **T03 — Shell per size class** · FR-1.b, FR-2.a, FR-2.b, FR-2.f, FR-2.h · after T01, T02 · agent: sonnet
   `lib/main.dart`: `Shell(sized:)`, the three trees of plan §3, the `GlobalKey`ed `IndexedStack`, Original unsized. `test/responsive_shell_test.dart` with the shell rows at every size, every `TargetPlatform`, and Original at 1920.
   *Made when:* `flutter test test/responsive_shell_test.dart test/shell_test.dart test/style_test.dart` passes.
 
@@ -87,3 +87,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · round base · `08d5725` (008 T10 closed on `Alfonsonrx/web-build`), work tree clean; flutter 3.44.9
 2026-11-20 · T01 · done · `lib/layout.dart` (`SizeClass`, `sizeClassOf`, `sizeClass`, `maxContentWidth`, `ScreenBody`); `test/layout_test.dart` 6 rows (FR-1.a, FR-2.a, d, e, g); `ScreenBody` caps with `Center` + `SizedBox(width: cap)` so the screen's column gets a tight width at every class
 2026-11-20 · T02 · done · `TermNav(axis:)`: vertical is the 88 px rail (1 px `C.border` right line, items 64 high, `C.navActive` and a 2 px green left bar on the current tab, glyph over label as in the bar); the horizontal bar's tree is the same as before; 2 rows in `widgets_test.dart` group "009 rail" (FR-2.b, c)
+2026-11-20 · T03 · built, waiting · `Shell(sized:)` (Tech true, Original false; default false keeps 001's direct `Shell` callers as they were), one `GlobalKey` on the `IndexedStack`, the rail from medium up; `test/responsive_shell_test.dart` 6 rows (FR-1.b, FR-2.a, b ×2, f, h) pass with `style_test`; 367 VM tests pass, 1 fails: 001's `shell_test` "FR-3.a content is 480 px wide…" pumps the Tech app at 1200 (009 replaces 001 FR-3.a for Tech). Asked the coordinator before touching it (proposal: same assertions on the Original style, which keeps FR-3.a under 009 FR-2.h); untouched until the answer
