@@ -120,7 +120,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('010 FR-1.c, FR-1.d resizing the Original 390 → 768 → 1280 → 1920 → 390 keeps tab, range, field and editor', (tester) async {
+  testWidgets('010 FR-1.c, 010 FR-1.d resizing the Original 390 → 768 → 1280 → 1920 → 390 keeps tab, range, field and editor', (tester) async {
     await pumpOriginal(tester, 390);
     await tab(tester, 'Historial');
     await tester.tap(find.text('7 días'));
