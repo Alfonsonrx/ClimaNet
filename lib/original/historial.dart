@@ -54,10 +54,9 @@ class _HistorialScreenState extends State<HistorialScreen> {
               );
           return ScreenBody(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 12), // 010 D4
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: TwoColumns( // 010 FR-3.c
               spacing: 12,
-              children: [
+              top: [
                 Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
                   Text('Historial', style: grotesk(26, letterSpacing: -0.52, color: O.ink)),
                   Text('Lecturas recibidas desde el broker MQTT', style: inter(13, color: O.muted)),
@@ -71,6 +70,8 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   segmentRadius: 10,
                 ),
                 Row(spacing: 12, children: [tile('Mensajes recibidos', q.msgs), tile('Aperturas de compuerta', q.opens)]),
+              ],
+              left: [
                 _ChartCard(
                   icon: Icons.device_thermostat,
                   title: 'Temperatura',
@@ -82,6 +83,8 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   x: x,
                   semantics: 'Gráfico de temperatura',
                 ),
+              ],
+              right: [
                 _ChartCard(
                   icon: Icons.water_drop_outlined,
                   title: 'Humedad',

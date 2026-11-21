@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../layout.dart';
 import 'theme.dart';
 
 class AppCard extends StatelessWidget {
@@ -251,11 +252,18 @@ class Sparkline extends StatelessWidget {
   final Color color;
   final String label;
 
+  /// Its width on the 390 px artboard (010 FR-4.b).
+  static const reference = 314.0;
+
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: label,
-        child: SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _SparkPainter(points, color))),
-      );
+  Widget build(BuildContext context) {
+    Widget sized(double h) => Semantics(
+          label: label,
+          child: SizedBox(height: h, width: double.infinity, child: CustomPaint(painter: _SparkPainter(points, color))),
+        );
+    if (sizeClass(context) == SizeClass.compact) return sized(height); // 010 FR-4.a
+    return LayoutBuilder(builder: (context, c) => sized(height * growFactor(c.maxWidth, reference))); // FR-4.b
+  }
 }
 
 class _SparkPainter extends CustomPainter {
@@ -371,12 +379,22 @@ class AxisChart extends StatelessWidget {
     ];
   }
 
+  static const height = 106.0, axis = 30.0;
+
+  /// The plot's width on the 390 px artboard (010 FR-4.b).
+  static const reference = 288.0;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 106,
+  Widget build(BuildContext context) {
+    if (sizeClass(context) == SizeClass.compact) return _sized(height); // 010 FR-4.a
+    return LayoutBuilder(builder: (context, c) => _sized(height * growFactor(c.maxWidth - axis, reference))); // FR-4.b
+  }
+
+  Widget _sized(double h) => SizedBox(
+        height: h,
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
-            width: 30,
+            width: axis,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
