@@ -46,6 +46,7 @@ none
 - **CI gates:** none defined (no CI workflow in the repo)
 - **Local gates:** `flutter analyze` (rules from `flutter_lints` via `analysis_options.yaml`), `flutter test --reporter failures-only`, `flutter build web --release --no-web-resources-cdn`, and the browser-only tests `CHROME_EXECUTABLE=/usr/bin/brave flutter test --platform chrome test/web/` (owner, 2026-11-20, 008 T01)
 - **Secrets at runtime:** none
+- **Live checks:** accepted for bullets no test can reach (a real browser, the live broker), recorded under spec §10 "Taken while building" (owner, 2026-11-20)
 
 ## Secrets
 - **Never open:** `android/key.properties`, `**/*.jks`, `**/*.keystore`

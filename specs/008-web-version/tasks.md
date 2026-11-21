@@ -1,6 +1,6 @@
 # 008 — Web version · Tasks
 
-Status: draft · Spec: `spec.md` · Plan: `plan.md`
+Status: built · Spec: `spec.md` · Plan: `plan.md`
 
 How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
 (`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
@@ -51,7 +51,7 @@ Standing warnings:
 
 — after `009-responsive-layout` is built —
 
-- [~] **T11 — Local-network release** · FR-1.d, FR-1.a · after T10, 009 · agent: main
+- [x] **T11 — Local-network release** · FR-1.d, FR-1.a · after T10, 009 · agent: main
   Release build with 009 in; serve it from a PC on the station's network (plan §3); a short `README.md` section with the build and serve commands. Open `http://<pc-ip>:8080` on a phone (390 px class), a tablet-sized browser window (768) and a full-screen desktop browser (1920): each shows 009's layout for its width, connects, and drives the gate under a random prefix.
   *Made when:* §F logs the address, the three window sizes with their layout, and the owner's OK.
 
@@ -99,3 +99,5 @@ and the browser-only tests (plan §3), once the owner approves the profile chang
 2026-11-20 · round 2 · T10 · no code changed since round 1 (spec and tasks only), so round 1's gates stand; sdd_check 0 findings (the bullets no test cites, FR-1.a–c, FR-4.b, FR-5.b, are recorded live checks in §10; FR-1.d is T11's); no proposed decisions
 2026-11-20 · T11 · built, waiting · `README.md` section "Web version on the local network" (build and serve commands, LAN only); the release build with 009 in, served with `python3 -m http.server 8080 --bind 0.0.0.0 -d build/web` at `http://192.168.1.169:8080` for the check and stopped after (every request came from this PC). Headless Brave on that address, a random prefix `cn-lan-…/` per size and a TCP 1883 client on `broker.emqx.io`: 390×844 → bottom bar, one column; 768×1024 → rail, one column; 1920×1080 → rail, two columns; each connected over WSS, showed the TCP client's readings, and its "> ABRIR" reached the TCP client as `compuerta/set` = `abrir`. Screenshots `.shots/t11lan-{390,768,1920}.png` (build worktree, not in git). The owner's phone was left alone, so a real phone on the LAN is the owner's to try. Waiting on the owner's OK
 2026-11-20 · round 3 · T11 · gates green (analyze clean; 392 VM tests; 4 browser tests in Brave; web release build); sdd_check 0 findings, FR-1.d now recorded in spec §10; floor clean (the one changed test line in 001's `shell_test` is the app it pumps, on the owner's answer, assertions unchanged); T11 waits on the owner's OK of the release
+2026-11-20 · owner · via the coordinator: the LAN release screenshots (390, 768, 1920) OK'd · recorded in spec §10
+2026-11-20 · T11 · done · owner's OK on the release; every task in A done, spec built (§C T12–T13 stay optional)
