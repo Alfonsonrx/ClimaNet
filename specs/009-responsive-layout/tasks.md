@@ -43,7 +43,7 @@ Standing warnings:
 
 — checkpoint: every Tech screen lays out per class at 390, 768, 1280 and 1920 —
 
-- [ ] **T08 — Live resize keeps every screen's state** · FR-1.c, FR-1.d · after T07 · agent: sonnet
+- [x] **T08 — Live resize keeps every screen's state** · FR-1.c, FR-1.d · after T07 · agent: sonnet
   The resize sweep of plan §5 (390 → 768 → 1280 → 1920 → 390 with typed field, 7D range and an open topic editor) in `test/responsive_shell_test.dart`; fix whatever loses state.
   *Made when:* `flutter test test/responsive_shell_test.dart` passes and `flutter analyze` is clean.
 - [ ] **T09 — Text sizes and the 130 % sweep** · FR-4.c, FR-4.e · after T07 · agent: sonnet
@@ -94,3 +94,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T06 · done · Compuerta on `ScreenBody` + `TwoColumns` (top: title; left [SERVO], [MODO]; right [UMBRAL], [EVENTOS]); 2 rows in `responsive_screens_test` (FR-3.a, d); `compuerta_test` unchanged and passing
 2026-11-20 · T07 · done · Conexión on `ScreenBody` + `TwoColumns` (top: title; left [ESTADO], [CONFIG]; right [TERMINAL]), terminal shows the newest 20 lines at expanded, 10 below; the topic editor is a pushed route over the whole window (rail included), so `ScreenBody` gained `maxWidth` and the editor passes 720 (FR-3.f: one column, 720 at expanded too); 4 rows in `responsive_screens_test` (FR-3.a, e, f, FR-4.d); `conexion_test`, `topicos_test` unchanged and passing
 2026-11-20 · round 2 · T04–T07 · gates: analyze clean, 382 VM tests pass and 1 fails (001 FR-3.a, still waiting on the owner), 4 browser tests pass, web release build ok; sdd_check 0 findings; floor clean (tests only added); review: each screen's left+right order equals its old column, below expanded `TwoColumns` is the old `Column`; a 1280 look at the served build (Panel, Conexión) matched FR-3.b and FR-3.e; plan-level choices in the T05 (`FitChart` without measuring) and T07 (`ScreenBody.maxWidth`) lines; no proposed decisions
+2026-11-20 · T08 · done · 2 sweep rows in `responsive_shell_test` (FR-1.c, d: tab, Historial 7D, the typed broker, and an open topic editor with its edit and "sin guardar" line, across 390 → 768 → 1280 → 1920 → 390); nothing lost state, so no fix; without T03's `GlobalKey` on the stack the first sweep fails (checked, then restored)

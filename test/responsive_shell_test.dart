@@ -135,4 +135,50 @@ void main() {
       }
     }
   });
+
+  testWidgets('009 FR-1.c, FR-1.d resizing 390 → 768 → 1280 → 1920 → 390 lays out each class and keeps tab, range and fields', (tester) async {
+    await pumpApp(tester, 390);
+    await tester.tap(find.text('HISTORIAL'));
+    await tester.pump();
+    await tester.tap(find.text('7D'));
+    await tester.pump();
+    await tester.tap(find.text('CONEXIÓN'));
+    await tester.pump();
+    Finder broker() => find.descendant(of: find.byType(IndexedStack), matching: find.byType(TextField)).first;
+    await tester.enterText(broker(), 'b2.example.com');
+    await tester.pump();
+    for (final w in [768.0, 1280.0, 1920.0, 390.0]) {
+      await resize(tester, w);
+      expect(tester.takeException(), isNull, reason: '$w');
+      expect(nav(tester).axis, w < 600 ? Axis.horizontal : Axis.vertical, reason: '$w');
+      expect(nav(tester).index, 3, reason: '$w');
+      expect(find.text('CONEXIÓN_MQTT'), findsOneWidget, reason: '$w');
+      expect(tester.widget<TextField>(broker()).controller!.text, 'b2.example.com', reason: '$w');
+      final estado = box(tester, '[ESTADO]'), terminal = box(tester, '[TERMINAL]');
+      expect(terminal.top == estado.top, w >= 900, reason: 'two columns only from 900, at $w');
+    }
+    await tester.tap(find.text('HISTORIAL'));
+    await tester.pump();
+    expect(find.text('[7D]'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('009 FR-1.d resizing keeps an open topic editor and its edits', (tester) async {
+    await pumpApp(tester, 390);
+    await tester.tap(find.text('CONEXIÓN'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Editar tópicos'));
+    await tester.pumpAndSettle();
+    final prefix = find.byKey(const ValueKey('field-prefix'));
+    await tester.enterText(prefix, 'casa/');
+    await tester.pump();
+    for (final w in [768.0, 1280.0, 1920.0, 390.0]) {
+      await resize(tester, w);
+      expect(tester.takeException(), isNull, reason: '$w');
+      expect(find.text('TOPICS.CONF'), findsOneWidget, reason: '$w');
+      expect(tester.widget<TextField>(prefix).controller!.text, 'casa/', reason: '$w');
+      expect(find.textContaining('sin guardar'), findsOneWidget, reason: '$w');
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 }
