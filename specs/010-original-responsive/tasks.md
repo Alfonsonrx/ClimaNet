@@ -54,7 +54,7 @@ Standing warnings:
 - [x] **T10 — Pointing hand and Enter in the Original style** · FR-5.a, FR-5.b, FR-5.c · after T03 · agent: sonnet
   `ClickDetector` on `PillSegmented`, `StatusPill`, "Detalle", `_EditLink`, "‹ Conexión"; `_FieldRow.onSubmit` on Broker, Puerto, Client ID (plan §1). `test/original_pointer_keys_test.dart`.
   *Made when:* `flutter test test/original_pointer_keys_test.dart` passes and the full suite passes.
-- [~] **T11 — Screenshot pass for the owner** · FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b, FR-4.c · after T09, T10 · D11 · agent: main
+- [x] **T11 — Screenshot pass for the owner** · FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b, FR-4.c · after T09, T10 · D11 · agent: main
   The release web build served locally in a browser, style Original, history seeded and live readings as in 009 T11: each Original screen and the editor at 390×844, 768×1024, 1280×800, 1920×1080, plus a live resize 390 → 1920 → 390 with no reload. Screenshots to the owner; record under spec §10 "Taken while building".
   *Made when:* spec §10 has a "Taken while building" entry naming the bullets above with who and when, and §F logs the owner's OK on the screenshots.
 
@@ -103,3 +103,4 @@ browser-only tests `CHROME_EXECUTABLE=/usr/bin/brave flutter test --platform chr
 2026-11-21 · T11 · built, waiting · browser visual pass recorded in spec §10 "Taken while building"; 20 screenshots (4 screens and the editor × 390/768/1280/1920) and 7 resize frames in `.shots/` of this workspace (git-excluded), sent for the owner's OK; the server, the browser and the publisher stopped after the run (ports 8765 and 9333 free). Seen in passing: the "Sin datos suficientes" box keeps 106 px, so a chart card with no data is shorter than its neighbour from medium up (FR-4.b names the charts only)
 2026-11-21 · round 3 · T09–T11 · gates: analyze clean, 412 VM tests pass, 4 browser tests pass in Brave, web release build ok; sdd_check 0 findings and every bullet cited (one test renamed so its FR-1.d citation carries the spec number); floor: no test line removed since `cba20f0` except an import widened in this spec's own test file; review: the cursor fixes touch only the Original theme, rail and bar (Tech unchanged), Enter connects only while disconnected, taps pass through the bar's cursor overlay (the shell and style tests tap through it); plan D6 corrected in T10; open: T11's owner OK on the screenshots, round 1's proposed density decision
 2026-11-21 · round 1's proposed decision accepted by the owner → spec D12 (standard density for the Original theme on every target)
+2026-11-21 · T11 · done · owner's OK on the screenshots, recorded in spec §10; spec status built

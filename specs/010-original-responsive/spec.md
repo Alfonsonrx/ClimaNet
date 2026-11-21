@@ -1,6 +1,6 @@
 # 010 — Responsive Original style: size classes for the light look
 
-Status: draft · Supersedes: 009 FR-2.h and 009 D5 (D1 here); 001 FR-3.a and 001 D3, which only the Original style still kept · Depends on: `001-foundation` … `009-responsive-layout` (built), with 008 D12 (Conexión without "Transporte" and "Ruta", merged at `387e9cb`; D2)
+Status: built · Supersedes: 009 FR-2.h and 009 D5 (D1 here); 001 FR-3.a and 001 D3, which only the Original style still kept · Depends on: `001-foundation` … `009-responsive-layout` (built), with 008 D12 (Conexión without "Transporte" and "Ruta", merged at `387e9cb`; D2)
 No design artboard for wider windows (owner, 2026-11-20: build, then approve screenshots, as 009 D7; D11).
 The cards, their copy and their look are the *Original* artboards' unchanged (007); this spec only places
 and sizes them.
@@ -159,3 +159,4 @@ The spec is satisfied when:
 ### Taken while building
 
 - **FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b, FR-4.c** — browser visual pass (T11), 2026-11-21, by the build agent: the release build (`--no-web-resources-cdn`) served on `127.0.0.1`, driven in headless Brave over the DevTools protocol, style Original and a week of history seeded in the page's storage, the topic prefix set to a random `cn-t11-…/` and live readings published to it on `broker.emqx.io` (plain MQTT, QoS 0, not retained; nothing sent to `climanet/`). Each Original screen and the topic editor at 390×844, 768×1024, 1280×800 and 1920×1080: the bottom bar at 390, the 80 px rail at 768, 1280 and 1920 (FR-2.b); content 1200 px centred right of the rail at 1920 (FR-2.e); Panel, Historial, Compuerta and Conexión in two columns at 1280 and 1920 as FR-3.b–e place them, one column at 390 and 768; the history charts taller at 768 than at 390 (FR-4.b); the barrier scene 360 px and centred from 768 (FR-4.c); the editor a 720 px column with its bottom bar across the window. Live resize on Conexión in one page with no reload, 390 → 599 → 600 → 899 → 900 → 1280 → 1920 → 390: the bar below 600 and the rail from 600, two columns from 900, the tab kept (FR-1.c). FR-1.b live: a browser only; the other targets are the widget test that pumps every `TargetPlatform`. Screenshots in `.shots/t11-<width>-<screen>.png` and `.shots/t11-resize-<width>.png` of this workspace (git-excluded), for the owner's OK.
+- **FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b–e, FR-4.b, FR-4.c: the owner's OK** — owner, 2026-11-21 (through the coordinator): the T11 screenshots approved.
