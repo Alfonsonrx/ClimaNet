@@ -61,6 +61,16 @@ ThemeData originalTheme() => ThemeData(
         iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
             size: 20, color: s.contains(WidgetState.selected) ? O.primary : O.muted)),
       ),
+      navigationRailTheme: NavigationRailThemeData( // 010 FR-2.c: the bottom bar's look, on its side
+        backgroundColor: Colors.white,
+        minWidth: 80, // the 1 px border line is drawn over its right edge (010 D7)
+        labelType: NavigationRailLabelType.all,
+        indicatorColor: O.okSoft,
+        selectedLabelTextStyle: inter(11, weight: FontWeight.w700, color: O.primary),
+        unselectedLabelTextStyle: inter(11, weight: FontWeight.w500, color: O.muted),
+        selectedIconTheme: const IconThemeData(size: 20, color: O.primary),
+        unselectedIconTheme: const IconThemeData(size: 20, color: O.muted),
+      ),
       sliderTheme: const SliderThemeData(
         activeTrackColor: O.action,
         thumbColor: O.action,

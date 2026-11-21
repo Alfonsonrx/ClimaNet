@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'original_fonts.dart';
+
 Future<void> pumpIn(WidgetTester tester, Widget child) => tester.pumpWidget(MaterialApp(
       theme: originalTheme(),
       home: Scaffold(body: Center(child: SizedBox(width: 350, child: child))),
@@ -108,5 +110,38 @@ void main() {
     );
     expect(find.text('card'), findsOneWidget);
     expect(find.byType(GateIcon), findsNWidgets(2));
+  });
+
+  testWidgets('010 FR-2.c the Original rail: the bar\'s icons over its labels, the current tab highlighted', (tester) async {
+    tester.view.physicalSize = const Size(768, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await loadOriginalFonts();
+    var tapped = -1;
+    await tester.pumpWidget(MaterialApp(
+      theme: originalTheme(),
+      home: Scaffold(body: Row(children: [OriginalRail(index: 2, onTap: (i) => tapped = i), const Expanded(child: SizedBox())])),
+    ));
+    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    expect(rail.selectedIndex, 2);
+    expect(rail.labelType ?? NavigationRailTheme.of(tester.element(find.byType(NavigationRail))).labelType, NavigationRailLabelType.all);
+    expect(originalTheme().navigationRailTheme.indicatorColor, O.okSoft);
+    expect(originalTheme().navigationRailTheme.backgroundColor, Colors.white);
+    expect(tester.getSize(find.byType(OriginalRail)).width, 80);
+    for (final (label, icon) in [
+      ('Panel', find.byIcon(Icons.dashboard_outlined)),
+      ('Historial', find.byIcon(Icons.show_chart)),
+      ('Compuerta', find.byType(GateIcon)),
+      ('Conexión', find.byIcon(Icons.wifi)),
+    ]) {
+      expect(find.text(label), findsOneWidget);
+      expect(tester.getCenter(icon).dy, lessThan(tester.getCenter(find.text(label)).dy), reason: label);
+    }
+    final selected = tester.widget<Text>(find.text('Compuerta'));
+    final other = tester.widget<Text>(find.text('Panel'));
+    expect(DefaultTextStyle.of(tester.element(find.text('Compuerta'))).style.merge(selected.style).color, O.primary);
+    expect(DefaultTextStyle.of(tester.element(find.text('Panel'))).style.merge(other.style).color, O.muted);
+    await tester.tap(find.text('Conexión'));
+    expect(tapped, 3);
   });
 }

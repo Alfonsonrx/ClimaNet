@@ -21,7 +21,7 @@ Standing warnings:
 - [x] **T01 — Layout parameters and `growFactor`** · FR-2.a, FR-2.d, FR-2.e, FR-4.b · D10 · agent: haiku
   `lib/layout.dart`: `ScreenBody.padding` (default 16/14/12), `TwoColumns.spacing` (default 16), `growFactor(width, ref)` per plan §1. Rows in `test/layout_test.dart`: padding honoured, spacing honoured, `growFactor` at 0.5×, 1.2× and 3× the reference.
   *Made when:* `flutter test test/layout_test.dart test/responsive_screens_test.dart` passes.
-- [ ] **T02 — Original rail theme** · FR-2.c · D7 · agent: haiku
+- [x] **T02 — Original rail theme** · FR-2.c · D7 · agent: haiku
   `lib/original/theme.dart`: `navigationRailTheme` per plan §1; `_originalRail` builder (plan §1 pseudocode) next to `_originalNav`. A row in `test/original_widgets_test.dart`: the rail under `originalTheme()` with tab 2 selected shows four labels, icon above label, the `O.okSoft` indicator.
   *Made when:* `flutter test test/original_widgets_test.dart` passes.
 - [ ] **T03 — `Shell(rail:)`; Original shell per size class** · FR-1.a, FR-1.b, FR-2.a, FR-2.b, FR-2.d, FR-2.e · after T01, T02 · D7, D10 · agent: sonnet
@@ -88,3 +88,4 @@ browser-only tests `CHROME_EXECUTABLE=/usr/bin/brave flutter test --platform chr
 2026-11-20 · rebased onto `387e9cb` (008 D12 merged) · Q1–Q5 answered by the owner, each the recommended option → spec D7–D11
 2026-11-20 · round base · `2af6ea5` (spec answered, rebased on `387e9cb`), work tree clean; flutter 3.44.9
 2026-11-20 · T01 · done · `ScreenBody.padding` (default Tech 16/14/12), `TwoColumns.spacing` (default 16), `growFactor`; 4 rows in `layout_test.dart` group "010 layout parameters" (FR-2.a, d–e, FR-4.b); Tech rows unchanged
+2026-11-20 · T02 · done · `navigationRailTheme` in `originalTheme()` (white, 80 min width, labels always, `O.okSoft` indicator, the bar's label and icon styles); the rail is `OriginalRail` in `lib/original/widgets.dart` (testable there; `main.dart` only wires it in T03), its 1 px line drawn over the right edge so the rail is 80 px in all; 1 row in `original_widgets_test` (FR-2.c). Loads the bundled fonts through the new `test/original_fonts.dart`: under the test font "Compuerta" widens the rail to 115 px

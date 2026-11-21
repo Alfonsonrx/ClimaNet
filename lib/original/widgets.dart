@@ -428,3 +428,26 @@ class _AxisPainter extends CustomPainter {
   @override
   bool shouldRepaint(_AxisPainter old) => old.points != points || old.color != color;
 }
+
+/// 010 FR-2.b–c: the four tabs on the left from medium up, the bottom bar's icons and labels (spec D7).
+class OriginalRail extends StatelessWidget {
+  const OriginalRail({super.key, required this.index, required this.onTap});
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: const BoxDecoration(border: Border(right: BorderSide(color: O.border))),
+        child: NavigationRail(
+          selectedIndex: index,
+          onDestinationSelected: onTap,
+          destinations: const [
+            NavigationRailDestination(icon: Icon(Icons.dashboard_outlined), label: Text('Panel')),
+            NavigationRailDestination(icon: Icon(Icons.show_chart), label: Text('Historial')),
+            NavigationRailDestination(icon: GateIcon(size: 20), label: Text('Compuerta')),
+            NavigationRailDestination(icon: Icon(Icons.wifi), label: Text('Conexión')),
+          ],
+        ),
+      );
+}
