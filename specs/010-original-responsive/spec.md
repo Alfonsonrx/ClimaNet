@@ -154,7 +154,7 @@ The spec is satisfied when:
 - **D10 — The Original uses 009's caps: 720 / 1200 px, 720 px for the topic editor.** Owner, 2026-11-20 (Q4, recommended): one rule for both looks. *Discarded:* narrower Original caps (a second rule for the same widths).
 - **D11 — Build, then the owner approves screenshots.** Owner, 2026-11-20 (Q5, recommended), as 009 D7: the cards and copy are the artboards', only placement changes. T11 is that approval.
 
-- **Proposed (round 1) — The Original style draws at standard density on every target.** Found in T03: Material's default density is compact on Windows, Linux and macOS, so the Original buttons were 4 px shorter there than on a phone or in a browser, and FR-1.b (one layout per width on every target) failed. The original theme now sets the standard density, the one the artboards are drawn at; on Android and in a browser nothing changes, while on desktop the Original buttons and fields get 4 px taller. Awaiting the owner's OK.
+- **D12 — The Original style draws at standard density on every target.** Owner, 2026-11-21 (accepted round 1's proposal). Found in T03: Material's default density is compact on Windows, Linux and macOS, so the Original buttons were 4 px shorter there than on a phone or in a browser, and FR-1.b (one layout per width on every target) failed. The original theme now sets the standard density, the one the artboards are drawn at; on Android and in a browser nothing changes, while on desktop the Original buttons and fields get 4 px taller.
 
 ### Taken while building
 
