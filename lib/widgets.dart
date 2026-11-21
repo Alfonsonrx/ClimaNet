@@ -218,41 +218,53 @@ class TitleBlock extends StatelessWidget {
 }
 
 class TermNav extends StatelessWidget {
-  const TermNav({super.key, required this.index, required this.onTap});
+  const TermNav({super.key, required this.index, required this.onTap, this.axis = Axis.horizontal});
   final int index;
   final ValueChanged<int> onTap;
+
+  /// Horizontal: the bottom bar (001 FR-2.e). Vertical: the 88 px rail of medium and expanded (009 FR-2.b–c).
+  final Axis axis;
 
   static const _tabs = [('[■■]', 'PANEL'), ('▂▄▆█', 'HISTORIAL'), ('═╬═', 'COMPUERTA'), ('((•))', 'CONEXIÓN')];
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: 64,
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.border))),
-        child: Row(
-          children: [
-            for (final (i, (glyph, label)) in _tabs.indexed)
-              Expanded(
-                child: _Hit(
-                  label: label,
-                  selected: i == index,
-                  onTap: () => onTap(i),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: i == index ? C.navActive : null,
-                      border: Border(top: BorderSide(color: i == index ? C.green : Colors.transparent, width: 2)),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(glyph, style: mono(13, weight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? C.green : C.muted)),
-                        const SizedBox(height: 3),
-                        Text(label, style: mono(10, letterSpacing: 0.8, weight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? C.green : C.muted)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-          ],
+  Widget build(BuildContext context) {
+    final rail = axis == Axis.vertical;
+    final items = [
+      for (final (i, (glyph, label)) in _tabs.indexed)
+        _Hit(
+          label: label,
+          selected: i == index,
+          onTap: () => onTap(i),
+          child: Container(
+            height: rail ? 64 : null,
+            decoration: BoxDecoration(
+              color: i == index ? C.navActive : null,
+              border: rail
+                  ? Border(left: BorderSide(color: i == index ? C.green : Colors.transparent, width: 2))
+                  : Border(top: BorderSide(color: i == index ? C.green : Colors.transparent, width: 2)),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(glyph, style: mono(13, weight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? C.green : C.muted)),
+                const SizedBox(height: 3),
+                Text(label, style: mono(10, letterSpacing: 0.8, weight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? C.green : C.muted)),
+              ],
+            ),
+          ),
         ),
-      );
+    ];
+    return rail
+        ? Container(
+            width: 88,
+            decoration: const BoxDecoration(border: Border(right: BorderSide(color: C.border))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items),
+          )
+        : Container(
+            height: 64,
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.border))),
+            child: Row(children: [for (final item in items) Expanded(child: item)]),
+          );
+  }
 }

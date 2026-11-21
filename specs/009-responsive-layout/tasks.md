@@ -19,7 +19,7 @@ Standing warnings:
 - [x] **T01 — Size classes, content width, screen body** · FR-1.a, FR-2.a, FR-2.d, FR-2.e, FR-2.g · agent: sonnet
   `lib/layout.dart`: `SizeClass`, `sizeClassOf`, `sizeClass`, `maxContentWidth`, `ScreenBody` per plan §1. `test/layout_test.dart` (`sizeClassOf` boundaries, `maxContentWidth`) and `ScreenBody` width and wheel-scroll rows pumped alone at 390, 899, 1280, 1920.
   *Made when:* `flutter test test/layout_test.dart` passes.
-- [ ] **T02 — Tab rail** · FR-2.b, FR-2.c · agent: haiku
+- [x] **T02 — Tab rail** · FR-2.b, FR-2.c · agent: haiku
   `lib/widgets.dart`: `TermNav(axis:)` with the vertical rail of plan §1 (88 px, items 64 high, glyph over label, highlight and left bar). Rows in `test/widgets_test.dart`.
   *Made when:* `flutter test test/widgets_test.dart` passes.
 - [ ] **T03 — Shell per size class** · FR-1.b, FR-2.a, FR-2.b, FR-2.f, FR-2.h · after T01, T02 · agent: sonnet
@@ -86,3 +86,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 
 2026-11-20 · round base · `08d5725` (008 T10 closed on `Alfonsonrx/web-build`), work tree clean; flutter 3.44.9
 2026-11-20 · T01 · done · `lib/layout.dart` (`SizeClass`, `sizeClassOf`, `sizeClass`, `maxContentWidth`, `ScreenBody`); `test/layout_test.dart` 6 rows (FR-1.a, FR-2.a, d, e, g); `ScreenBody` caps with `Center` + `SizedBox(width: cap)` so the screen's column gets a tight width at every class
+2026-11-20 · T02 · done · `TermNav(axis:)`: vertical is the 88 px rail (1 px `C.border` right line, items 64 high, `C.navActive` and a 2 px green left bar on the current tab, glyph over label as in the bar); the horizontal bar's tree is the same as before; 2 rows in `widgets_test.dart` group "009 rail" (FR-2.b, c)

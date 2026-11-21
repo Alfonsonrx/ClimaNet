@@ -146,4 +146,51 @@ void main() {
     expect(find.text('PANEL'), findsOneWidget);
     expect(find.text('CONEXIÓN'), findsOneWidget);
   });
+
+  group('009 rail', () {
+    Future<void> pumpRail(WidgetTester tester, int index) => tester.pumpWidget(MaterialApp(
+          theme: appTheme(),
+          home: Scaffold(
+            body: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              TermNav(index: index, onTap: (_) {}, axis: Axis.vertical),
+              const Expanded(child: SizedBox()),
+            ]),
+          ),
+        ));
+
+    BoxDecoration itemOf(WidgetTester tester, String label) => tester
+        .widget<Container>(find.ancestor(of: find.text(label), matching: find.byType(Container)).first)
+        .decoration! as BoxDecoration;
+
+    testWidgets('009 FR-2.b vertical TermNav is an 88 px rail of four 64 px items, top to bottom', (tester) async {
+      await pumpRail(tester, 0);
+      expect(tester.getSize(find.byType(TermNav)).width, 88);
+      final labels = ['PANEL', 'HISTORIAL', 'COMPUERTA', 'CONEXIÓN'];
+      final rects = [for (final l in labels) tester.getRect(find.ancestor(of: find.text(l), matching: find.byType(Container)).first)];
+      for (var i = 0; i < 4; i++) {
+        expect(rects[i].height, 64);
+        expect(rects[i].left, 0);
+        if (i > 0) expect(rects[i].top, rects[i - 1].bottom);
+      }
+      expect(tester.getRect(find.byType(TermNav)).right, 88);
+    });
+
+    testWidgets('009 FR-2.c the current rail tab: glyph over label, green, navActive fill, 2 px green left bar', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpRail(tester, 2);
+      final on = itemOf(tester, 'COMPUERTA');
+      expect(on.color, C.navActive);
+      expect((on.border! as Border).left, const BorderSide(color: C.green, width: 2));
+      expect(tester.getRect(find.text('═╬═')).bottom, lessThanOrEqualTo(tester.getRect(find.text('COMPUERTA')).top));
+      expect(tester.getRect(find.text('═╬═')).center.dx, closeTo(tester.getRect(find.text('COMPUERTA')).center.dx, 0.5));
+      expect(tester.widget<Text>(find.text('COMPUERTA')).style!.color, C.green);
+      final off = itemOf(tester, 'PANEL');
+      expect(off.color, isNull);
+      expect((off.border! as Border).left.color, Colors.transparent);
+      expect(tester.widget<Text>(find.text('PANEL')).style!.color, C.muted);
+      expect(tester.getSemantics(find.bySemanticsLabel('COMPUERTA')), isSemantics(isSelected: true));
+      expect(tester.getSemantics(find.bySemanticsLabel('PANEL')), isSemantics(isSelected: false));
+      handle.dispose();
+    });
+  });
 }
