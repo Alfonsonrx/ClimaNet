@@ -12,7 +12,17 @@ import 'package:climanet/store.dart';
 import 'package:climanet/top_bar.dart';
 import 'package:climanet/widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// The bundled JetBrains Mono instead of the test font (12 px a glyph), so text sizes are real (FR-4.e).
+Future<void> loadMono() async {
+  final f = FontLoader('JetBrainsMono');
+  for (final w in ['Regular', 'Medium', 'Bold']) {
+    f.addFont(rootBundle.load('assets/fonts/JetBrainsMono-$w.ttf'));
+  }
+  await f.load();
+}
 
 const _sizes = {390: 844.0, 768: 1024.0, 1280: 800.0, 1920: 1080.0};
 
@@ -243,6 +253,57 @@ void main() {
       final prefix = box(tester, '[PREFIX]');
       expect(prefix.width, width, reason: '$w');
       expect(prefix.center.dx, w / 2, reason: '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-4.c labels and hero numbers draw at one size at 390 and 1920', (tester) async {
+    await tester.runAsync(loadMono);
+    Future<List<double>> heights(double w) async {
+      final store = await pumpApp(tester, w);
+      store.onMessage('climanet/temperatura', '21.5');
+      store.onMessage('climanet/humedad', '55');
+      await tester.pump();
+      final r = [
+        tester.getRect(find.textContaining('21.5', findRichText: true).first).height,
+        tester.getRect(find.textContaining('55.0', findRichText: true).first).height,
+        tester.getRect(find.text('[01] TEMPERATURA')).height,
+      ];
+      await tester.tap(find.text('CONEXIÓN'));
+      await tester.pump();
+      r.add(tester.getRect(find.text('broker')).height);
+      r.add(tester.getRect(find.text('[CONFIG]')).height);
+      await tester.pumpWidget(const SizedBox());
+      return r;
+    }
+
+    expect(await heights(1920), await heights(390));
+  });
+
+  testWidgets('009 FR-4.e at 130 % text, every Tech screen at 390, 768, 1280 and 1920 has no overflow', (tester) async {
+    await tester.runAsync(loadMono);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final w in [390.0, 768.0, 1280.0, 1920.0]) {
+      final store = await pumpApp(tester, w);
+      fillDay(store);
+      for (final (t, p) in [('temperatura', '-12.5'), ('humedad', '100'), ('distancia', '400'), ('estado', 'Abierto'), ('compuerta/modo', 'manual'), ('angulo', '180')]) {
+        store.onMessage('climanet/$t', p);
+      }
+      for (var i = 0; i < 30; i++) {
+        store.onSubscribed('climanet/un/topico/bastante/largo/$i');
+      }
+      await tester.pump();
+      expect(MediaQuery.textScalerOf(tester.element(find.byType(TermNav))).scale(10), closeTo(13, 1e-9));
+      expect(tester.takeException(), isNull, reason: 'Panel at $w');
+      for (final tab in ['HISTORIAL', 'COMPUERTA', 'CONEXIÓN']) {
+        await tester.tap(find.text(tab));
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$tab at $w');
+      }
+      await tester.tap(find.bySemanticsLabel('Editar tópicos'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'topic editor at $w');
       await tester.pumpWidget(const SizedBox());
     }
   });
