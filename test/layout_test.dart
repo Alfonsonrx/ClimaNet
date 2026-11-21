@@ -11,11 +11,12 @@ void _surface(WidgetTester tester, double width, [double height = 800]) {
 
 const _content = Key('content');
 
-Future<void> _pumpBody(WidgetTester tester, double width) async {
+Future<void> _pumpBody(WidgetTester tester, double width, {EdgeInsets? padding}) async {
   _surface(tester, width);
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
       body: ScreenBody(
+        padding: padding ?? const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(key: _content, children: [
           const SizedBox(height: 100),
           const SizedBox(height: 2000),
@@ -108,6 +109,53 @@ void main() {
         expect(await scaleIn(tester, w, 600), closeTo(1.5, 1e-9), reason: '$w');
         expect(await scaleIn(tester, w, 150), closeTo(0.5, 1e-9), reason: '$w');
       }
+    });
+  });
+
+  group('010 layout parameters', () {
+    const original = EdgeInsets.fromLTRB(20, 22, 20, 12);
+
+    testWidgets('010 FR-2.a ScreenBody takes the Original 20 px gutters on a phone', (tester) async {
+      await _pumpBody(tester, 390, padding: original);
+      final r = tester.getRect(find.byKey(_content));
+      expect(r.left, 20);
+      expect(r.top, 22);
+      expect(r.width, 390 - 40);
+    });
+
+    testWidgets('010 FR-2.d, FR-2.e the caps hold with the Original gutters', (tester) async {
+      await _pumpBody(tester, 899, padding: original);
+      expect(tester.getRect(find.byKey(_content)).width, 720);
+      await _pumpBody(tester, 700, padding: original);
+      expect(tester.getRect(find.byKey(_content)).width, 700 - 40);
+      await _pumpBody(tester, 1920, padding: original);
+      expect(tester.getRect(find.byKey(_content)).width, 1200);
+    });
+
+    testWidgets('010 FR-2.e TwoColumns takes its gap from spacing', (tester) async {
+      _surface(tester, 1280);
+      const a = Key('a'), b = Key('b'), c = Key('c');
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 1000,
+            child: TwoColumns(
+              spacing: 12,
+              left: const [SizedBox(key: a, height: 50), SizedBox(key: c, height: 50)],
+              right: const [SizedBox(key: b, height: 50)],
+            ),
+          ),
+        ),
+      ));
+      expect(tester.getRect(find.byKey(b)).left - tester.getRect(find.byKey(a)).right, 12);
+      expect(tester.getRect(find.byKey(c)).top - tester.getRect(find.byKey(a)).bottom, 12);
+    });
+
+    test('010 FR-4.b growFactor: width over reference, at least 1, at most 1.5', () {
+      expect(growFactor(144, 288), 1);
+      expect(growFactor(288 * 1.2, 288), closeTo(1.2, 1e-9));
+      expect(growFactor(288 * 3, 288), 1.5);
+      expect(FitChart.maxScale, 1.5);
     });
   });
 }

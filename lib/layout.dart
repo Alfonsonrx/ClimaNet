@@ -21,8 +21,11 @@ double? maxContentWidth(SizeClass c) => switch (c) {
 /// Every Tech screen's scroll view: it spans the whole area so the wheel works anywhere (FR-2.g);
 /// the cap sits inside it (plan D3).
 class ScreenBody extends StatelessWidget {
-  const ScreenBody({super.key, required this.child, this.maxWidth});
+  const ScreenBody({super.key, required this.child, this.maxWidth, this.padding = const EdgeInsets.fromLTRB(16, 14, 16, 12)});
   final Widget child;
+
+  /// Tech's 16/14/12 by default; the Original screens pass their own 20 px gutters (010 D4).
+  final EdgeInsetsGeometry padding;
 
   /// From medium up, this cap instead of the class's (the topic editor stays one 720 px column, FR-3.f).
   final double? maxWidth;
@@ -32,7 +35,7 @@ class ScreenBody extends StatelessWidget {
     final cls = sizeClass(context);
     final max = cls == SizeClass.compact ? null : maxWidth ?? maxContentWidth(cls);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      padding: padding,
       child: Center(child: SizedBox(width: max ?? double.infinity, child: child)),
     );
   }
@@ -41,19 +44,29 @@ class ScreenBody extends StatelessWidget {
 /// 009 FR-3: one column in today's order below expanded; from expanded, [left] and [right] side by side
 /// between [top] and [bottom]. Left then right reads as the one column (plan D4).
 class TwoColumns extends StatelessWidget {
-  const TwoColumns({super.key, this.top = const [], required this.left, required this.right, this.bottom = const []});
+  const TwoColumns({
+    super.key,
+    this.top = const [],
+    required this.left,
+    required this.right,
+    this.bottom = const [],
+    this.spacing = 16,
+  });
   final List<Widget> top, left, right, bottom;
+
+  /// The gap between boxes and between the columns: Tech 16, Original 12.
+  final double spacing;
 
   @override
   Widget build(BuildContext context) {
     Widget column(List<Widget> children) =>
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: children);
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: spacing, children: children);
     if (sizeClass(context) != SizeClass.expanded) return column([...top, ...left, ...right, ...bottom]);
     return column([
       ...top,
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        spacing: spacing,
         children: [Expanded(child: column(left)), Expanded(child: column(right))],
       ),
       ...bottom,
@@ -83,3 +96,7 @@ class FitChart extends StatelessWidget {
     );
   }
 }
+
+/// 010 FR-4.b: a painted chart's height factor from its width against its width on the 390 px
+/// artboard, at least 1 and at most [FitChart.maxScale].
+double growFactor(double width, double reference) => (width / reference).clamp(1.0, FitChart.maxScale);

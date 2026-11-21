@@ -18,7 +18,7 @@ Standing warnings:
 
 ## A. App (`lib/`, `test/`)
 
-- [ ] **T01 — Layout parameters and `growFactor`** · FR-2.a, FR-2.d, FR-2.e, FR-4.b · D10 · agent: haiku
+- [x] **T01 — Layout parameters and `growFactor`** · FR-2.a, FR-2.d, FR-2.e, FR-4.b · D10 · agent: haiku
   `lib/layout.dart`: `ScreenBody.padding` (default 16/14/12), `TwoColumns.spacing` (default 16), `growFactor(width, ref)` per plan §1. Rows in `test/layout_test.dart`: padding honoured, spacing honoured, `growFactor` at 0.5×, 1.2× and 3× the reference.
   *Made when:* `flutter test test/layout_test.dart test/responsive_screens_test.dart` passes.
 - [ ] **T02 — Original rail theme** · FR-2.c · D7 · agent: haiku
@@ -86,3 +86,5 @@ browser-only tests `CHROME_EXECUTABLE=/usr/bin/brave flutter test --platform chr
 
 2026-11-20 · spec, plan, tasks written · draft; blocked on spec §9 Q1–Q5 and on the Conexión change merging (spec D2)
 2026-11-20 · rebased onto `387e9cb` (008 D12 merged) · Q1–Q5 answered by the owner, each the recommended option → spec D7–D11
+2026-11-20 · round base · `2af6ea5` (spec answered, rebased on `387e9cb`), work tree clean; flutter 3.44.9
+2026-11-20 · T01 · done · `ScreenBody.padding` (default Tech 16/14/12), `TwoColumns.spacing` (default 16), `growFactor`; 4 rows in `layout_test.dart` group "010 layout parameters" (FR-2.a, d–e, FR-4.b); Tech rows unchanged
