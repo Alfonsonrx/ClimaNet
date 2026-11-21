@@ -28,7 +28,7 @@ Standing warnings:
 
 — checkpoint: the shell follows the window (bar / rail, fluid and capped widths); screens still one column —
 
-- [ ] **T04 — `TwoColumns` and the Panel** · FR-3.a, FR-3.b · after T03 · agent: sonnet
+- [x] **T04 — `TwoColumns` and the Panel** · FR-3.a, FR-3.b · after T03 · agent: sonnet
   `lib/layout.dart`: `TwoColumns` per plan §1 pseudocode; `lib/screens/panel.dart` → `ScreenBody` + `TwoColumns` per plan §3. Panel rows (390, 768, 1280, 1920) in `test/responsive_screens_test.dart`.
   *Made when:* `flutter test test/responsive_screens_test.dart test/panel_test.dart` passes.
 - [ ] **T05 — Historial in two columns; charts that grow** · FR-3.a, FR-3.c, FR-4.a, FR-4.b · after T04 · agent: sonnet
@@ -89,3 +89,4 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T02 · done · `TermNav(axis:)`: vertical is the 88 px rail (1 px `C.border` right line, items 64 high, `C.navActive` and a 2 px green left bar on the current tab, glyph over label as in the bar); the horizontal bar's tree is the same as before; 2 rows in `widgets_test.dart` group "009 rail" (FR-2.b, c)
 2026-11-20 · T03 · built, waiting · `Shell(sized:)` (Tech true, Original false; default false keeps 001's direct `Shell` callers as they were), one `GlobalKey` on the `IndexedStack`, the rail from medium up; `test/responsive_shell_test.dart` 6 rows (FR-1.b, FR-2.a, b ×2, f, h) pass with `style_test`; 367 VM tests pass, 1 fails: 001's `shell_test` "FR-3.a content is 480 px wide…" pumps the Tech app at 1200 (009 replaces 001 FR-3.a for Tech). Asked the coordinator before touching it (proposal: same assertions on the Original style, which keeps FR-3.a under 009 FR-2.h); untouched until the answer
 2026-11-20 · round 1 · T01–T03 · gates: analyze clean, 367 VM tests pass and 1 fails (001 FR-3.a, waiting on the owner, T03 line), 4 browser tests pass in Brave, web release build ok; sdd_check 0 findings; floor clean (tests only added, none changed); review: the shell and rail do what FR-1.a–b, FR-2.a–h say, Original's tree is the old one under `sized: false`; no proposed decisions
+2026-11-20 · T04 · done · `TwoColumns` in `lib/layout.dart` (below expanded: one `Column(spacing: 16)` of top+left+right+bottom, today's tree); Panel on `ScreenBody` + `TwoColumns` (top: title and rx line; left: [01], [02]/[03]; right: [04], [05], [06]); `test/responsive_screens_test.dart` 2 rows (FR-3.a at 390/768, FR-3.b at 1280/1920); `panel_test` unchanged and passing

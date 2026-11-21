@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../format.dart';
 import '../gate.dart';
+import '../layout.dart';
 import '../persist.dart' show AppStyle;
 import '../readings.dart';
 import '../store.dart';
@@ -28,12 +29,9 @@ class PanelScreen extends StatelessWidget {
           final spark = sparkline(s.lastHour, now);
           final rx = s.log.where((l) => l.kind == LogKind.rx).toList().reversed.take(3);
           final near = dist == null ? null : distLabel(dist, s.threshold);
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
+          return ScreenBody(
+            child: TwoColumns(
+              top: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
@@ -45,6 +43,8 @@ class PanelScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
+              left: [
                 TermBox(
                   legend: '[01] TEMPERATURA',
                   legendColor: C.amber,
@@ -159,6 +159,8 @@ class PanelScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
+              right: [
                 ?gateBox,
                 TermBox(
                   legend: '[05] RX_LOG',

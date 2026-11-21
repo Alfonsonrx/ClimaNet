@@ -33,3 +33,26 @@ class ScreenBody extends StatelessWidget {
     );
   }
 }
+
+/// 009 FR-3: one column in today's order below expanded; from expanded, [left] and [right] side by side
+/// between [top] and [bottom]. Left then right reads as the one column (plan D4).
+class TwoColumns extends StatelessWidget {
+  const TwoColumns({super.key, this.top = const [], required this.left, required this.right, this.bottom = const []});
+  final List<Widget> top, left, right, bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget column(List<Widget> children) =>
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: children);
+    if (sizeClass(context) != SizeClass.expanded) return column([...top, ...left, ...right, ...bottom]);
+    return column([
+      ...top,
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [Expanded(child: column(left)), Expanded(child: column(right))],
+      ),
+      ...bottom,
+    ]);
+  }
+}
