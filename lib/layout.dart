@@ -56,3 +56,26 @@ class TwoColumns extends StatelessWidget {
     ]);
   }
 }
+
+/// 009 FR-4.a–b, for the history charts and the Panel sparkline: compact draws them at their size,
+/// shrunk only to fit; medium and expanded grow them to the box width, at most 1.5× (spec D6).
+class FitChart extends StatelessWidget {
+  const FitChart({super.key, required this.child});
+  final Widget child;
+  static const maxScale = 1.5;
+
+  @override
+  Widget build(BuildContext context) {
+    final fit = FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child);
+    if (sizeClass(context) == SizeClass.compact) return fit;
+    // Shrunk to fit width/1.5 if it must, then the whole box scaled by 1.5 to the width:
+    // scale = min(1.5, width / natural) with no measuring (plan D6).
+    return LayoutBuilder(
+      builder: (context, c) => FittedBox(
+        fit: BoxFit.contain,
+        alignment: Alignment.centerLeft,
+        child: SizedBox(width: c.maxWidth / maxScale, child: fit),
+      ),
+    );
+  }
+}

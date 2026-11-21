@@ -81,7 +81,7 @@ class PanelScreen extends StatelessWidget {
                         ],
                       ),
                       if (spark.isNotEmpty) ...[
-                        _chart(spark, mono(13, color: C.amber, height: 1.1)),
+                        FitChart(child: ExcludeSemantics(child: Text(spark, maxLines: 1, softWrap: false, style: mono(13, color: C.amber, height: 1.1)))),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

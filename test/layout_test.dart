@@ -78,4 +78,36 @@ void main() {
     await tester.pump();
     expect(tester.getRect(find.byKey(_content)).top, lessThan(before));
   });
+
+  group('009 FitChart', () {
+    const chart = Key('chart');
+    // A 300 px wide drawing (20 glyphs of 15 px) in a box of [box] px, in a window of [window] px.
+    Future<double> scaleIn(WidgetTester tester, double window, double box) async {
+      _surface(tester, window);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: box, child: FitChart(child: Container(key: chart, width: 300, height: 40, color: const Color(0xFF000000)))),
+          ),
+        ),
+      ));
+      final r = tester.getRect(find.byKey(chart));
+      expect(r.width, lessThanOrEqualTo(box + 0.01), reason: 'fits its box');
+      return r.width / tester.getSize(find.byKey(chart)).width;
+    }
+
+    testWidgets('009 FR-4.a compact: natural size, shrunk only to fit', (tester) async {
+      expect(await scaleIn(tester, 390, 360), 1);
+      expect(await scaleIn(tester, 390, 150), closeTo(0.5, 1e-9));
+    });
+
+    testWidgets('009 FR-4.b medium and expanded: grows to the box width, at most 1.5×', (tester) async {
+      for (final w in [768.0, 1920.0]) {
+        expect(await scaleIn(tester, w, 360), closeTo(1.2, 1e-9), reason: '$w');
+        expect(await scaleIn(tester, w, 600), closeTo(1.5, 1e-9), reason: '$w');
+        expect(await scaleIn(tester, w, 150), closeTo(0.5, 1e-9), reason: '$w');
+      }
+    });
+  });
 }

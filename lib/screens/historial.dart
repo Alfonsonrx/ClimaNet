@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../format.dart';
 import '../history.dart';
+import '../layout.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -23,12 +24,9 @@ class _HistorialScreenState extends State<HistorialScreen> {
         builder: (context, _) {
           final q = widget.store.history.query(range, widget.store.clock()); // re-queried per notification (plan D5)
           final axis = axisLines(q.xLabels).join('\n');
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [
+          return ScreenBody(
+            child: TwoColumns(
+              top: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
@@ -51,8 +49,10 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   onChanged: (r) => setState(() => range = r),
                   labelOf: (l, selected) => selected ? '[$l]' : l,
                 ),
-                _ChartBox(legend: '[TEMP] °C', color: C.amber, semantics: 'Gráfico de temperatura', rows: textChart(q.temp, 1), axis: axis),
-                _ChartBox(legend: '[HUM] %', color: C.cyan, semantics: 'Gráfico de humedad', rows: textChart(q.hum, 0), axis: axis),
+              ],
+              left: [_ChartBox(legend: '[TEMP] °C', color: C.amber, semantics: 'Gráfico de temperatura', rows: textChart(q.temp, 1), axis: axis)],
+              right: [_ChartBox(legend: '[HUM] %', color: C.cyan, semantics: 'Gráfico de humedad', rows: textChart(q.hum, 0), axis: axis)],
+              bottom: [
                 TermBox(
                   legend: '[RESUMEN]',
                   fill: C.panel,
@@ -83,8 +83,8 @@ class _ChartBox extends StatelessWidget {
       legendColor: color,
       child: rows == null
           ? Text('-- sin datos suficientes', style: mono(11, color: C.muted))
-          : _fit(
-              Column(
+          : FitChart(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Semantics(

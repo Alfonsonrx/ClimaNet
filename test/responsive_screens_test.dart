@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'package:climanet/layout.dart';
+import 'package:climanet/history.dart';
 import 'package:climanet/main.dart';
 import 'package:climanet/persist.dart';
 import 'package:climanet/screens/compuerta.dart';
@@ -89,6 +93,90 @@ void main() {
       final rx = tester.getRect(find.textContaining('msg #'));
       expect(rx.bottom, lessThan(box(tester, '[01] TEMPERATURA').top));
       expect(rx.left, box(tester, '[01] TEMPERATURA').left);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  void fillDay(ClimaStore store) {
+    final now = DateTime.now();
+    for (var k = 0; k < 24 * 6; k++) {
+      store.history.add(now.subtract(Duration(minutes: 10 * k)), temp: 23 - k / 100, hum: 74 - k / 20, counted: true);
+    }
+    store.onMessage('climanet/temperatura', '23'); // a reading notifies, as on the wire
+  }
+
+  // Scale of the history chart drawn in [i]-th FitChart: drawn width over natural width.
+  double chartScale(WidgetTester tester, int i) {
+    final c = find.descendant(of: find.byType(FitChart).at(i), matching: find.byType(Column)).first;
+    return tester.getRect(c).width / tester.getSize(c).width;
+  }
+
+  testWidgets('009 FR-3.a Historial at 390 and 768: one column in today\'s order', (tester) async {
+    for (final w in [390.0, 768.0]) {
+      await pumpApp(tester, w, tab: 1);
+      expectOneColumn(tester, ['[TEMP] °C', '[HUM] %', '[RESUMEN]'], '$w');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-3.c Historial at 1280 and 1920: [TEMP] left, [HUM] right, [RESUMEN] across under both', (tester) async {
+    for (final w in [1280.0, 1920.0]) {
+      await pumpApp(tester, w, tab: 1);
+      expectSideBySide(tester, '[TEMP] °C', '[HUM] %');
+      final temp = box(tester, '[TEMP] °C'), hum = box(tester, '[HUM] %'), sum = box(tester, '[RESUMEN]');
+      expect(sum.top, greaterThan(temp.bottom));
+      expect(sum.top, greaterThan(hum.bottom));
+      expect(sum.left, temp.left);
+      expect(sum.right, hum.right);
+      final seg = tester.getRect(find.byType(Segmented<HistRange>));
+      expect(seg.left, temp.left);
+      expect(seg.right, hum.right);
+      expect(seg.bottom, lessThan(temp.top));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-4.a Historial at 390: charts at most their natural size, inside their box', (tester) async {
+    fillDay(await pumpApp(tester, 390, tab: 1));
+    await tester.pump();
+    for (final (i, legend) in ['[TEMP] °C', '[HUM] %'].indexed) {
+      expect(chartScale(tester, i), lessThanOrEqualTo(1));
+      expect(tester.getRect(find.byType(FitChart).at(i)).right, lessThanOrEqualTo(box(tester, legend).right));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('009 FR-4.b Historial charts grow to their box width, at most 1.5×', (tester) async {
+    // The test font draws 12 px a glyph (JetBrains Mono ~7.2), so the chart's natural width here is
+    // larger than on a device; the rule checked is the bullet's: min(1.5, box width / natural).
+    for (final w in [768.0, 1920.0]) {
+      fillDay(await pumpApp(tester, w, tab: 1));
+      await tester.pump();
+      for (final (i, legend) in ['[TEMP] °C', '[HUM] %'].indexed) {
+        final c = find.descendant(of: find.byType(FitChart).at(i), matching: find.byType(Column)).first;
+        final room = tester.getSize(find.byType(FitChart).at(i)).width;
+        final s = chartScale(tester, i);
+        expect(s, greaterThan(1), reason: '$legend at $w');
+        expect(s, closeTo(min(1.5, room / tester.getSize(c).width), 1e-9), reason: '$legend at $w');
+        expect(tester.getRect(c).right, lessThanOrEqualTo(box(tester, legend).right));
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('009 FR-4.a, FR-4.b the Panel sparkline is a FitChart: natural at 390, larger at 768', (tester) async {
+    for (final (w, grows) in [(390.0, false), (768.0, true)]) {
+      final store = await pumpApp(tester, w);
+      final now = DateTime.now();
+      for (var m = 59; m >= 0; m -= 2) {
+        store.lastHour.add((now.subtract(Duration(minutes: m)), 20 + m % 5));
+      }
+      store.onMessage('climanet/temperatura', '21'); // a reading notifies, as on the wire
+      await tester.pump();
+      final c = find.descendant(of: find.byType(FitChart), matching: find.byType(Text)).first;
+      final s = tester.getRect(c).width / tester.getSize(c).width;
+      expect(s, grows ? greaterThan(1) : lessThanOrEqualTo(1), reason: '$w');
+      expect(s, lessThanOrEqualTo(1.5));
       await tester.pumpWidget(const SizedBox());
     }
   });
