@@ -53,31 +53,34 @@ class _HitState extends State<_Hit> {
   bool _focused = false;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: Semantics(
-          button: true,
-          selected: widget.selected,
-          enabled: widget.onTap != null,
-          label: widget.label,
-          excludeSemantics: true,
-          child: FocusableActionDetector(
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click, // 009 FR-5.a
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Semantics(
+            button: true,
+            selected: widget.selected,
             enabled: widget.onTap != null,
-            onShowFocusHighlight: (v) => setState(() => _focused = v),
-            actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap?.call())},
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                widget.child,
-                if (_focused)
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.all(2),
-                      child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: widget.ring))),
+            label: widget.label,
+            excludeSemantics: true,
+            child: FocusableActionDetector(
+              enabled: widget.onTap != null,
+              onShowFocusHighlight: (v) => setState(() => _focused = v),
+              actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap?.call())},
+              child: Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  widget.child,
+                  if (_focused)
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: widget.ring))),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -214,6 +217,19 @@ class TitleBlock extends StatelessWidget {
             ],
           ),
         ],
+      );
+}
+
+/// A bare tap target with the pointing hand (009 FR-5.a), for the few that don't go through `_Hit`.
+class ClickDetector extends StatelessWidget {
+  const ClickDetector({super.key, required this.onTap, required this.child});
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
       );
 }
 

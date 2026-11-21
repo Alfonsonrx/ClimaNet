@@ -57,6 +57,11 @@ class _ConexionScreenState extends State<ConexionScreen> {
     });
   }
 
+  // 009 FR-5.b–c: Enter connects as the button does, only while disconnected.
+  void submit() {
+    if (widget.store.conn == ConnState.disconnected) connect();
+  }
+
   // 008 FR-2.e: a known broker's port for the picked transport; any other broker keeps its port.
   void pick(Transport t) => setState(() {
     transport = t;
@@ -149,7 +154,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
               child: Column(
                 spacing: 8,
                 children: [
-                  _Field('broker', broker, error: brokerError),
+                  _Field('broker', broker, submit, error: brokerError),
                   _Row(
                     'transporte',
                     Column(
@@ -173,12 +178,13 @@ class _ConexionScreenState extends State<ConexionScreen> {
                   _Field(
                     'puerto',
                     port,
+                    submit,
                     error: portError,
                     type: TextInputType.number,
                   ),
                   if (transport != Transport.tcp)
-                    _Field('ruta', path, error: pathError),
-                  _Field('client_id', clientId),
+                    _Field('ruta', path, submit, error: pathError),
+                  _Field('client_id', clientId, submit),
                   _TopicsRow(store: widget.store),
                 ],
               ),
@@ -279,9 +285,10 @@ class _Row extends StatelessWidget {
 }
 
 class _Field extends StatelessWidget {
-  const _Field(this.label, this.controller, {this.error, this.type});
+  const _Field(this.label, this.controller, this.onSubmit, {this.error, this.type});
   final String label;
   final TextEditingController controller;
+  final VoidCallback onSubmit; // Enter (009 FR-5.b–c)
   final String? error;
   final TextInputType? type;
 
@@ -307,6 +314,7 @@ class _Field extends StatelessWidget {
           label: label,
           child: TextField(
             controller: controller,
+            onSubmitted: (_) => onSubmit(),
             keyboardType: type,
             style: mono(13),
             cursorColor: C.green,
@@ -352,8 +360,7 @@ class _TopicsRow extends StatelessWidget {
           button: true,
           label: 'Editar tópicos',
           excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: ClickDetector( // 009 FR-5.a
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => TopicosScreen(store: store)),
             ),

@@ -42,8 +42,7 @@ class TopBar extends StatelessWidget {
                   button: true,
                   label: label,
                   excludeSemantics: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  child: ClickDetector( // 009 FR-5.a
                     onTap: () => goTo(3),
                     child: Container(
                       height: 44,

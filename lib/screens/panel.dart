@@ -256,8 +256,7 @@ class GateBox extends StatelessWidget {
                     ),
                     Semantics(
                       button: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      child: ClickDetector( // 009 FR-5.a
                         onTap: () => goTo(2),
                         child: Container(
                           height: 44,

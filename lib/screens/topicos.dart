@@ -219,8 +219,7 @@ class _Header extends StatelessWidget {
           button: true,
           label: '← MQTT',
           excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: ClickDetector( // 009 FR-5.a
             onTap: () => Navigator.of(context).maybePop(),
             child: Container(
               height: 44,
