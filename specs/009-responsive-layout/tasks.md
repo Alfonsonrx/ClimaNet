@@ -22,7 +22,7 @@ Standing warnings:
 - [x] **T02 — Tab rail** · FR-2.b, FR-2.c · agent: haiku
   `lib/widgets.dart`: `TermNav(axis:)` with the vertical rail of plan §1 (88 px, items 64 high, glyph over label, highlight and left bar). Rows in `test/widgets_test.dart`.
   *Made when:* `flutter test test/widgets_test.dart` passes.
-- [~] **T03 — Shell per size class** · FR-1.b, FR-2.a, FR-2.b, FR-2.f, FR-2.h · after T01, T02 · agent: sonnet
+- [x] **T03 — Shell per size class** · FR-1.b, FR-2.a, FR-2.b, FR-2.f, FR-2.h · after T01, T02 · agent: sonnet
   `lib/main.dart`: `Shell(sized:)`, the three trees of plan §3, the `GlobalKey`ed `IndexedStack`, Original unsized. `test/responsive_shell_test.dart` with the shell rows at every size, every `TargetPlatform`, and Original at 1920.
   *Made when:* `flutter test test/responsive_shell_test.dart test/shell_test.dart test/style_test.dart` passes.
 
@@ -52,7 +52,7 @@ Standing warnings:
 - [x] **T10 — Pointing hand and Enter to connect** · FR-5.a, FR-5.b, FR-5.c · agent: sonnet
   `MouseRegion` in `_Hit` and the four bare detectors (plan §1); `onSubmitted` on the four Conexión fields. `test/pointer_keys_test.dart`.
   *Made when:* `flutter test test/pointer_keys_test.dart` passes and the full suite passes.
-- [~] **T11 — Visual pass on web and Windows** · FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b · after T08–T10 · agent: main
+- [x] **T11 — Visual pass on web and Windows** · FR-1.b, FR-1.c, FR-2.b, FR-2.e, FR-3.b, FR-3.c, FR-3.d, FR-3.e, FR-4.b · after T08–T10 · agent: main
   `flutter run -d web-server` in Firefox: drag the window from 390 to 1920 px and back (and responsive mode at 390, 768, 1280, 1920); `flutter run -d windows` dragged across 600 and 900 px (the owner, no Windows host here). Screenshot each Tech screen at the four widths and hand them to the owner. Record under spec §10 "Taken while building".
   *Made when:* spec §10 has a "Taken while building" entry naming the bullets above with who and when, and §F logs the owner's OK on the screenshots.
 
@@ -99,3 +99,5 @@ CI gates: none defined (no CI workflow in the repo). Local gates: `flutter analy
 2026-11-20 · T10 · done · `_Hit` in a `MouseRegion` (click when tappable, `defer` when disabled); the four bare detectors (top bar indicator, Panel gate link, Conexión topics row, topic editor back) become `ClickDetector` in `widgets.dart`, a `MouseRegion` around the same opaque `GestureDetector`, so their semantics stay; `_Field` (only the four Conexión fields use it) takes `onSubmit`, and Enter connects only while disconnected. `test/pointer_keys_test.dart` 5 rows (FR-5.a ×2, b ×2, c); without the `_Hit` cursor the FR-5.a row fails (checked, then restored). Full suite: 391 pass, 1 fails (001 FR-3.a, still waiting on the owner), so the "full suite passes" half of the finish line waits on that answer too
 2026-11-20 · T11 · built, waiting · browser visual pass recorded in spec §10 "Taken while building"; 16 screenshots (4 screens × 390/768/1280/1920) + the topic editor at 1920 + a resize frame, in `.shots/` of the build worktree, sent for the owner's OK; the Windows drag across 600/900 px is the owner's. Seen in passing, not 009's: 004's Material slider in [UMBRAL] draws a small dark dot by its track at every width (also at 390)
 2026-11-20 · round 3 · T08–T11 · gates: analyze clean, 391 VM tests pass and 1 fails (001 FR-3.a, waiting on the owner), 4 browser tests pass, web release build ok; sdd_check 0 findings and every bullet cited; floor clean (no test line removed since `08d5725`); review: the mouse cursor is on every Tech tappable and defers when disabled, Enter only connects while disconnected, nothing else changed; no proposed decisions. Open: T03's 001 test and T11's screenshot OK and Windows drag (the owner's)
+2026-11-20 · T03 · done · owner's answer: 001's `shell_test` FR-3.a test keeps its assertions and pumps the Original style (only change: the app it pumps); `shell_test`, `responsive_shell_test`, `style_test` pass
+2026-11-20 · T11 · done · owner's OK on the screenshots; Windows drag skipped by the owner (the web check is enough); recorded in spec §10
