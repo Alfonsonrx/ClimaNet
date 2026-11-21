@@ -15,13 +15,12 @@ a `Column(spacing: 12)`; its painted charts are full-width: `AxisChart` 106 high
 segments, `StatusPill`, the Panel "Detalle" link, Conexión's `_EditLink`, the editor's "‹ Conexión".
 Its `_FieldRow` has no `onSubmitted`.
 
-**Build after the Conexión change merges** (spec D2): the branch `Alfonsonrx/drop-transport` removes
-"Transporte" and "Ruta" from `lib/original/conexion.dart` and `lib/screens/conexion.dart`, the `transport`
-and `path` controllers with them. This plan assumes SERVIDOR is Broker, Puerto, Client ID. If that change
-renames `_FieldRow` or the connect handler, T07 and T10 follow the merged names.
+**Built on 008 D12** (spec D2): `387e9cb` removed "Transporte" and "Ruta" from `lib/original/conexion.dart`
+and `lib/screens/conexion.dart`, with the `transport` and `path` controllers; SERVIDOR is
+`_FieldRow('Broker')`, `_FieldRow('Puerto')`, `_FieldRow('Client ID')`, and `connect()` calls
+`store.connectWith(broker, port, clientId)`. Rebased onto it 2026-11-20.
 
-All rows below that carry a Q are the recommended answer (spec §9); a different answer changes only
-those rows.
+Rows below that name a decision follow the owner's answer (spec D7–D11, each the recommended option).
 
 ## 1. Module structure
 
@@ -30,11 +29,11 @@ those rows.
 | File | Holds | FR |
 |---|---|---|
 | `lib/layout.dart` | `ScreenBody` gains `padding` (default today's 16/14/12, so Tech is untouched); `TwoColumns` gains `spacing` (default 16); new pure `double growFactor(double width, double reference)` = `clamp(width / reference, 1, 1.5)`, with `FitChart.maxScale` as its cap | FR-2.a, FR-2.d–f, FR-3, FR-4.b |
-| `lib/main.dart` | `Shell(sized:)` becomes `Shell(rail:)`: an optional `Widget Function(int, ValueChanged<int>)`; from medium up the rail replaces `nav`, else `nav` at the bottom. The 480 px branch and `sized` go (spec D1). `ClimaApp` passes `_techRail` (today's `TermNav(axis: vertical)`) or `_originalRail` (Q1). No `rail` → the bottom bar at every width (001's direct `Shell` tests) | FR-1.a–c, FR-1.e, FR-2.a–c |
+| `lib/main.dart` | `Shell(sized:)` becomes `Shell(rail:)`: an optional `Widget Function(int, ValueChanged<int>)`; from medium up the rail replaces `nav`, else `nav` at the bottom. The 480 px branch and `sized` go (spec D1). `ClimaApp` passes `_techRail` (today's `TermNav(axis: vertical)`) or `_originalRail` (spec D7). No `rail` → the bottom bar at every width (001's direct `Shell` tests) | FR-1.a–c, FR-1.e, FR-2.a–c |
 | `lib/original/theme.dart` | `navigationRailTheme` in `originalTheme()`: white background, `indicatorColor: O.okSoft`, the bar's label styles (11/700 `O.primary` selected, 11/500 `O.muted`) and icon theme (20, `O.primary` / `O.muted`), `labelType: all` | FR-2.c |
 | `lib/original/panel.dart`, `historial.dart`, `compuerta.dart`, `conexion.dart` | `SingleChildScrollView` → `ScreenBody(padding: _oPad)`; the cards in `TwoColumns(spacing: 12)` per §3 | FR-2.a, FR-2.d–f, FR-3.a–e |
 | `lib/original/topicos.dart` | Scroll view → `ScreenBody(maxWidth: 720, padding: 20/8/20/16)`; the bottom bar's `Column` inside `Center(SizedBox(width: min(720, w − 40)))` from medium up | FR-3.f, FR-3.g |
-| `lib/original/widgets.dart` | `AxisChart` and `Sparkline`: from medium up a `LayoutBuilder` sets the height to base × `growFactor(width, ref)` (refs 288 for the plot, 314 for the sparkline; Q3); `GateArm`: from medium up `Center(SizedBox(width: min(w, 360)))` (spec D5); `PillSegmented` segments and `StatusPill` → `ClickDetector` | FR-4.a–c, FR-5.a |
+| `lib/original/widgets.dart` | `AxisChart` and `Sparkline`: from medium up a `LayoutBuilder` sets the height to base × `growFactor(width, ref)` (refs 288 for the plot, 314 for the sparkline; spec D9); `GateArm`: from medium up `Center(SizedBox(width: min(w, 360)))` (spec D5); `PillSegmented` segments and `StatusPill` → `ClickDetector` | FR-4.a–c, FR-5.a |
 | `lib/original/panel.dart`, `conexion.dart`, `topicos.dart` | "Detalle", `_EditLink`, "‹ Conexión" → `ClickDetector` (semantics wrappers stay); `_FieldRow` takes `onSubmit`, Broker / Puerto / Client ID call `connect` only while disconnected | FR-5.a–c |
 | `test/shell_test.dart`, `test/responsive_shell_test.dart` | The two 480 px tests deleted (spec D3), in T03 | — |
 | `test/original_responsive_shell_test.dart` (new) | Original shell at 390, 599, 600, 768, 899, 900, 1280, 1920; every target platform; resize sweep; style switch at 1280 | FR-1, FR-2 |
@@ -53,7 +52,7 @@ Shell(screens, top?, nav, rail?)
       : Column([top?, Expanded(stack)])),
     bottomNavigationBar: side ? null : nav(index, goTo))
 
-_originalRail(index, goTo)                                  // Q1 (A)
+_originalRail(index, goTo)                                  // spec D7
   DecoratedBox(border right 1 px O.border,
     NavigationRail(selectedIndex: index, onDestinationSelected: goTo, labelType: all,
       destinations: the bar's four icons and labels))       // theme from originalTheme()
@@ -79,7 +78,7 @@ None. Nothing is stored; the layout follows the window width at every frame (009
 | Class | Tabs | Content |
 |---|---|---|
 | compact (< 600) | `NavigationBar` at the bottom (007) | fluid, 20 px gutters |
-| medium (600–899) | 80 px rail on the left, full height (Q1) | one column, max 720, centred right of the rail |
+| medium (600–899) | 80 px rail on the left, full height (spec D7) | one column, max 720, centred right of the rail |
 | expanded (≥ 900) | same rail | two columns (gap 12), max 1200, centred right of the rail |
 
 ### Screens at expanded (compact and medium: one column, today's order)
@@ -89,8 +88,8 @@ None. Nothing is stored; the layout follows the window width at every frame (009
 | Panel | header row (tile, "ClimaNet", status pill); "Panel en vivo" + "Actualizado …" | Temperatura hero; Humedad / Distancia pair | Compuerta card; "Estilo" card | — |
 | Historial | title + subtitle; range `PillSegmented`; the two count tiles | Temperatura chart card | Humedad chart card | — |
 | Compuerta | title + subtitle | "Estado actual" card (barrier); mode card | "Distancia de apertura" card; "Actividad reciente" + list | — |
-| Conexión | title + subtitle | connection card; SERVIDOR (Broker, Puerto, Client ID) | TÓPICOS (Q2) | — |
-| Topic editor | one column, max 720 (Q4); bottom bar full width, content 720 | | | |
+| Conexión | title + subtitle | connection card; SERVIDOR (Broker, Puerto, Client ID) | TÓPICOS (spec D8) | — |
+| Topic editor | one column, max 720 (spec D10); bottom bar full width, content 720 | | | |
 
 ### Sizes per class
 
@@ -108,7 +107,7 @@ at 900 a column is 384, the plot 322 → 1.12× (119 px); at 1280 a column is 57
 
 - **D1 — Reuse 009's machinery; add parameters, not copies.** `ScreenBody.padding`, `TwoColumns.spacing` and `growFactor` are the only additions to `layout.dart`; the Original screens use the same `sizeClass`, caps and column split as Tech, so a change to a breakpoint moves both looks. *Discarded:* an `original/layout.dart` with its own body and columns (two copies of one rule, 007 D1 keeps only the look per style). (FR-1, FR-2, FR-3)
 - **D2 — `Shell(rail:)` replaces `Shell(sized:)`.** The Shell stays ignorant of styles (009 plan D8); the only per-style difference left is which rail it draws. The Original has no top bar, so its rail runs the full height; Tech keeps its rail under the top bar (009 FR-2.b) by keeping today's `Column([top, Row(rail, stack)])` when `top` is set. Same `GlobalKey` on the stack, so FR-1.d needs no new code. *Discarded:* keeping `sized` and adding `originalRail` beside it (a flag whose only remaining value is true). (FR-1.c–e, FR-2.b)
-- **D3 — Material `NavigationRail` for the Original rail (Q1 A).** The Original already uses Material's `NavigationBar` with a theme; the rail is its side-mounted counterpart, themed from the same tokens, with Material's semantics and 44 px+ targets for free. *Discarded:* a hand-drawn rail (Tech draws its own because its look is not Material; the Original's is). (FR-2.b–c)
+- **D3 — Material `NavigationRail` for the Original rail (spec D7).** The Original already uses Material's `NavigationBar` with a theme; the rail is its side-mounted counterpart, themed from the same tokens, with Material's semantics and 44 px+ targets for free. *Discarded:* a hand-drawn rail (Tech draws its own because its look is not Material; the Original's is). (FR-2.b–c)
 - **D4 — Chart height from the chart's own width, not the class.** `LayoutBuilder` inside `AxisChart` / `Sparkline` reads the width they actually get, so a medium column and an expanded column both land on the right height; the class only switches growth on (compact stays 106 / 64, FR-4.a). Same cap constant as Tech's `FitChart` (009 D6). (FR-4.a–b)
 - **D5 — The editor's bottom bar keeps a full-width white band.** It is a sticky footer; capping the band would leave background showing under the column's sides. Only its contents take the 720 px width, so buttons line up with the cards. (FR-3.g)
 - **D6 — Cursor through `ClickDetector`.** The Original's five bare detectors become the widget Tech already uses (009 T10); Material buttons, the slider and `NavigationBar` / `NavigationRail` already set the click cursor. The Original importing `ClickDetector` from `lib/widgets.dart` mixes no tokens (007 D2). (FR-5.a)
@@ -156,7 +155,6 @@ Kept passing: every 009 test except the two D3 retires, every `original_*_test.d
 
 ## 6. Build order
 
-0. Wait for the Conexión change (`Alfonsonrx/drop-transport`) to merge into `main`; branch from there.
 1. `layout.dart` parameters and `growFactor`; `Shell(rail:)` with the Original rail; retire the two 480 tests (T01–T03).
 2. The four screens and the editor (T04–T08).
 3. Resize sweep, text sizes, mouse and keyboard (T09, T10).

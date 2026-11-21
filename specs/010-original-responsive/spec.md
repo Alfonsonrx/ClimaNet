@@ -1,7 +1,7 @@
 # 010 — Responsive Original style: size classes for the light look
 
-Status: draft · Supersedes: 009 FR-2.h and 009 D5 (D1 here); 001 FR-3.a and 001 D3, which only the Original style still kept · Depends on: `001-foundation` … `009-responsive-layout` (built); the Conexión change that removes the "Transporte" and "Ruta" rows (another branch, in progress; D2)
-No design artboard for wider windows (proposed as 009 D7: build, then the owner approves screenshots; Q5).
+Status: draft · Supersedes: 009 FR-2.h and 009 D5 (D1 here); 001 FR-3.a and 001 D3, which only the Original style still kept · Depends on: `001-foundation` … `009-responsive-layout` (built), with 008 D12 (Conexión without "Transporte" and "Ruta", merged at `387e9cb`; D2)
+No design artboard for wider windows (owner, 2026-11-20: build, then approve screenshots, as 009 D7; D11).
 The cards, their copy and their look are the *Original* artboards' unchanged (007); this spec only places
 and sizes them.
 
@@ -52,7 +52,7 @@ and D1); one rule for both looks, so a window never changes layout just because 
 ### FR-2 — Original shell per size class
 
 - (a) WHERE the size class is compact, WHILE the style is Original, the app shall show the Original bottom bar (007 FR-2.a) and let each screen's content fill the window width less 20 px on each side.
-- (b) WHERE the size class is medium or expanded, WHILE the style is Original, the app shall show the four tabs as a rail on the left, the full height of the window, instead of the bottom bar (Q1).
+- (b) WHERE the size class is medium or expanded, WHILE the style is Original, the app shall show the four tabs as a rail on the left, the full height of the window, instead of the bottom bar (D7).
 - (c) WHERE the size class is medium or expanded, WHILE the style is Original, the app shall show each rail tab with the bottom bar's icon over its label, the current one with the bottom bar's highlight.
 - (d) WHERE the size class is medium, WHILE the style is Original, the app shall keep each screen's content at most 720 px wide, centred in the space right of the rail.
 - (e) WHERE the size class is expanded, WHILE the style is Original, the app shall keep each screen's content at most 1200 px wide, centred in the space right of the rail.
@@ -67,14 +67,14 @@ column's equal today's order, so one column and two columns read the same (the r
 - (b) WHERE the size class is expanded, WHILE the style is Original, the app shall show the Panel with the "ClimaNet" header row and the "Panel en vivo" line across, the Temperatura card and the Humedad / Distancia pair in the left column, and the Compuerta card and the "Estilo" card in the right column.
 - (c) WHERE the size class is expanded, WHILE the style is Original, the app shall show Historial with the title, the range choice and the two count tiles across, the Temperatura chart card in the left column and the Humedad chart card in the right column.
 - (d) WHERE the size class is expanded, WHILE the style is Original, the app shall show Compuerta with the title across, the "Estado actual" card and the mode card in the left column, and the "Distancia de apertura" card and "Actividad reciente" with its list in the right column.
-- (e) WHERE the size class is expanded, WHILE the style is Original, the app shall show Conexión with the title across, the connection card and "SERVIDOR" (Broker, Puerto, Client ID; D2) in the left column, and "TÓPICOS" in the right column (Q2).
+- (e) WHERE the size class is expanded, WHILE the style is Original, the app shall show Conexión with the title across, the connection card and "SERVIDOR" (Broker, Puerto, Client ID; D2) in the left column, and "TÓPICOS" in the right column (D8).
 - (f) WHERE the size class is medium or expanded, WHILE the style is Original, the app shall show the topic editor (007 FR-3) as one column at most 720 px wide, centred.
 - (g) WHERE the size class is medium or expanded, WHILE the style is Original, the app shall keep the topic editor's bottom bar across the window, with its status line and buttons inside the same 720 px width as the column above it.
 
 ### FR-4 — Charts, drawings and text at each size
 
 Body text keeps one size everywhere (009 D6). The painted charts already stretch to their card's width;
-what grows is their height, so a wide chart is not a flat line (Q3). The reference widths are the
+what grows is their height, so a wide chart is not a flat line (D9). The reference widths are the
 charts' widths on the 390 px artboard: 288 px for a history chart's plot, 314 px for the sparkline.
 
 - (a) WHERE the size class is compact, WHILE the style is Original, the app shall draw the history charts 106 px high and the Panel's sparkline 64 px high.
@@ -114,11 +114,11 @@ charts' widths on the 390 px artboard: 288 px for a history chart's plot, 314 px
 | Left column taller than the right one | Each column as tall as its cards; the screen scrolls as one. |
 | Panel "Detalle" link | Same as today: the rail highlights Compuerta (001 FR-2.c). |
 | Enter with an invalid port | "Puerto inválido", no connection (FR-5.b, 002 FR-1.c). |
-| Built before the Conexión change merges | Not allowed: tasks start after it (D2). |
+| Settings file from before 008 D12 (holds transport and path) | Loads with them ignored (008 D12); Conexión shows Broker, Puerto, Client ID at every width. |
 
 ## 7. Out of scope
 
-- Wider artboards on the mockup canvas — not made, unless the owner answers Q5 otherwise.
+- Wider artboards on the mockup canvas — not made (D11).
 - A dashboard with all four screens at once — unowned (009 D2 chose the rail and two columns).
 - Changing the Tech layout of 009 — never in this spec; only its Original exception goes (D1).
 - A Linux or macOS build folder — 009 tasks §C T12.
@@ -133,20 +133,26 @@ The spec is satisfied when:
 
 ## 9. Open questions
 
-- [NEED CLARIFICATION] Q1 (affects FR-2.b, FR-2.c, T02, T03) Original navigation at medium and expanded. **Recommended: (A) its own rail**, Material's navigation rail (the bottom bar's native counterpart), 80 px wide, white with a 1 px border line, the bar's four icons and labels always shown and its pale-green highlight; it mirrors Tech's rail, so a style switch keeps the layout idea, and at 600 px it leaves the 480 px phone column. (B) A top tab row: the four tabs as a pill choice above each screen's content, like the Historial range; it keeps the full width for content but no other wide app puts tabs there, and Tech uses a rail. (C) Keep the bottom bar at every width, stretched; least code, but a 1920 px bar with four tabs is what the owner called "the Android layout pinned in the window".
-- [NEED CLARIFICATION] Q2 (affects FR-3.e, T07) Original Conexión at expanded. **Recommended: (A) the connection card and SERVIDOR left, TÓPICOS right**: it matches Tech's [ESTADO] + [CONFIG] | [TERMINAL] split, and after D2 the two columns are about the same height (card + 3 fields ≈ TÓPICOS' 8 rows). (B) The connection card left, SERVIDOR and TÓPICOS right: groups the two lists, but leaves the left column short. (C) One column at every width, capped at 720: Conexión is a settings form and reads fine narrow.
-- [NEED CLARIFICATION] Q3 (affects FR-4.a, FR-4.b, T05) Do the painted charts grow taller on wider windows? **Recommended: (A) yes, height in proportion to width, capped at 1.5×** (106 → up to 159 px for history, 64 → up to 96 px for the sparkline): 009 D6's cap, and a 560 px wide, 106 px high chart looks flat. (B) Keep 106 / 64 px at every width: they already stretch sideways, so nothing breaks.
-- [NEED CLARIFICATION] Q4 (affects FR-2.d, FR-2.e, FR-3.f, T01) Content caps. **Recommended: (A) 009's 720 / 1200 px** for the screens and 720 px for the topic editor: one rule for both looks, and the original cards hold up at those widths (a 1200 cap gives two 562 px columns). (B) Narrower for the Original (e.g. 600 / 1000 px): its cards were drawn at 350 px, and the white cards get wide; but it would split 009's one rule in two.
-- [NEED CLARIFICATION] Q5 (affects T11) Wide artboards first, or build and then approve screenshots? **Recommended: (A) build, then approve screenshots**, as 009 D7: the cards and copy are the artboards', only placement changes, and screenshots of the real app are the faster review. (B) Draw medium and expanded artboards on the *Original* canvas page first; slower, but the owner sees the design before any code.
+- ~~[NEED CLARIFICATION] Q1 (affects FR-2.b, FR-2.c, T02, T03) Original navigation at medium and expanded.~~ → D7
+- ~~[NEED CLARIFICATION] Q2 (affects FR-3.e, T07) Original Conexión at expanded.~~ → D8
+- ~~[NEED CLARIFICATION] Q3 (affects FR-4.a, FR-4.b, T05) Do the painted charts grow taller on wider windows?~~ → D9
+- ~~[NEED CLARIFICATION] Q4 (affects FR-2.d, FR-2.e, FR-3.f, T01) Content caps.~~ → D10
+- ~~[NEED CLARIFICATION] Q5 (affects T11) Wide artboards first, or build and then approve screenshots?~~ → D11
 
 ## 10. Decisions taken
 
 - **D1 — 009 FR-2.h and 009 D5 are superseded; with them, 001 FR-3.a and 001 D3 lapse.** Owner, 2026-11-20 (the request for this spec): the Original style gets the size classes too. 009 FR-2.h kept 001 FR-3.a's 480 px column for the Original style only, because it had no wider design (009 D5); 001 FR-3.a and D3 had already been replaced for Tech by 009, so once this spec is built no style keeps the 480 px column. Recorded here, not by editing 001, 007 or 009: those specs stay as they were built, and this decision is the pointer. 007 has no text pinning the width; its "matches the artboard at 390×844" (007 §5) still holds, since compact is unchanged. 009 tasks §C T13 ("Original style wider layouts") is what this spec does.
-- **D2 — Conexión is planned without "Transporte" and "Ruta", and built after that change merges.** Owner's coordinator, 2026-11-20: another branch is removing those two rows from Conexión in both styles (the transport becomes fixed per platform). Planning the Original Conexión around rows that are about to go would make FR-3.e and FR-5.b wrong on arrival; building before the merge would conflict in the same file.
+- **D2 — Conexión is planned without "Transporte" and "Ruta", and built after that change merges.** Owner's coordinator, 2026-11-20: another branch was removing those two rows from Conexión in both styles (the transport fixed per platform). Planning the Original Conexión around rows that were about to go would have made FR-3.e and FR-5.b wrong on arrival; building before the merge would have conflicted in the same file. The change merged as 008 D12 (`387e9cb`); this spec was rebased onto it on 2026-11-20 before any build, and SERVIDOR is Broker, Puerto, Client ID.
 - **D3 — The two tests that pin the Original style to 480 px are replaced, not kept.** 001's `shell_test` "001 FR-3.a content is 480 px wide…" (moved to the Original style by the owner on 2026-11-20, 009 §10) and 009's "009 FR-2.h Original keeps the 480 px column…" test rules this spec supersedes (D1); a test of a superseded rule can only fail. They are deleted in the same task that adds the 010 FR-2 shell tests at the same widths, and the deletion is logged in tasks §F, so the floor check sees why two test names went.
 - **D4 — Compact Original is fluid below 600 px, with its own 20 px gutters.** 009 FR-2.a's rule for Tech, with the Original screens' existing 20 px side padding instead of Tech's 16. On phones (≤ 430 px) nothing changes; between 480 and 599 px the cards widen, as Tech's do.
 - **D5 — The barrier scene stops at 360 px and centres.** The scene (007, 004 FR-6.c–d at the tag) is a fixed drawing: the arm is 232 px long and the object block sits 30 px from the box's right edge. In a 600 px card the object would stand far beyond the arm's reach and the scene would read wrong; 360 px is the 318 px phone scene plus a little room, so the arm still reaches over the object.
 - **D6 — 009's mouse and Enter rules extend to the Original controls.** 009 D8 put them on every target; the Original style's Material buttons and bar already show the pointing hand, but its own pills, status pill and text links (and the Enter key on its fields) do not. A desktop user who picks the light look should not lose them.
+
+- **D7 — The Original gets its own side rail from 600 px.** Owner, 2026-11-20 (Q1, recommended): Material's navigation rail, 80 px wide, white with a 1 px border line, the bottom bar's four icons and labels always shown and its pale-green highlight, the full height of the window. It mirrors Tech's rail, so a style switch keeps the layout idea, and at 600 px it leaves the 480 px phone column. *Discarded:* a top tab row (no other wide screen of the app puts tabs there); the bottom bar at every width (the pinned-phone look this spec removes).
+- **D8 — Original Conexión at expanded: the connection card and SERVIDOR left, TÓPICOS right.** Owner, 2026-11-20 (Q2, recommended): Tech's [ESTADO] + [CONFIG] | [TERMINAL] split, and after D2 the two columns are about the same height. *Discarded:* card left with both lists right (a short left column); one column at every width.
+- **D9 — Painted charts grow taller with their width, at most 1.5×.** Owner, 2026-11-20 (Q3, recommended): 106 → up to 159 px for history, 64 → up to 96 px for the sparkline, 009 D6's cap. *Discarded:* fixed heights (a wide chart reads as a flat line).
+- **D10 — The Original uses 009's caps: 720 / 1200 px, 720 px for the topic editor.** Owner, 2026-11-20 (Q4, recommended): one rule for both looks. *Discarded:* narrower Original caps (a second rule for the same widths).
+- **D11 — Build, then the owner approves screenshots.** Owner, 2026-11-20 (Q5, recommended), as 009 D7: the cards and copy are the artboards', only placement changes. T11 is that approval.
 
 ### Taken while building
 
