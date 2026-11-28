@@ -39,10 +39,10 @@ Standing warnings:
 
 — checkpoint: every target has its icon and start screen; gates green —
 
-- [ ] **T07 — README screenshots** · FR-4.d · after T06 · agent: sonnet
+- [x] **T07 — README screenshots** · FR-4.d · after T06 · agent: sonnet
   `docs/images/panel-tech.png` and `panel-original.png`: the Panel at 390×844, pixel ratio 2, with readings, a connected state and the bundled fonts and icons, rendered by a temporary test that is then deleted (plan D5).
   *Made when:* both files exist at 780 px wide, show readings and no debug banner, and no temporary test is left.
-- [ ] **T08 — README page** · FR-4.a, FR-4.b, FR-4.c, FR-4.d, FR-4.e, FR-4.f, FR-4.g · after T07 · agent: sonnet
+- [x] **T08 — README page** · FR-4.a, FR-4.b, FR-4.c, FR-4.d, FR-4.e, FR-4.f, FR-4.g · after T07 · agent: sonnet
   `README.md` rewritten in Spanish (Chile): centred header, badges, description, features, screenshots, the station's sketch, run steps (commands from the profile). Rows in the test file.
   *Made when:* `flutter test test/app_identity_test.dart` passes and every relative link in `README.md` names an existing file.
 
@@ -107,3 +107,7 @@ magick -size 1024x1024 gradient:'#55C1F5-#D4F0FD' \( docs/images/station.png -re
 2026-11-28 · T05 · done · `web/splash.webp` (800×796, 95 KB, `magick docs/images/sticker.png -resize 800x -strip -quality 85 web/splash.webp`), loading picture in `index.html` with a viewport meta for phones, removed on `flutter-first-frame`; rows FR-2.a–d, failing first; web release build carries the picture; not yet seen in a browser (headless screenshot hung twice; left to T09) (sonnet, checked by main)
 2026-11-28 · T06 · done · dark start up to Android 11 with the centred sticker, Android 12+ system screen on the same ground (`values-v31`, `values-night-v31`), `values/colors.xml`; rows FR-3.a–d, failing first; the start sticker is cut again from the 1254 px original so it is not upscaled, as WebP (178 KB, was a 1.35 MB PNG): the T01 first command with `-resize 1152x -quality 90` to `drawable-xxxhdpi/splash_sticker.webp`; not yet seen on a device (sonnet, picture remade by main)
 2026-11-28 · round 2 · T02, T03, T05, T06 (T04 left pending, D9) · gates green: analyze clean, 514 VM tests, web release build, 4 browser tests in Brave, debug APK; sdd_check 0 findings (uncited: FR-1.d and FR-4); floor: only `app_identity_test` changed among tests, its round-base row untouched, no skip or suppression; review: icons, start screens and loading screen only; D10 proposed, D7 still proposed; no backlog item; nothing seen on a device or browser yet (T09)
+2026-11-28 · round base · `4149af3` (rounds 1 and 2 committed with the owner's OK), work tree clean
+2026-11-28 · T07 · done · `panel-tech.png` and `panel-original.png`, 780×1688, the real app pumped offline with made-up readings by a temporary test, now deleted; no broker, no debug banner; both seen (sonnet, checked by main)
+2026-11-28 · T08 · done · `README.md` rewritten in Spanish (header, badges, description, features, screenshots, sketch, run steps); rows FR-4.a–g, six failing first on the template (FR-4.g already held); relative links checked; two lines fixed in review (the feature list used the old name "Panel en vivo") (sonnet, checked by main)
+2026-11-28 · round 3 · T07, T08 · gates green: analyze clean, 521 VM tests, web release build, 4 browser tests in Brave, debug APK; sdd_check 0 findings (uncited: FR-1.d, pending); floor: test lines only added; review: sketch facts checked against the code, the board model (NodeMCU 1.0) and library names are not in the code, page not viewed on GitHub; no new decision; 4 backlog items (opening distance 7 cm vs 20 cm, wordmark, chart, log title)

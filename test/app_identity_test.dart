@@ -299,4 +299,85 @@ void main() {
       expect(theme(path, 'NormalTheme').items[window], ground, reason: path);
     }
   });
+
+  String readme() => File('README.md').readAsStringSync().replaceAll('\r\n', '\n');
+
+  /// The text under the "## [title]" heading, up to the next "## " one.
+  String section(String title) =>
+      RegExp('\n## $title\n([\\s\\S]*?)(?=\n## |\$)').firstMatch(readme())?.group(1) ?? '';
+
+  /// The setting names the sketch needs, read from the example file (never from secrets.h).
+  List<String> settings() => [
+        for (final m in RegExp(r'^\s*#define\s+(\w+)', multiLine: true)
+            .allMatches(File('codigo_meteorologico/secrets.h.example').readAsStringSync()))
+          m.group(1)!,
+      ];
+
+  const about = 'Qué es ClimaNet';
+  const features = 'Qué hace la app';
+  const screens = 'Pantallas';
+  const station = 'La estación: cargar el sketch';
+  const run = 'Cómo ejecutar la app';
+
+  test('012 FR-4.a the README is in Spanish, with none of the template text', () {
+    expect(
+      [for (final m in RegExp(r'^## (.+)$', multiLine: true).allMatches(readme())) m.group(1)],
+      [about, features, screens, station, run],
+    );
+    expect(readme(), isNot(anyOf(contains('A new Flutter project'), contains('Getting Started'))));
+  });
+
+  test('012 FR-4.b the README opens with the centred sticker above the name, school, career and campus', () {
+    final opening = RegExp(r'^<p align="center">\s*<img src="docs/images/sticker\.png"[^>]*>\s*</p>')
+        .firstMatch(readme())
+        ?.group(0);
+    expect(opening, isNotNull, reason: 'the file does not start with the centred sticker');
+    expect(opening, matches(RegExp(r'\salt="[^"]{10,}"')));
+    final header = readme().substring(opening!.length).split('\n## ').first;
+    expect(header, contains('<h1 align="center">ClimaNet</h1>'));
+    var at = 0;
+    for (final line in ['ClimaNet', 'Santo Tomás Instituto Profesional', 'Ingeniería en Informática', 'Sede Arica']) {
+      at = header.indexOf(line, at);
+      expect(at, isNonNegative, reason: '"$line" is missing or out of order');
+    }
+    expect(File('docs/images/sticker.png').existsSync(), isTrue);
+  });
+
+  test('012 FR-4.c the README describes the station and lists what the app does', () {
+    expect(section(about).trim().length, greaterThan(100));
+    expect(RegExp(r'^- ', multiLine: true).allMatches(section(features)).length, greaterThanOrEqualTo(5));
+  });
+
+  test('012 FR-4.d the README shows the Panel in the Tech and the Original styles', () {
+    for (final path in ['docs/images/panel-tech.png', 'docs/images/panel-original.png']) {
+      expect(section(screens), contains('src="$path"'));
+      expect(File(path).existsSync(), isTrue, reason: '$path is missing');
+    }
+  });
+
+  test('012 FR-4.e the README gives the steps to run on Android, Windows and a browser', () {
+    String part(String name) =>
+        RegExp('\n### $name\n([\\s\\S]*?)(?=\n###? |\$)').firstMatch(section(run))?.group(1) ?? '';
+    expect(part('Android'), contains('flutter build apk'));
+    expect(part('Windows'), contains('flutter run -d windows'));
+    expect(part('Navegador'), contains('flutter run -d chrome'));
+  });
+
+  test('012 FR-4.f the README gives the steps to load the sketch and names every setting', () {
+    final text = section(station);
+    expect(text, contains('codigo_meteorologico/'));
+    expect(text, contains('secrets.h.example'));
+    expect(text, matches(RegExp(r'secrets\.h(?!\.example)')));
+    expect(settings(), isNotEmpty);
+    for (final name in settings()) {
+      expect(text, matches(RegExp('\\b$name\\b')), reason: '$name is not documented');
+    }
+  });
+
+  test('012 FR-4.g the README holds no e-mail address and no setting value', () {
+    expect(readme(), isNot(matches(RegExp(r'[\w.+-]+@[\w-]+\.[A-Za-z]{2,}'))));
+    for (final name in settings()) {
+      expect(readme(), isNot(matches(RegExp('$name[`*:|\\s]*["\'=“]'))), reason: '$name has a value');
+    }
+  });
 }
