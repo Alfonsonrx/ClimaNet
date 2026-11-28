@@ -32,17 +32,7 @@ class PanelScreen extends StatelessWidget {
           return ScreenBody(
             child: TwoColumns(
               top: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    const TitleBlock(comment: 'estación meteorológica iot', title: 'PANEL_EN_VIVO'),
-                    Text(
-                      'rx ${at == null ? clockDash : hhmmss(at)} · msg #${thousands(s.msgCount)}',
-                      style: mono(11, color: C.muted),
-                    ),
-                  ],
-                ),
+                TechPanelHeader(rx: 'rx ${at == null ? clockDash : hhmmss(at)} · msg #${thousands(s.msgCount)}'),
               ],
               left: [
                 TermBox(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'layout.dart';
 import 'theme.dart';
 
 class TermBox extends StatelessWidget {
@@ -200,24 +201,69 @@ class _BlinkState extends State<Blink> {
 }
 
 class TitleBlock extends StatelessWidget {
-  const TitleBlock({super.key, required this.comment, required this.title});
+  const TitleBlock({super.key, required this.comment, this.comment2, required this.title});
   final String comment;
+  final String? comment2;
   final String title;
 
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('// $comment', style: mono(11, color: C.muted)),
+          for (final line in [comment, ?comment2]) Text('// $line', style: mono(11, color: C.muted)),
           const SizedBox(height: 2),
-          Row(
-            children: [
-              Text(title, style: mono(22, weight: FontWeight.w700, letterSpacing: -0.22)),
-              ExcludeSemantics(child: Blink(child: Text('_', style: mono(22, weight: FontWeight.w700, color: C.green)))),
-            ],
+          FittedBox( // one line, shrunk only if it doesn't fit (011 FR-4.e)
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: mono(22, weight: FontWeight.w700, letterSpacing: -0.22)),
+                ExcludeSemantics(child: Blink(child: Text('_', style: mono(22, weight: FontWeight.w700, color: C.green)))),
+              ],
+            ),
           ),
         ],
       );
+}
+
+/// 011 FR-5: the Tech Panel's title block and its [rx] line; below expanded, the school logo at its right,
+/// at full size (the text gives way, 011 D14).
+class TechPanelHeader extends StatelessWidget {
+  const TechPanelHeader({super.key, required this.rx});
+  final String rx;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = sizeClass(context) == SizeClass.expanded;
+    final block = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        TitleBlock(
+          comment: wide ? 'estación meteorológica iot' : 'Ingeniería en Informática',
+          comment2: wide ? null : 'Sede Arica · estación IoT',
+          title: 'PANEL_EN_VIVO',
+        ),
+        Text(rx, style: mono(11, color: C.muted)),
+      ],
+    );
+    if (wide) return block;
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(child: block),
+        // Width and height both set: the layout doesn't wait for the decoding (011 D4).
+        Image.asset(
+          'assets/images/santo_tomas_tech.png',
+          width: 110.4,
+          height: 46,
+          fit: BoxFit.contain,
+          semanticLabel: 'Santo Tomás Instituto Profesional',
+        ),
+      ],
+    );
+  }
 }
 
 /// A bare tap target with the pointing hand (009 FR-5.a), for the few that don't go through `_Hit`.
