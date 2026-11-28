@@ -106,4 +106,53 @@ void main() {
       }
     }
   });
+
+  const densities = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192};
+  const res = 'android/app/src/main/res';
+
+  test('012 FR-1.b the Android legacy icons are the ClimaNet icon at each density', () async {
+    for (final MapEntry(key: density, value: size) in densities.entries) {
+      final path = '$res/mipmap-$density/ic_launcher.png';
+      final icon = await decode(path);
+      expect((icon.width, icon.height), (size, size), reason: path);
+      await expectMatchesMaster(path);
+    }
+  });
+
+  test('012 FR-1.b the Android adaptive icon names a background and a foreground that exist', () async {
+    final xml = File('$res/mipmap-anydpi-v26/ic_launcher.xml').readAsStringSync();
+    String named(String layer) =>
+        RegExp('<$layer\\s+android:drawable="([^"]+)"').firstMatch(xml)?.group(1) ?? 'no $layer';
+    expect(named('background'), '@drawable/ic_launcher_background');
+    expect(File('$res/drawable/ic_launcher_background.xml').existsSync(), isTrue);
+    expect(named('foreground'), '@mipmap/ic_launcher_foreground');
+    for (final MapEntry(key: density, value: legacy) in densities.entries) {
+      final path = '$res/mipmap-$density/ic_launcher_foreground.png';
+      final picture = await decode(path);
+      final size = legacy * 108 ~/ 48;
+      expect((picture.width, picture.height), (size, size), reason: path);
+    }
+  });
+
+  test('012 FR-1.e the Android foregrounds keep the station inside the safe circle', () async {
+    for (final density in densities.keys) {
+      final path = '$res/mipmap-$density/ic_launcher_foreground.png';
+      final picture = await decode(path);
+      final size = picture.width;
+      final centre = (size - 1) / 2;
+      final limit = size * 33 / 108;
+      var opaque = 0;
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          final alpha = picture.rgba[(y * size + x) * 4 + 3];
+          if (alpha == 255) opaque++;
+          if (alpha <= 16) continue;
+          if (math.sqrt(math.pow(x - centre, 2) + math.pow(y - centre, 2)) > limit) {
+            fail('$path pixel ($x,$y) is outside the safe circle');
+          }
+        }
+      }
+      expect(opaque / (size * size), greaterThan(0.08), reason: '$path is almost empty');
+    }
+  });
 }
