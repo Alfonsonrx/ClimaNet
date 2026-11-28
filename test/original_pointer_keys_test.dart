@@ -54,7 +54,7 @@ void main() {
       return RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1)!;
     }
 
-    expect(await over(find.text('Panel en vivo')), SystemMouseCursors.basic);
+    expect(await over(find.text('Monitoreo en Tiempo Real')), SystemMouseCursors.basic);
     expect(await over(find.descendant(of: find.byType(NavigationRail), matching: find.text('Historial'))),
         SystemMouseCursors.click, reason: 'a rail tab');
     expect(await over(find.text('Tech')), SystemMouseCursors.click, reason: 'a pill option');

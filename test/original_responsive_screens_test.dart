@@ -93,7 +93,7 @@ void main() {
       expect(cardOf(tester, find.text('Distancia')).right, h.right, reason: '$w pair spans the left column');
       expect(estilo.top, greaterThan(gate.bottom), reason: '$w');
       expect(estilo.left, gate.left, reason: '$w');
-      final title = tester.getRect(find.text('Panel en vivo'));
+      final title = tester.getRect(find.text('Monitoreo en Tiempo Real'));
       expect(title.bottom, lessThan(h.top), reason: '$w');
       final pill = tester.getRect(find.text('Sin conexión'));
       expect(pill.left, greaterThan(h.right), reason: '$w header row across both columns');
@@ -105,12 +105,12 @@ void main() {
 
   testWidgets('010 FR-2.f the Original screen scrolls from outside the content width', (tester) async {
     await pumpOriginal(tester, 1920, height: 400);
-    final before = tester.getRect(find.text('Panel en vivo')).top;
+    final before = tester.getRect(find.text('Monitoreo en Tiempo Real')).top;
     final mouse = TestPointer(1, PointerDeviceKind.mouse);
     await tester.sendEventToBinding(mouse.hover(const Offset(1880, 200)));
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, 300)));
     await tester.pump();
-    expect(tester.getRect(find.text('Panel en vivo')).top, lessThan(before));
+    expect(tester.getRect(find.text('Monitoreo en Tiempo Real')).top, lessThan(before));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -301,7 +301,7 @@ void main() {
       final s = await pumpOriginal(tester, w);
       await seed(tester, s);
       final r = [
-        tester.getRect(find.text('Panel en vivo')).height,
+        tester.getRect(find.text('Monitoreo en Tiempo Real')).height,
         tester.getRect(find.text('Humedad')).height,
         tester.getRect(find.text('24.8')).height,
         tester.getRect(find.text('Mín').first).height,
@@ -338,7 +338,7 @@ void main() {
         s.onMessage(s.topicSet.full(k), p);
       }
       await tester.pump();
-      expect(MediaQuery.textScalerOf(tester.element(find.text('Panel en vivo'))).scale(10), closeTo(13, 1e-9));
+      expect(MediaQuery.textScalerOf(tester.element(find.text('Monitoreo en Tiempo Real'))).scale(10), closeTo(13, 1e-9));
       expect(tester.takeException(), isNull, reason: 'Panel at $w');
       for (final t in ['Historial', 'Compuerta', 'Conexión']) {
         await tab(tester, t);

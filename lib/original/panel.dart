@@ -44,15 +44,17 @@ class PanelScreen extends StatelessWidget {
                     onTap: () => goTo(3),
                   ),
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 10,
-                  children: [
-                    Text('Panel en vivo', style: grotesk(26, letterSpacing: -0.52, color: O.ink)),
-                    if (at != null)
-                      Flexible(child: Text('Actualizado ${hhmmss(at)}', style: inter(12, color: O.muted))),
-                  ],
+                SizedBox(
+                  width: double.infinity, // 011 FR-7.b–d
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    spacing: 12,
+                    children: [
+                      Text('Monitoreo en Tiempo Real', style: grotesk(22, letterSpacing: -0.44, color: O.ink)),
+                      if (at != null) Text('Actualizado ${hhmmss(at)}', style: inter(12, color: O.muted)),
+                    ],
+                  ),
                 ),
               ],
               left: [

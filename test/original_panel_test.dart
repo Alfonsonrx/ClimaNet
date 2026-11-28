@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'original_fonts.dart';
+import 'original_responsive_shell_test.dart' show pumpOriginal;
 
 void main() {
   late List<int> goTo;
@@ -53,13 +54,69 @@ void main() {
   Future<void> scrollTo(WidgetTester tester, Finder f) =>
       tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
 
-  testWidgets('007 FR-2.c 003 FR-1.e any message shows "Actualizado HH:MM:SS" beside the title', (tester) async {
+  testWidgets('011 FR-7.a the Original Panel is titled "Monitoreo en Tiempo Real"', (tester) async {
     await pump(tester);
-    expect(find.text('Panel en vivo'), findsOneWidget);
+    expect(find.text('Monitoreo en Tiempo Real'), findsOneWidget);
+    expect(find.text('Panel en vivo'), findsNothing);
+  });
+
+  /// The title and "Actualizado" at [width]: nothing before a message, the time after any one.
+  Future<(Rect, Rect)> titleLine(WidgetTester tester, double width) async {
+    await loadOriginalFonts();
+    await pump(tester, width: width);
+    expect(find.textContaining('Actualizado'), findsNothing);
     await msg(tester, TopicKey.angulo, '10');
-    expect(find.text('Actualizado 21:33:05'), findsOneWidget);
-    final title = tester.getRect(find.text('Panel en vivo'));
-    expect(tester.getRect(find.text('Actualizado 21:33:05')).left, greaterThan(title.right));
+    return (
+      tester.getRect(find.text('Monitoreo en Tiempo Real')),
+      tester.getRect(find.text('Actualizado 21:33:05')),
+    );
+  }
+
+  testWidgets('011 FR-7.b 003 FR-1.e at 900 px any message shows "Actualizado HH:MM:SS" at the right end of the title line', (tester) async {
+    final (title, updated) = await titleLine(tester, 900);
+    expect(updated.left, greaterThan(title.right));
+    expect(updated.bottom, title.bottom);
+    expect(updated.right, tester.getRect(find.byType(BrandHeader)).right);
+  });
+
+  testWidgets('011 FR-7.c 003 FR-1.e at 390 px any message shows "Actualizado HH:MM:SS" below the title', (tester) async {
+    final (title, updated) = await titleLine(tester, 390);
+    expect(updated.top, greaterThanOrEqualTo(title.bottom));
+    expect(updated.left, title.left);
+  });
+
+  testWidgets('011 FR-7.d at 320 px and 130 % text the title wraps onto more lines', (tester) async {
+    await loadOriginalFonts();
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester, width: 320);
+    final title = find.text('Monitoreo en Tiempo Real');
+    expect(MediaQuery.textScalerOf(tester.element(title)).scale(10), closeTo(13, 1e-9));
+    expect(tester.getSize(title).height, greaterThanOrEqualTo(2 * 22 * 1.3)); // two lines or more
+    expect(tester.getSize(title).width, lessThanOrEqualTo(320 - 40));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('011 FR-4.a header and title line fit from 320 to 1920 px at 100 % and 130 % text', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 1.3]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final w in [320.0, 360.0, 390.0, 599.0, 600.0, 899.0, 900.0, 1280.0, 1920.0]) {
+        final s = await pumpOriginal(tester, w); // the whole app: the rail takes its share
+        s.onMessage(s.topicSet.full(TopicKey.angulo), '10');
+        await tester.pump();
+        final title = find.text('Monitoreo en Tiempo Real');
+        expect(MediaQuery.textScalerOf(tester.element(title)).scale(10), closeTo(10 * scale, 1e-9));
+        final content = tester.getRect(find.byType(BrandHeader));
+        for (final f in [title, find.textContaining('Actualizado')]) {
+          final r = tester.getRect(f);
+          expect(r.left, greaterThanOrEqualTo(content.left), reason: '$w × $scale');
+          expect(r.right, lessThanOrEqualTo(content.right + 0.01), reason: '$w × $scale');
+        }
+        expect(tester.takeException(), isNull, reason: '$w × $scale');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   });
 
   testWidgets('007 FR-2.c 003 FR-1.g a reading not yet received shows "—"', (tester) async {
@@ -86,7 +143,7 @@ void main() {
     final gate = tester.getRect(find.ancestor(of: find.textContaining('Servomotor ·'), matching: find.byType(AppCard)).first);
     expect(header.left, hum.left);
     expect(header.right, gate.right);
-    expect(header.bottom, lessThan(tester.getTopLeft(find.text('Panel en vivo')).dy));
+    expect(header.bottom, lessThan(tester.getTopLeft(find.text('Monitoreo en Tiempo Real')).dy));
 
     await pump(tester);
     expect(tester.getRect(find.byType(BrandHeader)).width, 390 - 40);
