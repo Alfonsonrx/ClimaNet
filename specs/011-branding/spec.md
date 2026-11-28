@@ -1,6 +1,6 @@
 # 011 — Branding and wording from the updated mockup
 
-Status: draft · Depends on: `007-original-style`, `009-responsive-layout`,
+Status: built · Depends on: `007-original-style`, `009-responsive-layout`,
 `010-original-responsive` (all built or in code)
 Supersedes: the header text of 003 FR-2.a (at the tag `original-style`) as applied by 007 FR-2.c; the
 "ClimaNet" header row named in 010 FR-3.b; the comment above the Tech Panel title (003 FR-2.d) below the
@@ -149,7 +149,7 @@ when the sentence and the label show, and "! sin respuesta" taking the sentence'
 The spec is satisfied when:
 - every §4 bullet is cited by a passing test or a recorded live check;
 - `flutter analyze` is clean and the tests pass, with earlier tests changed only where `tasks.md` names them;
-- the owner has approved screenshots of the Panel in both styles at 390 px and 1280 px.
+- the owner has checked the Panel on a phone and in a browser (D22, in place of screenshots).
 
 ## 9. Open questions
 
@@ -178,3 +178,8 @@ None.
 - **D19 — The Original title is drawn at 22 px (was 26), as the phone mockup, at every width** (010 FR-4.d).
 - **D20 — In Original the wordmark keeps its size and the career text wraps; in the first row the logo shrinks, not the pill.** Proposed 2026-11-27, owner to confirm. Measured with the bundled fonts: at 360 px and 100 % text the wordmark and the text miss fitting side by side by 10 px; wrapping breaks no word down to 320 px at 130 %. At 320 px and 130 % the logo and the "Sin conexión" pill need 261 px of 250, and the pill is the control.
 - **D21 — A full spec: spec, plan and tasks.** Owner, 2026-11-27, as 010. The tasks are split to 20–30 minutes each; FR ids are unchanged.
+- **D22 — The owner's own check replaces T09's screenshots.** Owner, 2026-11-28: T09 is not necessary.
+
+### Taken while building
+
+- **The finished headers and wording: the owner's check** — owner, 2026-11-28: verified on a phone and in a browser, all correctly applied. No screenshot pass was run (D22).

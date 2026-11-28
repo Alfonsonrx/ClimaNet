@@ -1,6 +1,6 @@
 # 011 — Branding and wording from the updated mockup · Tasks
 
-Status: draft · Spec: `spec.md` · Plan: `plan.md`
+Status: built · Spec: `spec.md` · Plan: `plan.md`
 
 How to read a task: `Tnn — title · FRs · deps · agent`; agents as in `001-foundation/tasks.md`
 (`haiku`, `sonnet`, `main`). Every subagent prompt gets this task's text, its FR bullets, the matching
@@ -49,9 +49,9 @@ Standing warnings:
 
 — checkpoint: both Panels show the school header at every width; all gates green —
 
-- [ ] **T09 — Visual pass** · FR-2.a, FR-2.b, FR-3.a, FR-3.b, FR-5.a, FR-5.b, FR-6.a, FR-6.b, FR-7.a, FR-7.b, FR-7.c · after T06, T08 · agent: main
+- [x] **T09 — Visual pass** · FR-2.a, FR-2.b, FR-3.a, FR-3.b, FR-5.a, FR-5.b, FR-6.a, FR-6.b, FR-7.a, FR-7.b, FR-7.c · after T06, T08 · agent: main
   Screenshot the Panel in both styles at 390×844 and at 1280 px wide; put each beside its mockup header; fix differences.
-  *Made when:* the owner OKs the four screenshots and §F records it.
+  *Made when:* the owner OKs the four screenshots and §F records it. Closed without screenshots on the owner's own check (spec D22).
 
 ## C. What could change
 
@@ -93,3 +93,4 @@ browser-only tests `CHROME_EXECUTABLE=/usr/bin/brave flutter test --platform chr
 2026-11-28 · T07 · done · `TechPanelHeader(rx:)` with the 46 px logo below expanded; `TitleBlock` takes `comment2` and shrinks a title that does not fit; "003 FR-2.d comment above the PANEL_EN_VIVO title" replaced by `011 FR-5.b`; rows for FR-1.b, d, f, FR-4.a, c, d, e, FR-5.a–c in `panel_test`, failing first; 490 pass, no other test edited (sonnet, checked by main)
 2026-11-28 · T08 · done · wide Tech header (logo 66, text box, title block); rows for FR-6.a–d, FR-1.d, FR-5.c at 1280 and the FR-4.a/4.d sweep over all nine widths in `panel_test`, failing first; the title block no longer stretches in a bounded height; "009 FR-3.b Panel at 1280 and 1920" now matches box [01] with the logo's left edge; box sides join in a render with the bundled font (sonnet, checked by main)
 2026-11-28 · round 2 · T07–T08 · gates green: analyze clean, 499 VM tests, web release build, 4 browser tests in Brave; sdd_check 0 findings, every bullet cited; floor: the only removed test lines are the two the tasks name, "003 FR-2.d" kept as a citation on `011 FR-6.d`, no skip, suppression, stub or platform check, Original files untouched; review: the diff does FR-1.b, d, f, FR-4.a, c–e (Tech), FR-5, FR-6 and changes only the Tech Panel header (other titles shrink only when they do not fit, plan D6); no new proposed decision; D20 still awaits the owner; one backlog item
+2026-11-28 · T09 · done · not run as written: the owner verified the app on a phone and in a browser, all correctly applied → spec D22; spec status built
