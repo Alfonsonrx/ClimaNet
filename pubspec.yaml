@@ -60,6 +60,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/images/santo_tomas.png
+    - assets/images/santo_tomas_tech.png
+    - assets/images/climanet.png
+
   fonts:
     - family: Inter
       fonts:
