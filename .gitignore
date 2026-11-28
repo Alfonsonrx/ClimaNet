@@ -45,4 +45,4 @@ app.*.map.json
 /android/app/release
 
 # ESP8266 sketch WiFi credentials (copy secrets.h.example)
-sketch_nov20a/secrets.h
+*/secrets.h
