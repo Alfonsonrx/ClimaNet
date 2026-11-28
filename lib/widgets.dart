@@ -227,8 +227,15 @@ class TitleBlock extends StatelessWidget {
       );
 }
 
-/// 011 FR-5: the Tech Panel's title block and its [rx] line; below expanded, the school logo at its right,
-/// at full size (the text gives way, 011 D14).
+const _brandBox = '┌───────────────────────────┐\n'
+    '│      C L I M A N E T      │\n'
+    '│ Ingeniería en Informática │\n'
+    '│ Sede Arica                │\n'
+    '└───────────────────────────┘';
+
+/// 011 FR-5, FR-6: the Tech Panel's header, the title block with its [rx] line and the school logo: below
+/// expanded the logo at its right, from expanded the logo and the text box at its left. The logo and the
+/// box keep their size; the title block gives way (011 D14).
 class TechPanelHeader extends StatelessWidget {
   const TechPanelHeader({super.key, required this.rx});
   final String rx;
@@ -237,6 +244,7 @@ class TechPanelHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = sizeClass(context) == SizeClass.expanded;
     final block = Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 2,
       children: [
@@ -248,19 +256,27 @@ class TechPanelHeader extends StatelessWidget {
         Text(rx, style: mono(11, color: C.muted)),
       ],
     );
-    if (wide) return block;
+    final height = wide ? 66.0 : 46.0;
+    // Width and height both set: the layout doesn't wait for the decoding (011 D4).
+    final logo = Image.asset(
+      'assets/images/santo_tomas_tech.png',
+      width: height * 12 / 5,
+      height: height,
+      fit: BoxFit.contain,
+      semanticLabel: 'Santo Tomás Instituto Profesional',
+    );
+    if (!wide) return Row(spacing: 12, children: [Expanded(child: block), logo]);
     return Row(
-      spacing: 12,
+      spacing: 18,
       children: [
-        Expanded(child: block),
-        // Width and height both set: the layout doesn't wait for the decoding (011 D4).
-        Image.asset(
-          'assets/images/santo_tomas_tech.png',
-          width: 110.4,
-          height: 46,
-          fit: BoxFit.contain,
-          semanticLabel: 'Santo Tomás Instituto Profesional',
+        logo,
+        Semantics(
+          container: true,
+          label: 'ClimaNet, Ingeniería en Informática, Sede Arica',
+          excludeSemantics: true,
+          child: Text(_brandBox, softWrap: false, style: mono(12, color: C.green, height: 1.2)),
         ),
+        Flexible(child: block),
       ],
     );
   }

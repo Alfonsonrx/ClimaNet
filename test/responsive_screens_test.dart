@@ -102,7 +102,7 @@ void main() {
       expectUnder(tester, '[05] RX_LOG', '[06] ESTILO');
       final rx = tester.getRect(find.textContaining('msg #'));
       expect(rx.bottom, lessThan(box(tester, '[01] TEMPERATURA').top));
-      expect(rx.left, box(tester, '[01] TEMPERATURA').left);
+      expect(tester.getRect(find.byType(Image)).left, box(tester, '[01] TEMPERATURA').left);
       await tester.pumpWidget(const SizedBox());
     }
   });

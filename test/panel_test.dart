@@ -24,6 +24,13 @@ const station = '// estación meteorológica iot';
 const career = '// Ingeniería en Informática';
 const campus = '// Sede Arica · estación IoT';
 const rxLine = 'rx 21:33:05 · msg #1.205';
+const schoolName = 'Santo Tomás Instituto Profesional';
+const boxName = 'ClimaNet, Ingeniería en Informática, Sede Arica';
+const brandBox = '┌───────────────────────────┐\n'
+    '│      C L I M A N E T      │\n'
+    '│ Ingeniería en Informática │\n'
+    '│ Sede Arica                │\n'
+    '└───────────────────────────┘';
 
 void main() {
   late DateTime now;
@@ -170,13 +177,101 @@ void main() {
     await done(tester);
   });
 
-  testWidgets('011 FR-5.c the logo has the school\'s screen-reader name', (tester) async {
+  for (final window in [390.0, 1280.0]) {
+    testWidgets('011 FR-5.c the logo has the school\'s screen-reader name, at $window', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPanelAt(tester, window);
+      expect(find.bySemanticsLabel(schoolName), findsOneWidget);
+      expect(tester.getSemantics(find.bySemanticsLabel(schoolName)), matchesSemantics(label: schoolName, isImage: true));
+      handle.dispose();
+      await done(tester);
+    });
+  }
+
+  for (final window in [900.0, 1280.0, 1920.0]) {
+    testWidgets('011 FR-6.a 011 FR-1.d logo 66 high, box and title block left to right across both columns, at $window',
+        (tester) async {
+      store.onMessage('other/topic', 'x');
+      await pumpPanelAt(tester, window);
+      final header = tester.getRect(find.byType(TechPanelHeader));
+      expect(header.width, contentWidth(window));
+      Rect termBox(String legend) =>
+          tester.getRect(find.ancestor(of: find.text(legend), matching: find.byType(TermBox)).first);
+      expect(header.left, termBox('[01] TEMPERATURA').left);
+      expect(header.right, termBox('[05] RX_LOG').right);
+      expect(header.bottom, lessThan(termBox('[01] TEMPERATURA').top));
+
+      final logo = tester.getRect(find.image(techLogo));
+      expect(logo.height, closeTo(66, .001));
+      expect(logo.width / logo.height, closeTo(12 / 5, .001));
+      expect(tester.widget<Image>(find.image(techLogo)).fit, BoxFit.contain);
+      expect(logo.left, header.left);
+      final art = tester.getRect(find.text(brandBox));
+      expect(art.left, closeTo(logo.right + 18, .001));
+      final block = [
+        for (final f in [find.text(station), find.text('PANEL_EN_VIVO'), find.textContaining('msg #')]) tester.getRect(f),
+      ];
+      for (final r in block) {
+        expect(r.left, closeTo(art.right + 18, .001));
+        expect(r.right, lessThanOrEqualTo(header.right));
+      }
+      expect(art.center.dy, closeTo(logo.center.dy, .001));
+      expect((block.first.top + block.last.bottom) / 2, closeTo(logo.center.dy, .001));
+      await done(tester);
+    });
+  }
+
+  testWidgets('011 FR-6.a at 899 no box', (tester) async {
+    await pumpPanelAt(tester, 899);
+    expect(find.textContaining('C L I M A N E T'), findsNothing);
+    expect(find.textContaining('┌'), findsNothing);
+    expect(tester.getSize(find.image(techLogo)).height, closeTo(46, .001));
+    await done(tester);
+  });
+
+  for (final (window, textScale) in [(900.0, 1.3), (1280.0, 1.0)]) {
+    testWidgets('011 FR-6.b the box\'s three text lines, five straight lines in all, at $window, text $textScale',
+        (tester) async {
+      await pumpHeader(tester, window, textScale: textScale);
+      final art = find.text(brandBox); // the exact characters
+      expect([for (final l in brandBox.split('\n').sublist(1, 4)) l.substring(1, l.length - 1).trim()],
+          ['C L I M A N E T', 'Ingeniería en Informática', 'Sede Arica']);
+      final style = tester.widget<Text>(art).style!;
+      expect((style.fontFamily, style.fontSize, style.color, style.height), ('JetBrainsMono', 12, C.green, 1.2));
+      expect(lines(tester, brandBox), 5);
+      expect(tester.getSize(art).width, closeTo(naturalWidth(tester, brandBox), .001));
+      // The right side is one column: every line's last character starts at the same x.
+      final paragraph = tester.renderObject<RenderParagraph>(art);
+      final rightSide = [
+        for (var line = 0; line < 5; line++)
+          paragraph
+              .getBoxesForSelection(TextSelection(baseOffset: line * 30 + 28, extentOffset: line * 30 + 29))
+              .single
+              .left,
+      ];
+      for (final x in rightSide) {
+        expect(x, closeTo(rightSide.first, .01));
+      }
+      await done(tester);
+    });
+  }
+
+  testWidgets('011 FR-6.c at 1280 one screen-reader name for the box, no box characters read', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpPanelAt(tester, 390);
-    const name = 'Santo Tomás Instituto Profesional';
-    expect(find.bySemanticsLabel(name), findsOneWidget);
-    expect(tester.getSemantics(find.bySemanticsLabel(name)), matchesSemantics(label: name, isImage: true));
+    await pumpPanelAt(tester, 1280);
+    expect(find.bySemanticsLabel(boxName), findsOneWidget);
+    expect(tester.getSemantics(find.bySemanticsLabel(boxName)), matchesSemantics(label: boxName));
+    expect(find.bySemanticsLabel(RegExp('[┌┐└┘│─]|C L I M A N E T')), findsNothing);
     handle.dispose();
+    await done(tester);
+  });
+
+  testWidgets('011 FR-6.d 003 FR-2.d at 1280 the station comment above the title', (tester) async {
+    await pumpPanelAt(tester, 1280);
+    expect(find.text(station), findsOneWidget);
+    expect(find.text(career), findsNothing);
+    expect(find.text(campus), findsNothing);
+    expect(tester.getTopLeft(find.text(station)).dy, lessThan(tester.getTopLeft(find.text('PANEL_EN_VIVO')).dy));
     await done(tester);
   });
 
@@ -230,24 +325,20 @@ void main() {
     }
   });
 
-  for (final window in [320.0, 360.0, 390.0, 599.0, 600.0, 899.0]) {
+  for (final window in [320.0, 360.0, 390.0, 599.0, 600.0, 899.0, 900.0, 1280.0, 1920.0]) {
     for (final textScale in [1.0, 1.3]) {
       testWidgets('011 FR-4.a 011 FR-4.d no overflow and a full-size logo, at $window, text $textScale', (tester) async {
         await pumpHeader(tester, window, textScale: textScale); // expects no exception
         final header = tester.getRect(find.byType(TechPanelHeader));
         final logo = tester.getRect(find.image(techLogo));
-        expect(logo.width, closeTo(110.4, .001));
-        expect(logo.height, closeTo(46, .001));
-        expect(logo.right, closeTo(header.right, .001));
-        await done(tester);
-      });
-    }
-  }
-
-  for (final window in [900.0, 1280.0, 1920.0]) {
-    for (final textScale in [1.0, 1.3]) {
-      testWidgets('011 FR-4.a no overflow, at $window, text $textScale', (tester) async {
-        await pumpHeader(tester, window, textScale: textScale); // expects no exception
+        final wide = window >= 900;
+        expect(logo.width, closeTo(wide ? 158.4 : 110.4, .001));
+        expect(logo.height, closeTo(wide ? 66 : 46, .001));
+        // At the left end from expanded, at the right end below it.
+        expect(wide ? logo.left : logo.right, closeTo(wide ? header.left : header.right, .001));
+        // Centred on the title block also where the height around the header is bounded.
+        final top = tester.getRect(find.textContaining('// ').first).top;
+        expect(logo.center.dy, closeTo((top + tester.getRect(find.text(rxLine)).bottom) / 2, .001));
         await done(tester);
       });
     }
