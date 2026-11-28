@@ -17,6 +17,7 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="ClimaNet: estación meteorológica IoT">
 
@@ -31,6 +32,20 @@
 
   <title>ClimaNet</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    body { margin: 0; background: #07100A; }
+    /* Loading screen: the whole sticker, centred, until Flutter draws. */
+    #splash {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      z-index: 1;
+      max-width: min(90vw, 420px);
+      max-height: 90vh;
+      height: auto;
+    }
+  </style>
 </head>
 <body>
   <!--
@@ -41,6 +56,12 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <img id="splash" src="splash.webp" alt="ClimaNet, estación IoT. Santo Tomás Instituto Profesional, Ingeniería en Informática, Sede Arica">
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('splash').remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

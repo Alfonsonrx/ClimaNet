@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:climanet/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -154,5 +155,60 @@ void main() {
       }
       expect(opaque / (size * size), greaterThan(0.08), reason: '$path is almost empty');
     }
+  });
+
+  String page() => File('web/index.html').readAsStringSync();
+
+  /// The body of the first CSS rule for [selector] in the page, without spaces after ':'.
+  String css(String selector) {
+    final rule = RegExp('(?:^|[\\s}>])$selector\\s*\\{([^}]*)\\}').firstMatch(page())?.group(1);
+    return (rule ?? '').replaceAll(RegExp(r':\s+'), ':');
+  }
+
+  String splashTag() => RegExp(r'<img\s[^>]*id="splash"[^>]*>').firstMatch(page())?.group(0) ?? '';
+
+  test('012 FR-2.a the loading page shows the cut-out sticker centred on the dark ground', () async {
+    final ground = (C.bg.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+    expect(css('body').toLowerCase(), contains('background:#$ground'));
+    expect(splashTag(), contains('src="splash.webp"'));
+    expect(page().indexOf(splashTag()), lessThan(page().indexOf('flutter_bootstrap.js" async')));
+    expect(css('#splash'), allOf(contains('position:fixed'), contains('inset:0'), contains('margin:auto')));
+    expect(css('#splash'), contains('z-index:'));
+
+    expect(File('web/splash.webp').lengthSync(), lessThanOrEqualTo(200000));
+    final p = await decode('web/splash.webp');
+    expect(p.width, 800);
+    for (final (x, y) in [(0, 0), (p.width - 1, 0), (0, p.height - 1), (p.width - 1, p.height - 1)]) {
+      expect(p.rgba[(y * p.width + x) * 4 + 3], 0, reason: 'corner ($x,$y) is not transparent');
+    }
+  });
+
+  test('012 FR-2.b the loading picture fits any window at its proportions without scrolling', () {
+    expect(page(), contains('<meta name="viewport" content="width=device-width, initial-scale=1">'));
+    expect(css('body'), contains('margin:0'));
+    expect(
+      css('#splash'),
+      allOf(
+        contains('position:fixed'),
+        contains('max-width:min(90vw, 420px)'),
+        contains('max-height:90vh'),
+        contains('height:auto'),
+      ),
+    );
+  });
+
+  test('012 FR-2.c the loading picture is named for a screen reader', () {
+    expect(
+      RegExp(r'\salt="([^"]*)"').firstMatch(splashTag())?.group(1),
+      'ClimaNet, estación IoT. Santo Tomás Instituto Profesional, Ingeniería en Informática, Sede Arica',
+    );
+  });
+
+  test('012 FR-2.d the loading screen is removed on the first frame', () {
+    expect(
+      page(),
+      matches(RegExp(r"window\.addEventListener\(\s*'flutter-first-frame'[\s\S]{0,120}?"
+          r"getElementById\('splash'\)\.remove\(\)")),
+    );
   });
 }
