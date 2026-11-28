@@ -141,7 +141,7 @@ void main() {
   }
 
   for (final window in [900.0, 1280.0]) {
-    testWidgets('011 FR-3.a FR-2.a FR-2.b the wide card, not the phone card, at $window', (tester) async {
+    testWidgets('011 FR-3.a 011 FR-2.a 011 FR-2.b the wide card, not the phone card, at $window', (tester) async {
       await pumpHeader(tester, window);
       final card = tester.widget<AppCard>(find.byType(AppCard));
       expect(card.color, Colors.white);
@@ -177,7 +177,7 @@ void main() {
     });
   }
 
-  testWidgets('011 FR-3.a FR-3.b at 899 the phone card, with the pill inside it', (tester) async {
+  testWidgets('011 FR-3.a 011 FR-3.b at 899 the phone card, with the pill inside it', (tester) async {
     await pumpHeader(tester, 899);
     expect(find.byType(VerticalDivider), findsNothing);
     expect(find.text('$career · $campus'), findsNothing);
@@ -204,7 +204,7 @@ void main() {
 
   for (final window in [320.0, 360.0, 390.0, 599.0, 600.0, 899.0, 900.0, 1280.0, 1920.0]) {
     for (final textScale in [1.0, 1.3]) {
-      testWidgets('011 FR-4.a FR-4.f no overflow, a full-size wordmark and pill, at $window, text $textScale',
+      testWidgets('011 FR-4.a 011 FR-4.f no overflow, a full-size wordmark and pill, at $window, text $textScale',
           (tester) async {
         await pumpHeader(tester, window, textScale: textScale); // expects no exception
         final height = window < 900 ? 26.0 : 38.0;
@@ -223,7 +223,7 @@ void main() {
     }
   }
 
-  testWidgets('011 FR-4.b FR-1.d at 320 and text 1.3 the logo shrinks, the pill does not', (tester) async {
+  testWidgets('011 FR-4.b 011 FR-1.d at 320 and text 1.3 the logo shrinks, the pill does not', (tester) async {
     await pumpHeader(tester, 320, textScale: 1.3);
     final mark = tester.getRect(find.image(logo));
     final status = tester.getRect(find.byWidget(pill));
@@ -236,7 +236,7 @@ void main() {
   });
 
   for (final (window, textScale) in [(360.0, 1.0), (320.0, 1.3)]) {
-    testWidgets('011 FR-4.c FR-4.f the career wraps beside the wordmark between words, at $window, text $textScale',
+    testWidgets('011 FR-4.c 011 FR-4.f the career wraps beside the wordmark between words, at $window, text $textScale',
         (tester) async {
       await pumpHeader(tester, window, textScale: textScale);
       const both = '$career\n$campus';
@@ -253,7 +253,7 @@ void main() {
   }
 
   // Beyond FR-4.a's 130 %: the narrowest wide header only runs out of room at larger text.
-  testWidgets('011 FR-4.c FR-4.f the wide card wraps the career beside full-size marks, at 900, text 2.0',
+  testWidgets('011 FR-4.c 011 FR-4.f the wide card wraps the career beside full-size marks, at 900, text 2.0',
       (tester) async {
     await pumpHeader(tester, 900, textScale: 2);
     final text = find.text('$career · $campus');

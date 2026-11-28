@@ -41,7 +41,7 @@ BrandHeader(pill)                                   // image(h) = box of h × ra
     Row(spaceBetween, spacing 16, [
       Flexible(AppCard(padding 22 × 14, Row(min, spacing 24, [
         logo 64, 1 px line O.border,
-        Column(spacing 6, [wordmark 38, "Ingeniería en Informática · Sede Arica"])]))),
+        Flexible(Column(spacing 6, [wordmark 38, "Ingeniería en Informática · Sede Arica"]))]))),
       pill])
 
 Original title line
