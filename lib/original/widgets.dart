@@ -490,3 +490,76 @@ class OriginalRail extends StatelessWidget {
         ),
       );
 }
+
+/// 011 FR-2, FR-3: the school and career header at the top of the Panel; [pill] is the connection pill.
+/// Where room runs out the career text wraps beside a full-size wordmark and, on the phone card, the logo
+/// shrinks beside a full-size pill (spec D20).
+class BrandHeader extends StatelessWidget {
+  const BrandHeader({super.key, required this.pill});
+  final Widget pill;
+
+  // Width and height both set: the layout doesn't wait for the decoding (011 D4).
+  static Widget _mark(String file, String name, double height, double ratio) => Image.asset(
+        'assets/images/$file',
+        width: height * ratio,
+        height: height,
+        fit: BoxFit.contain,
+        semanticLabel: name,
+      );
+
+  static Widget _logo(double height) =>
+      _mark('santo_tomas.png', 'Santo Tomás Instituto Profesional', height, 12 / 5);
+
+  static Widget _wordmark(double height) => _mark('climanet.png', 'ClimaNet', height, 35 / 6);
+
+  static TextStyle _careerStyle(double size) => inter(size, weight: FontWeight.w600, color: O.primary);
+
+  @override
+  Widget build(BuildContext context) => sizeClass(context) == SizeClass.expanded ? _wide() : _card();
+
+  Widget _card() => AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(mainAxisSize: MainAxisSize.min, spacing: 10, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 12, children: [
+            Flexible(child: _logo(40)),
+            pill,
+          ]),
+          const Divider(height: 1, thickness: 1, color: O.divider),
+          Row(spacing: 10, children: [
+            _wordmark(26),
+            Expanded(
+              child: Text(
+                'Ingeniería en Informática\nSede Arica',
+                textAlign: TextAlign.right,
+                style: _careerStyle(11.5).copyWith(height: 1.25),
+              ),
+            ),
+          ]),
+        ]),
+      );
+
+  // The logo keeps its size here: even the narrowest wide header (900 px) has room for it.
+  Widget _wide() => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 16, children: [
+        Flexible(
+          child: AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            child: Row(mainAxisSize: MainAxisSize.min, spacing: 24, children: [
+              _logo(64),
+              const SizedBox(height: 64, child: VerticalDivider(width: 1, thickness: 1, color: O.border)),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    _wordmark(38),
+                    Text('Ingeniería en Informática · Sede Arica', style: _careerStyle(14)),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+        ),
+        pill,
+      ]);
+}
