@@ -258,12 +258,21 @@ void main() {
     expect(at(), closeTo(0.35, 0.01));
   });
 
-  testWidgets('007 FR-2.c 003 FR-5.d Objeto detectado below the opening distance', (tester) async {
+  testWidgets('007 FR-2.c 003 FR-5.d 011 FR-7.f Objeto detectado below the opening distance', (tester) async {
     await pump(tester);
     await msg(tester, TopicKey.dist, '19');
     expect(find.text('Objeto detectado'), findsOneWidget);
     await msg(tester, TopicKey.dist, '20');
-    expect(find.text('Sin objetos cerca'), findsOneWidget);
+    expect(find.text('Sin obstáculos cerca'), findsOneWidget);
+  });
+
+  testWidgets('011 FR-7.f Original Panel: 25 cm at opening 25 cm is "Sin obstáculos cerca", 24 cm is "Objeto detectado"', (tester) async {
+    await pump(tester);
+    await msg(tester, TopicKey.umbral, '25');
+    await msg(tester, TopicKey.dist, '25');
+    expect(find.text('Sin obstáculos cerca'), findsOneWidget);
+    await msg(tester, TopicKey.dist, '24');
+    expect(find.text('Objeto detectado'), findsOneWidget);
   });
 
   testWidgets('007 FR-2.d 004 FR-7.a gate card: Compuerta, Servomotor · angle, state pill', (tester) async {
@@ -286,23 +295,24 @@ void main() {
     expect(goTo, [2]);
   });
 
-  testWidgets('007 FR-2.d 004 FR-2.a, FR-2.f Automático selected with its Panel hint', (tester) async {
+  testWidgets('007 FR-2.d 004 FR-2.a, FR-2.f 011 FR-7.e Automático selected with its Panel hint', (tester) async {
     await pump(tester);
     await msg(tester, TopicKey.umbral, '25');
     await scrollTo(tester, find.text('Detalle'));
     final seg = tester.widget<PillSegmented<GateMode>>(find.byType(PillSegmented<GateMode>));
     expect(seg.options.map((o) => o.$2), ['Automático', 'Manual']);
     expect(seg.selected, GateMode.auto);
-    expect(find.text('Se abre sola con un objeto a menos de 25 cm.'), findsOneWidget);
+    expect(find.text('Compuerta se abre automáticamente a menos de 25 cm.'), findsOneWidget);
     expect(find.text('Abrir'), findsNothing); // 004 FR-2.e
   });
 
-  testWidgets('007 FR-2.d 004 FR-2.d, FR-2.g Manual shows Abrir / Cerrar and its hint', (tester) async {
+  testWidgets('007 FR-2.d 004 FR-2.d, FR-2.g 011 FR-7.e Manual shows Abrir / Cerrar and its hint, no automatic sentence', (tester) async {
     await pump(tester);
     await connect(tester);
     await msg(tester, TopicKey.modo, 'manual');
     await scrollTo(tester, find.text('Detalle'));
     expect(find.text('Control manual desde la app.'), findsOneWidget);
+    expect(find.textContaining('se abre automáticamente'), findsNothing);
     expect(find.text('Abrir'), findsOneWidget);
     await tester.tap(find.text('Abrir'));
     await tester.pump();

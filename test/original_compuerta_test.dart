@@ -86,23 +86,24 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Barrera')), findsOneWidget);
   });
 
-  testWidgets('007 FR-2.d 004 FR-2.a, FR-2.f Automático selected with the tab hint', (tester) async {
+  testWidgets('007 FR-2.d 004 FR-2.a, FR-2.f 011 FR-7.e Automático selected with the tab hint', (tester) async {
     await pump(tester);
     await msg(tester, TopicKey.umbral, '25');
     final seg = tester.widget<PillSegmented<GateMode>>(find.byType(PillSegmented<GateMode>));
     expect(seg.options.map((o) => o.$2), ['Automático', 'Manual']);
     expect(seg.selected, GateMode.auto);
-    expect(find.text('Se abre sola cuando un objeto está a menos de 25 cm.'), findsOneWidget);
+    expect(find.text('Compuerta se abre automáticamente a menos de 25 cm.'), findsOneWidget);
     expect(action(tester), isNull); // 004 FR-2.e
   });
 
-  testWidgets('007 FR-2.d 004 FR-2.d Manual shows Abrir compuerta / Cerrar compuerta', (tester) async {
+  testWidgets('007 FR-2.d 004 FR-2.d 011 FR-7.e Manual shows Abrir compuerta / Cerrar compuerta, no automatic sentence', (tester) async {
     await pump(tester);
     await connect(tester);
     await tester.tap(find.text('Manual'));
     await tester.pump();
     expect(published.last, (store.topicSet.full(TopicKey.modo), 'manual', true));
     expect(find.text('Abrir compuerta'), findsOneWidget);
+    expect(find.textContaining('se abre automáticamente'), findsNothing);
     await tester.tap(find.text('Abrir compuerta'));
     await tester.pump();
     expect(published.last, (store.topicSet.full(TopicKey.set), 'abrir', false));
@@ -152,7 +153,7 @@ void main() {
     expect(published, [(store.topicSet.full(TopicKey.umbral), '33', true)]);
   });
 
-  testWidgets('007 FR-2.d 004 FR-5.a-e recent activity: titles, details, HH:MM, dots, 3 newest', (tester) async {
+  testWidgets('007 FR-2.d 004 FR-5.a-e 011 FR-7.g recent activity: titles, details, HH:MM, dots, 3 newest', (tester) async {
     await pump(tester);
     await scrollTo(tester, find.text('Sin actividad reciente'));
     await msg(tester, TopicKey.estado, 'cerrada'); // first state: no event
@@ -165,7 +166,7 @@ void main() {
     now = DateTime(2026, 11, 20, 21, 40);
     await msg(tester, TopicKey.estado, 'cerrada');
     expect(find.text('Cerrada automáticamente'), findsOneWidget);
-    expect(find.text('Sin objetos cerca'), findsOneWidget);
+    expect(find.text('Sin obstáculos cerca'), findsOneWidget);
     await msg(tester, TopicKey.modo, 'manual');
     now = DateTime(2026, 11, 20, 21, 45);
     await msg(tester, TopicKey.estado, 'abierta');

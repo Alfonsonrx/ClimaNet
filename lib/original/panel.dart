@@ -14,7 +14,7 @@ String _tempLabel(double t) => t < 18 ? 'Fresco' : (t <= 26 ? 'Agradable' : 'Cal
 
 String _humLabel(double h) => h < 40 ? 'Ambiente seco' : (h <= 70 ? 'Humedad normal' : 'Ambiente húmedo');
 
-String _distLabel(int d, int threshold) => d < threshold ? 'Objeto detectado' : 'Sin objetos cerca';
+String _distLabel(int d, int threshold) => d < threshold ? 'Objeto detectado' : 'Sin obstáculos cerca';
 
 /// Tab 0 in the Original style (007 FR-2.c, 003 plan §3 at the tag).
 class PanelScreen extends StatelessWidget {
@@ -304,7 +304,7 @@ class _GateCard extends StatelessWidget {
             child: s.noResponse
                 ? Text('! sin respuesta', style: inter(12, weight: FontWeight.w600, color: O.orange))
                 : Text(
-                    manual ? 'Control manual desde la app.' : 'Se abre sola con un objeto a menos de ${s.threshold} cm.',
+                    manual ? 'Control manual desde la app.' : 'Compuerta se abre automáticamente a menos de ${s.threshold} cm.',
                     style: inter(12, color: O.muted),
                   ),
           ),

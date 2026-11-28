@@ -88,7 +88,7 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         alignment: Alignment.centerLeft,
                         decoration: BoxDecoration(color: O.bg, borderRadius: BorderRadius.circular(12)),
-                        child: Text('Se abre sola cuando un objeto está a menos de ${s.threshold} cm.',
+                        child: Text('Compuerta se abre automáticamente a menos de ${s.threshold} cm.',
                             style: inter(13, color: O.muted2)),
                       ),
                   ]),
@@ -168,7 +168,7 @@ class _EventRow extends StatelessWidget {
     final auto = e.src == GateMode.auto.name;
     final title = '${e.open ? 'Abierta' : 'Cerrada'} ${auto ? 'automáticamente' : 'manualmente'}';
     final dist = RegExp(r'dist=(\d+)cm').firstMatch(e.detail)?[1] ?? oDash;
-    final detail = !auto ? 'Comando enviado a $setTopic' : (e.open ? 'Objeto a $dist cm' : 'Sin objetos cerca');
+    final detail = !auto ? 'Comando enviado a $setTopic' : (e.open ? 'Objeto a $dist cm' : 'Sin obstáculos cerca');
     return SizedBox(
       height: 52,
       child: Row(spacing: 12, children: [
