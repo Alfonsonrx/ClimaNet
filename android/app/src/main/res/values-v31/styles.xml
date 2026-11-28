@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: the system start screen draws the launcher icon on this ground. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/climanet_ground</item>
+        <item name="android:windowBackground">@color/climanet_ground</item>
+    </style>
+</resources>

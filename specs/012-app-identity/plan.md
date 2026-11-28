@@ -20,11 +20,11 @@ the first frame (`flutter_window.cpp`). The sticker is `assets/images/Sticker_Cl
 | `docs/images/station.png` (new) | the station alone, cut out along a traced outline, transparent | source of FR-1 |
 | `docs/images/icon.png` (new) | the 1024×1024 icon master: the station on a sky gradient | FR-1.a |
 | `web/favicon.png`, `web/icons/*.png` | from the master: favicon 32, icons 192 and 512, maskable 192 and 512 | FR-1.c, FR-1.e |
-| `android/…/res/mipmap-*/ic_launcher.png`, `ic_launcher_foreground.png`, `mipmap-anydpi-v26/ic_launcher.xml`, `values/colors.xml` | legacy icon per density; adaptive icon (foreground over a flat colour) | FR-1.b, FR-1.e |
+| `android/…/res/mipmap-*/ic_launcher.png`, `ic_launcher_foreground.png`, `mipmap-anydpi-v26/ic_launcher.xml`, `drawable/ic_launcher_background.xml` | legacy icon per density; adaptive icon (foreground over the same sky gradient as the master) | FR-1.b, FR-1.e |
 | `windows/runner/resources/app_icon.ico` | 256, 48, 32 and 16 px | FR-1.d |
 | `web/index.html`, `web/splash.webp` (new) | dark body, the centred picture, its removal on the first frame | FR-2 |
-| `android/…/res/drawable/launch_background.xml`, `drawable-v21/…`, `drawable-xxxhdpi/splash_sticker.png` (new) | dark ground with the centred sticker | FR-3.a |
-| `android/…/res/values/styles.xml`, `values-night/styles.xml`, `values-v31/styles.xml`, `values-night-v31/styles.xml` (new two) | both themes on the dark ground; the system start screen's ground on 31+ | FR-3.b–d |
+| `android/…/res/drawable/launch_background.xml`, `drawable-v21/…`, `drawable-xxxhdpi/splash_sticker.webp` (new) | dark ground with the centred sticker | FR-3.a |
+| `android/…/res/values/styles.xml`, `values-night/styles.xml`, `values-v31/styles.xml`, `values-night-v31/styles.xml` (new two), `values/colors.xml` (new) | both themes on the dark ground; the system start screen's ground on 31+ | FR-3.b–d |
 | `README.md`, `docs/images/panel-tech.png`, `panel-original.png` (new) | the front page | FR-4 |
 | `test/app_identity_test.dart` (new) | reads the shipped files | FR-1 – FR-4 |
 

@@ -21,19 +21,19 @@ Standing warnings:
 
 — checkpoint: the owner has approved the icon artwork —
 
-- [ ] **T02 — Web icons** · FR-1.c, FR-1.e · after T01 · agent: haiku
+- [x] **T02 — Web icons** · FR-1.c, FR-1.e · after T01 · agent: haiku
   `web/favicon.png` (32), `web/icons/` (192, 512, maskable 192 and 512) from the master, maskable ones per plan §1. Rows in `test/app_identity_test.dart`.
   *Made when:* `flutter test test/app_identity_test.dart` passes and `magick identify web/favicon.png web/icons/*.png` shows those sizes.
-- [ ] **T03 — Android icon** · FR-1.b, FR-1.e · after T02 · agent: sonnet
+- [x] **T03 — Android icon** · FR-1.b, FR-1.e · after T02 · agent: sonnet
   Legacy PNGs (48–192), adaptive icon (foreground per density, background colour). Rows in the test file.
   *Made when:* `flutter test test/app_identity_test.dart` passes and `flutter build apk --debug` succeeds.
-- [ ] **T04 — Windows icon** · FR-1.d · after T01 · agent: haiku
+- [!] **T04 — Windows icon** · FR-1.d · after T01 · agent: haiku
   `windows/runner/resources/app_icon.ico` with 256, 48, 32 and 16 px. Rows in the test file.
   *Made when:* `flutter test test/app_identity_test.dart` passes and `magick identify windows/runner/resources/app_icon.ico` shows the four sizes.
-- [ ] **T05 — Web loading screen** · FR-2.a, FR-2.b, FR-2.c, FR-2.d · after T01 · agent: sonnet
+- [x] **T05 — Web loading screen** · FR-2.a, FR-2.b, FR-2.c, FR-2.d · after T01 · agent: sonnet
   `web/splash.webp` (800 px, at most 200 KB) and `web/index.html` per plan §1. Rows in the test file, including the size limit.
   *Made when:* `flutter test test/app_identity_test.dart` passes and `flutter build web --release --no-web-resources-cdn` copies `splash.webp` into `build/web`.
-- [ ] **T06 — Android start screen** · FR-3.a, FR-3.b, FR-3.c, FR-3.d · after T03 · agent: sonnet
+- [x] **T06 — Android start screen** · FR-3.a, FR-3.b, FR-3.c, FR-3.d · after T03 · agent: sonnet
   The drawables and the four styles files per plan §1. Rows in the test file.
   *Made when:* `flutter test test/app_identity_test.dart` passes and `flutter build apk --debug` succeeds.
 
@@ -100,3 +100,10 @@ magick -size 1024x1024 gradient:'#55C1F5-#D4F0FD' \( docs/images/station.png -re
 2026-11-28 · round base · `b2fa00d`; work tree: only the untracked `specs/012-app-identity/`; commits: ask; `shell_test` 11 pass
 2026-11-28 · T01 · done · `docs/images/sticker.png` (1000 px, cut out), `station.png`, `icon.png` (1024, opaque); first row of `app_identity_test` (FR-1.a), failing first; the station is traced and set on a sky gradient instead of a square crop (plan §1 updated); owner approved the preview → spec D8; the owner's sticker unchanged (main)
 2026-11-28 · round 1 · T01 · gates green: analyze clean, 500 VM tests, web release build, 4 browser tests in Brave; sdd_check 0 findings (uncited: the bullets of T02–T08; FR-1.e gets its rows with the trimmed icons in T02–T03); floor: one new test file, no test or assertion changed, no skip or suppression; review: pictures and one test only, no app or platform file touched; D7 still proposed; no backlog item
+2026-11-28 · T04 · blocked · left pending by the owner (spec D9)
+2026-11-28 · round base · `b2fa00d` plus the uncommitted round 1 files (copied to the session scratch directory, `012-r2/base`); commits: ask
+2026-11-28 · T02 · done · favicon 32, icons 192/512 and maskable ones from the approved art; rows FR-1.c ×2 and FR-1.e (nothing but background outside the safe circle), failing first; the 16×16 comparison now averages each cell (the decoder's scaling skipped pixels and failed the favicon at 21), checked to fail on the Flutter default icon (60 against a limit of 12) (haiku, comparison fixed by main)
+2026-11-28 · T03 · done · legacy icons 48–192, adaptive icon over a sky gradient (plan §1 updated, no `colors.xml`); rows FR-1.b ×2 and FR-1.e, failing first; foregrounds are the T01 command at 493 px, scaled with `-filter Lanczos` (a plain resize left faint pixels outside the safe circle); debug APK builds, no licence error; circle preview seen, launcher on a device not yet (sonnet, checked by main)
+2026-11-28 · T05 · done · `web/splash.webp` (800×796, 95 KB, `magick docs/images/sticker.png -resize 800x -strip -quality 85 web/splash.webp`), loading picture in `index.html` with a viewport meta for phones, removed on `flutter-first-frame`; rows FR-2.a–d, failing first; web release build carries the picture; not yet seen in a browser (headless screenshot hung twice; left to T09) (sonnet, checked by main)
+2026-11-28 · T06 · done · dark start up to Android 11 with the centred sticker, Android 12+ system screen on the same ground (`values-v31`, `values-night-v31`), `values/colors.xml`; rows FR-3.a–d, failing first; the start sticker is cut again from the 1254 px original so it is not upscaled, as WebP (178 KB, was a 1.35 MB PNG): the T01 first command with `-resize 1152x -quality 90` to `drawable-xxxhdpi/splash_sticker.webp`; not yet seen on a device (sonnet, picture remade by main)
+2026-11-28 · round 2 · T02, T03, T05, T06 (T04 left pending, D9) · gates green: analyze clean, 514 VM tests, web release build, 4 browser tests in Brave, debug APK; sdd_check 0 findings (uncited: FR-1.d and FR-4); floor: only `app_identity_test` changed among tests, its round-base row untouched, no skip or suppression; review: icons, start screens and loading screen only; D10 proposed, D7 still proposed; no backlog item; nothing seen on a device or browser yet (T09)

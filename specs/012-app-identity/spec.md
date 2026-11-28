@@ -124,3 +124,5 @@ None.
 - **D6 — A full README page.** Owner, 2026-11-28 (recommended): header, description, features, screenshots of both styles, run steps; the template text goes.
 - **D7 — Windows gets the icon and no loading screen.** Proposed 2026-11-28: its window stays hidden until the first screen is drawn, so there is no wait to fill.
 - **D8 — The icon is the station cut out onto a sky-blue ground.** Owner, 2026-11-28: approved from a preview (square, Android circle and rounded square, installed web app, and the cut-out sticker on dark and white). A plain square of the sticker would have carried parts of its banner, cloud and laptop.
+- **D9 — The Windows icon is left pending.** Owner, 2026-11-28: the work is done on Linux; no effort on Windows for now. FR-1.d stays unbuilt (tasks T04).
+- **D10 — Up to Android 11 the start sticker has one size.** Proposed (round 2), 2026-11-28: it is drawn 288 dp wide and does not shrink, so it fits a phone but a smaller window (a narrow split screen) crops it, against FR-3.a's "whole". *Alternative:* a second, smaller picture for small windows.
