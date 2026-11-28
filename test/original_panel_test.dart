@@ -6,6 +6,8 @@ import 'package:climanet/store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'original_fonts.dart';
+
 void main() {
   late List<int> goTo;
   late List<(String, String, bool)> published;
@@ -28,8 +30,8 @@ void main() {
       ..registerGate();
   });
 
-  Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+  Future<void> pump(WidgetTester tester, {double width = 390}) async {
+    tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -66,10 +68,28 @@ void main() {
     expect(find.text('--'), findsNothing);
   });
 
-  testWidgets('007 FR-2.c 003 FR-2.a header shows ClimaNet and Estación · Sede Arica', (tester) async {
+  testWidgets('011 FR-1.a Original Panel header shows the Santo Tomás logo and the ClimaNet wordmark, no thermometer tile or text', (tester) async {
     await pump(tester);
-    expect(find.text('ClimaNet'), findsOneWidget);
-    expect(find.text('Estación · Sede Arica'), findsOneWidget);
+    Finder image(String file) => find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == 'assets/images/$file');
+    expect(image('santo_tomas.png'), findsOneWidget);
+    expect(image('climanet.png'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is IconTile && w.icon is Icon && (w.icon as Icon).icon == Icons.thermostat), findsNothing);
+    expect(find.text('ClimaNet'), findsNothing);
+    expect(find.text('Estación · Sede Arica'), findsNothing);
+  });
+
+  testWidgets('011 FR-3.c expanded: the header spans both columns above the title; at 390 it is one column wide', (tester) async {
+    await loadOriginalFonts();
+    await pump(tester, width: 1280);
+    final header = tester.getRect(find.byType(BrandHeader));
+    final hum = tester.getRect(find.ancestor(of: find.text('Humedad'), matching: find.byType(AppCard)).first);
+    final gate = tester.getRect(find.ancestor(of: find.textContaining('Servomotor ·'), matching: find.byType(AppCard)).first);
+    expect(header.left, hum.left);
+    expect(header.right, gate.right);
+    expect(header.bottom, lessThan(tester.getTopLeft(find.text('Panel en vivo')).dy));
+
+    await pump(tester);
+    expect(tester.getRect(find.byType(BrandHeader)).width, 390 - 40);
   });
 
   testWidgets('007 FR-2.c 003 FR-2.b pill reads En línea / Sin conexión', (tester) async {

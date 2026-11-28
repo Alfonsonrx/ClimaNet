@@ -36,21 +36,14 @@ class PanelScreen extends StatelessWidget {
             child: TwoColumns( // 010 FR-3.b
               spacing: 12,
               top: [
-                Row(spacing: 12, children: [
-                  const IconTile(icon: Icon(Icons.thermostat), bg: O.primary, fg: O.lime, size: 42, radius: 13),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('ClimaNet', style: grotesk(21, weight: FontWeight.w700, color: O.ink)),
-                      Text('Estación · Sede Arica', style: inter(12, color: O.muted)),
-                    ]),
-                  ),
-                  StatusPill(
+                BrandHeader(
+                  pill: StatusPill(
                     dotColor: on ? O.okDot : O.offDot,
                     ringColor: on ? O.okSoft : O.neutralSoft,
                     label: on ? 'En línea' : 'Sin conexión',
                     onTap: () => goTo(3),
                   ),
-                ]),
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
