@@ -346,3 +346,12 @@ class TermNav extends StatelessWidget {
           );
   }
 }
+
+/// The developer's credit at the end of every tab.
+class TechCredit extends StatelessWidget {
+  const TechCredit({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('// desarrollado por Damián "Nerox" Contreras Orellana', textAlign: TextAlign.center, style: mono(11, color: C.muted));
+}

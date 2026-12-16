@@ -178,6 +178,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
               ),
             ),
           ],
+          bottom: const [TechCredit()],
         ),
       );
     },

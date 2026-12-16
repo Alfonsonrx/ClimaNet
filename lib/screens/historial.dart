@@ -58,6 +58,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   fill: C.panel,
                   child: _fit(Text(statsTable(q.tempStats, q.humStats).join('\n'), softWrap: false, style: mono(12, height: 1.25))),
                 ),
+                const TechCredit(),
               ],
             ),
           );

@@ -563,3 +563,12 @@ class BrandHeader extends StatelessWidget {
         pill,
       ]);
 }
+
+/// The developer's credit at the end of every tab.
+class Credit extends StatelessWidget {
+  const Credit({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('Desarrollado por Damián "Nerox" Contreras Orellana', textAlign: TextAlign.center, style: inter(11, color: O.muted));
+}

@@ -187,6 +187,7 @@ class _CompuertaScreenState extends State<CompuertaScreen> {
                   ),
                 ),
               ],
+              bottom: const [TechCredit()],
             ),
           );
         },

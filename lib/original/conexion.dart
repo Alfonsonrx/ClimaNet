@@ -226,6 +226,7 @@ class _ConexionScreenState extends State<ConexionScreen> {
                 ),
             ]),
           ],
+          bottom: const [Credit()],
         ),
       );
     },

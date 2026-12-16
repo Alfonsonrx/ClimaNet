@@ -176,6 +176,7 @@ class PanelScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              bottom: const [TechCredit()],
             ),
           );
         },

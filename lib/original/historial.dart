@@ -97,6 +97,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   semantics: 'Gráfico de humedad',
                 ),
               ],
+              bottom: const [Credit()],
             ),
           );
         },
